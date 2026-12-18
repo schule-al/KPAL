@@ -220,7 +220,8 @@ test('Alle Modelle abgelehnt: Fehlermeldung von 1min.ai mit Feldern zurückgeben
   const b = await r.json();
   assert.equal(b.fehler, 'ki'); assert.equal(b.kiStatus, 422);
   assert.match(b.kiMeldung, /PROMPT_OBJECT_VALIDATION_FAILED: Invalid prompt object \(model: is not allowed\)/);
-  assert.deepEqual(b.versucht, ['claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5', 'claude-sonnet-4-6']);
+  /* Reihenfolge kann sich ändern: das zuletzt angenommene Modell kommt zuerst */
+  assert.deepEqual([...b.versucht].sort(), ['claude-sonnet-4-6', 'claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5']);
   assert.equal(aufrufe.length, 3);
   assert.ok(b.kiMeldung.length <= 300);
 });
@@ -231,4 +232,107 @@ test('Mit eigenem MODELL nur dieses probieren', async () => {
   const b = await r.json();
   assert.deepEqual(b.versucht, ['mein-modell']);
   assert.equal(aufrufe.length, 1);
+});
+
+/* ---------- Recherche zu genannten Programmen ---------- */
+function rechercheAttrappe(opts) {
+  opts = opts || {};
+  return kiAttrappe((url, init) => {
+    const b = JSON.parse(init.body);
+    const p = b.promptObject.prompt;
+    const ok = (t) => new Response(JSON.stringify({ aiRecord: { teamUser: { creditLimit: 500000, usedCredit: 1 }, aiRecordDetail: { resultObject: [t] } } }), { status: 200 });
+    if (p.startsWith('Lies die Nachricht einer Lehrperson')) return ok(opts.namen === undefined ? 'Book Creator' : opts.namen);
+    if (p.startsWith('Recherchiere kurz')) {
+      if (opts.sucheFehler) return new Response('{}', { status: 500 });
+      return ok(opts.suche || 'Book Creator ist eine App, mit der Kinder eigene E-Books mit Text, Bild und Ton gestalten.');
+    }
+    return ok('KPAL-ANTWORT\nZ2.1-3.1-1 | Text gestaltet.\nKPAL-ENDE');
+  });
+}
+const NACHRICHT = 'Wir haben mit Book Creator ein E-Book gestaltet.';
+
+test('Recherche: genanntes Programm erkennen, mit Websuche nachschlagen, Ergebnis vor dem Dialog einfügen', async () => {
+  const aufrufe = rechercheAttrappe();
+  const r = await worker.fetch(frage({ nachricht: NACHRICHT }), ENV);
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.equal(aufrufe.length, 3);
+  assert.ok(aufrufe[0].body.promptObject.prompt.includes(NACHRICHT));
+  assert.equal(aufrufe[0].body.promptObject.settings, undefined, 'Namen erkennen ohne Websuche');
+  assert.ok(aufrufe[1].body.promptObject.prompt.includes('«Book Creator»'));
+  assert.equal(aufrufe[1].body.promptObject.settings.webSearchSettings.webSearch, true);
+  const haupt = aufrufe[2].body.promptObject.prompt;
+  const iR = haupt.indexOf('## Recherche zu genannten Programmen'), iU = haupt.indexOf(USER);
+  assert.ok(haupt.startsWith(SYSTEM) && iR > 0 && iU > iR);
+  assert.ok(haupt.includes('- Book Creator: Book Creator ist eine App'));
+  assert.deepEqual(b.recherche, [{ name: 'Book Creator', text: 'Book Creator ist eine App, mit der Kinder eigene E-Books mit Text, Bild und Ton gestalten.' }]);
+  assert.match(b.text, /KPAL-ANTWORT/);
+});
+
+test('Recherche: kein Programm genannt, dann keine Websuche und kein Abschnitt', async () => {
+  const aufrufe = rechercheAttrappe({ namen: 'KEINE' });
+  const r = await worker.fetch(frage({ nachricht: 'Wir haben Fotos sortiert.' }), ENV);
+  const b = await r.json();
+  assert.equal(aufrufe.length, 2);
+  assert.ok(!aufrufe[1].body.promptObject.prompt.includes('## Recherche'));
+  assert.deepEqual(b.recherche, []);
+});
+
+test('Recherche: schon Bekanntes wird mitgegeben, nicht nochmals gesucht und eingefügt', async () => {
+  const aufrufe = rechercheAttrappe({ namen: 'Book Creator\nScratch' });
+  const bekannt = [{ name: 'Book Creator', text: 'App für E-Books.' }];
+  const r = await worker.fetch(frage({ nachricht: 'Und dann noch Scratch.', recherche: bekannt }), ENV);
+  const b = await r.json();
+  assert.ok(aufrufe[0].body.promptObject.prompt.includes('Book Creator'), 'Bekanntes wird beim Erkennen genannt');
+  const suchen = aufrufe.filter(a => a.body.promptObject.prompt.startsWith('Recherchiere kurz'));
+  assert.equal(suchen.length, 1);
+  assert.ok(suchen[0].body.promptObject.prompt.includes('«Scratch»'));
+  const haupt = aufrufe[aufrufe.length - 1].body.promptObject.prompt;
+  assert.ok(haupt.includes('- Book Creator: App für E-Books.') && haupt.includes('- Scratch: '));
+  assert.deepEqual(b.recherche.map(x => x.name), ['Scratch']);
+});
+
+test('Recherche: höchstens 3 Programme, keine doppelten, keine Aufzählungszeichen', async () => {
+  const aufrufe = rechercheAttrappe({ namen: '- «Scratch»\n* Book Creator\nscratch\nAntolin\nLernwerkstatt\nBee-Bot' });
+  await worker.fetch(frage({ nachricht: 'viel' }), ENV);
+  const namen = aufrufe.filter(a => a.body.promptObject.prompt.startsWith('Recherchiere kurz')).map(a => a.body.promptObject.prompt.match(/«([^»]+)»/)[1]);
+  assert.deepEqual(namen, ['Scratch', 'Book Creator', 'Antolin']);
+});
+
+test('Recherche: Websuche scheitert, dann NICHTS GEFUNDEN und die Hauptfrage läuft trotzdem', async () => {
+  const aufrufe = rechercheAttrappe({ sucheFehler: true });
+  const r = await worker.fetch(frage({ nachricht: NACHRICHT }), ENV);
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.deepEqual(b.recherche, [{ name: 'Book Creator', text: 'NICHTS GEFUNDEN' }]);
+  assert.ok(aufrufe[aufrufe.length - 1].body.promptObject.prompt.includes('- Book Creator: NICHTS GEFUNDEN'));
+});
+
+test('Recherche ausgeschaltet (RECHERCHE=aus): nur die Hauptfrage', async () => {
+  const aufrufe = rechercheAttrappe();
+  const r = await worker.fetch(frage({ nachricht: NACHRICHT }), Object.assign({}, ENV, { RECHERCHE: 'aus' }));
+  assert.equal(r.status, 200);
+  assert.equal(aufrufe.length, 1);
+});
+
+test('Recherche: fremde Felder in der mitgeschickten Recherche werden bereinigt und gekürzt', async () => {
+  const aufrufe = rechercheAttrappe({ namen: 'KEINE' });
+  const viel = [];
+  for (let i = 0; i < 15; i++) viel.push({ name: 'P' + i, text: 'x'.repeat(900) });
+  viel.push({ name: 5, text: null }, 'kaputt');
+  await worker.fetch(frage({ nachricht: 'x', recherche: viel }), ENV);
+  const haupt = aufrufe[aufrufe.length - 1].body.promptObject.prompt;
+  const zeilen = haupt.split('\n').filter(z => /^- P\d+: /.test(z));
+  assert.equal(zeilen.length, 10);
+  assert.ok(zeilen.every(z => z.length < 620));
+});
+
+test('Das zuletzt angenommene Modell wird bei der nächsten Frage zuerst probiert', async () => {
+  let aufrufe = kiAttrappe((url, init) => JSON.parse(init.body).model === 'claude-sonnet-4-6' ? KI_OK() : new Response('{"error":{"code":"INVALID_REQUEST"}}', { status: 400 }));
+  let r = await worker.fetch(frage(), ENV);
+  assert.equal((await r.json()).modell, 'claude-sonnet-4-6');
+  aufrufe = kiAttrappe((url, init) => JSON.parse(init.body).model === 'claude-sonnet-4-6' ? KI_OK() : new Response('{}', { status: 400 }));
+  r = await worker.fetch(frage(), ENV);
+  assert.equal(r.status, 200);
+  assert.deepEqual(aufrufe.map(a => a.body.model), ['claude-sonnet-4-6']);
 });

@@ -4,7 +4,8 @@
    - prüft den Schulcode (nur wer ihn kennt, kann die KI benutzen),
    - lässt nur Anfragen von der Schul-Webseite (und von der heruntergeladenen Datei) zu,
    - begrenzt: höchstens 2 Fragen pro Minute und Gerät, 20 pro Minute und Schulhaus-Anschluss,
-   - schickt den Auftrag an 1min.ai (Claude Sonnet) und gibt die Antwort zurück.
+   - schlägt genannte Programme kurz mit der Websuche von 1min.ai nach (ausschalten mit RECHERCHE=aus),
+   - schickt den Auftrag mit dem bisherigen Dialog an 1min.ai (Claude Sonnet) und gibt die Antwort zurück.
 
    Geheimnisse (nur in Cloudflare unter «Variables and Secrets», nie auf GitHub):
    - ONEMIN_API_KEY  der API-Schlüssel von 1min.ai
@@ -14,7 +15,7 @@
    Der Worker speichert nichts und schreibt keine Texte ins Protokoll. */
 
 const STANDARD_URSPRUENGE = ['https://schule-al.github.io', 'null'];
-const CODE_VERSION = '2026-12-18b';
+const CODE_VERSION = '2026-12-18c';
 /* Modellnamen bei 1min.ai: nacheinander probieren, bis einer angenommen wird (ohne MODELL-Einstellung) */
 const MODELLE = ['claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5', 'claude-sonnet-4-6'];
 const API = 'https://api.1min.ai/api/chat-with-ai';
@@ -23,7 +24,7 @@ const PRO_GERAET = 2;        /* Fragen pro Minute und Gerät */
 const PRO_ADRESSE = 20;      /* Fragen pro Minute und Internet-Anschluss (ein ganzes Schulhaus teilt sich meist einen) */
 const FEHL_MAX = 20;         /* falsche Schulcodes pro 10 Minuten und Anschluss */
 const FEHL_FENSTER = 10 * 60 * 1000;
-const KI_WARTEZEIT = 100000; /* ms, so lange wartet der Worker auf 1min.ai */
+const KI_WARTEZEIT = 150000; /* ms, so lange wartet der Worker auf 1min.ai (Recherche und Antwort zusammen) */
 
 /* Einfacher Zähler im Speicher, falls keine Cloudflare-Begrenzung eingerichtet ist.
    Er gilt pro Server-Instanz und ist darum nur ein Notbehelf. */
@@ -139,11 +140,13 @@ function aufbauAus(daten) {
   return teile.join(' | ').slice(0, 300);
 }
 
-async function frageModell(env, modell, prompt, signal) {
+async function frageModell(env, modell, prompt, signal, settings) {
+  const promptObject = { prompt: prompt };
+  if (settings) promptObject.settings = settings;
   const res = await fetch(API, {
     method: 'POST',
     headers: { 'API-KEY': env.ONEMIN_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'UNIFY_CHAT_WITH_AI', model: modell, promptObject: { prompt: prompt } }),
+    body: JSON.stringify({ type: 'UNIFY_CHAT_WITH_AI', model: modell, promptObject: promptObject }),
     signal: signal
   });
   if (!res.ok) return { ok: false, status: res.status, meldung: meldungAus(await res.text()) };
@@ -152,29 +155,113 @@ async function frageModell(env, modell, prompt, signal) {
   return { ok: true, daten: daten };
 }
 
-async function frageKI(env, system, user) {
+/* Modell, das zuletzt angenommen wurde (pro Server-Instanz): wird zuerst probiert */
+let bewaehrt = null;
+
+async function frageMitModellen(env, prompt, signal, settings) {
+  let modelle = env.MODELL ? [String(env.MODELL).trim()] : MODELLE.slice();
+  if (!env.MODELL && bewaehrt && modelle.indexOf(bewaehrt) > 0) {
+    modelle = [bewaehrt].concat(modelle.filter(function (m) { return m !== bewaehrt; }));
+  }
+  const versucht = [];
+  let letzter = null;
+  for (const modell of modelle) {
+    versucht.push(modell);
+    const r = await frageModell(env, modell, prompt, signal, settings);
+    if (r.ok) {
+      if (!env.MODELL) bewaehrt = modell;
+      return { ok: true, daten: r.daten, text: textAus(r.daten), modell: modell, versucht: versucht };
+    }
+    letzter = r;
+    /* nur bei abgelehnter Anfrage (zum Beispiel unbekanntes Modell) das nächste Modell probieren */
+    if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
+  }
+  return { ok: false, status: letzter.status, meldung: letzter.meldung, versucht: versucht };
+}
+
+/* ---------- Kurze Recherche zu genannten Programmen ---------- */
+const RECHERCHE_MAX = 3;        /* höchstens so viele neue Programme pro Frage nachschlagen */
+const RECHERCHE_BEKANNT = 10;   /* höchstens so viele schon bekannte Einträge mitnehmen */
+const RECHERCHE_ZEICHEN = 600;  /* Länge eines Eintrags */
+const NICHTS = 'NICHTS GEFUNDEN';
+
+function bereinigeRecherche(liste) {
+  if (!Array.isArray(liste)) return [];
+  const out = [];
+  for (const r of liste) {
+    if (!r || typeof r.name !== 'string' || typeof r.text !== 'string') continue;
+    const name = r.name.replace(/\s+/g, ' ').trim().slice(0, 60);
+    const text = r.text.replace(/\s+/g, ' ').trim().slice(0, RECHERCHE_ZEICHEN);
+    if (name && text) out.push({ name: name, text: text });
+    if (out.length >= RECHERCHE_BEKANNT) break;
+  }
+  return out;
+}
+
+function rechercheBlock(liste) {
+  if (!liste.length) return '';
+  return '## Recherche zu genannten Programmen\n\n' + liste.map(function (r) { return '- ' + r.name + ': ' + r.text; }).join('\n');
+}
+
+/* Welche Programme, Apps, Websites oder Geräte nennt die Lehrperson? (ohne Websuche, kurzer Auftrag) */
+async function namenAus(env, nachricht, bekannt, signal) {
+  const prompt = 'Lies die Nachricht einer Lehrperson. Nenne jedes Programm, jede App, Website, Lernplattform, jedes Lernspiel und jedes digitale Gerät mit einem Eigennamen, das darin vorkommt ' +
+    '(zum Beispiel «Book Creator», «Scratch», «Bee-Bot», «Antolin»). Keine allgemeinen Wörter wie Computer, Tablet, Laptop, Internet, Kamera oder Drucker.' +
+    (bekannt.length ? ' Diese sind schon nachgeschlagen, nenne sie nicht: ' + bekannt.join(', ') + '.' : '') +
+    ' Antworte nur mit den Namen, einer pro Zeile, höchstens ' + RECHERCHE_MAX + '. Gibt es keine, antworte genau: KEINE' +
+    '\n\nNachricht:\n"""\n' + String(nachricht).slice(0, 2000).replace(/"""/g, '“””') + '\n"""';
+  const r = await frageMitModellen(env, prompt, signal, null);
+  if (!r.ok || !r.text) return [];
+  const schon = bekannt.map(function (n) { return n.toLowerCase(); });
+  const namen = [];
+  for (const zeile of r.text.split(/\r?\n/)) {
+    const n = zeile.replace(/^[\s\-*•\d.)]+/, '').replace(/[«»"“”„*`]/g, '').trim();
+    if (!n || /^keine\b/i.test(n) || n.length < 2 || n.length > 60) continue;
+    if (schon.indexOf(n.toLowerCase()) >= 0) continue;
+    schon.push(n.toLowerCase());
+    namen.push(n);
+    if (namen.length >= RECHERCHE_MAX) break;
+  }
+  return namen;
+}
+
+/* Ein Programm mit der Websuche von 1min.ai kurz nachschlagen */
+async function recherchiere(env, name, signal) {
+  const prompt = 'Recherchiere kurz im Internet: Was ist «' + name + '», und wofür wird es in der Schule benutzt (Volksschule, Kinder von 4 bis 15 Jahren)? ' +
+    'Antworte auf Deutsch in Schweizer Rechtschreibung, in höchstens drei Sätzen, ohne Links. Findest du nichts Verlässliches, antworte genau: ' + NICHTS;
+  try {
+    const r = await frageMitModellen(env, prompt, signal, { webSearchSettings: { webSearch: true, numOfSite: 3, maxWord: 800 } });
+    const text = r.ok && r.text ? r.text.replace(/\s+/g, ' ').trim().slice(0, RECHERCHE_ZEICHEN) : '';
+    return { name: name, text: text || NICHTS };
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw e;
+    return { name: name, text: NICHTS };
+  }
+}
+
+async function frageKI(env, teile) {
   const ctrl = new AbortController();
   const timer = setTimeout(function () { ctrl.abort(); }, KI_WARTEZEIT);
-  const modelle = env.MODELL ? [String(env.MODELL).trim()] : MODELLE;
-  const versucht = [];
   try {
-    let letzter = null;
-    for (const modell of modelle) {
-      versucht.push(modell);
-      const r = await frageModell(env, modell, system + '\n\n' + user, ctrl.signal);
-      if (r.ok) {
-        const text = textAus(r.daten);
-        if (!text) return { status: 502, body: { fehler: 'leer', kiMeldung: aufbauAus(r.daten), modell: modell } };
-        return { status: 200, body: { text: text, credits: creditsAus(r.daten), modell: modell } };
-      }
-      letzter = r;
-      /* nur bei abgelehnter Anfrage (zum Beispiel unbekanntes Modell) das nächste Modell probieren */
-      if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
+    const bekannt = bereinigeRecherche(teile.recherche);
+    let neu = [];
+    if (env.RECHERCHE !== 'aus' && typeof teile.nachricht === 'string' && teile.nachricht.trim()) {
+      let namen = [];
+      try { namen = await namenAus(env, teile.nachricht, bekannt.map(function (r) { return r.name; }), ctrl.signal); }
+      catch (e) { if (e && e.name === 'AbortError') throw e; namen = []; }
+      neu = await Promise.all(namen.map(function (n) { return recherchiere(env, n, ctrl.signal); }));
     }
-    const fehler = letzter.status === 401 || letzter.status === 403 ? 'ki-schluessel' : letzter.status === 429 ? 'ki-ausgelastet' : 'ki';
-    return { status: 502, body: { fehler: fehler, kiStatus: letzter.status, kiMeldung: letzter.meldung, versucht: versucht } };
+    const block = rechercheBlock(bekannt.concat(neu));
+    const prompt = teile.system + (block ? '\n\n' + block : '') + '\n\n' + teile.user;
+    const r = await frageMitModellen(env, prompt, ctrl.signal, null);
+    if (r.ok) {
+      if (!r.text) return { status: 502, body: { fehler: 'leer', kiMeldung: aufbauAus(r.daten), modell: r.modell } };
+      return { status: 200, body: { text: r.text, credits: creditsAus(r.daten), modell: r.modell, recherche: neu } };
+    }
+    const fehler = r.status === 401 || r.status === 403 ? 'ki-schluessel' : r.status === 429 ? 'ki-ausgelastet' : 'ki';
+    return { status: 502, body: { fehler: fehler, kiStatus: r.status, kiMeldung: r.meldung, versucht: r.versucht } };
   } catch (e) {
-    return { status: 504, body: { fehler: e && e.name === 'AbortError' ? 'zeit' : 'verbindung', versucht: versucht } };
+    return { status: 504, body: { fehler: e && e.name === 'AbortError' ? 'zeit' : 'verbindung' } };
   } finally {
     clearTimeout(timer);
   }
@@ -192,6 +279,7 @@ async function bearbeite(request, env) {
       '1min.ai-Schlüssel: ' + (env.ONEMIN_API_KEY ? 'gesetzt' : 'FEHLT'),
       'Schulcode: ' + (env.KPAL_SCHULCODE ? 'gesetzt' : 'FEHLT'),
       'Modell: ' + (env.MODELL || MODELLE.join(', dann ')),
+      'Recherche zu Programmen: ' + (env.RECHERCHE === 'aus' ? 'aus' : 'an'),
       'Begrenzung: ' + (env.KI_GERAET ? 'Cloudflare' : 'einfach (im Speicher)'),
       'Code-Version: ' + CODE_VERSION
     ];
@@ -234,7 +322,7 @@ async function bearbeite(request, env) {
   const a = await begrenze(env.KI_ADRESSE, 'a:' + adresse, PRO_ADRESSE, jetzt);
   if (!a.ok) return antwort({ fehler: 'limit', warten: a.warten }, 429, Object.assign({ 'Retry-After': String(a.warten) }, cors));
 
-  const r = await frageKI(env, system, user);
+  const r = await frageKI(env, { system: system, user: user, nachricht: typeof body.nachricht === 'string' ? body.nachricht.slice(0, 4000) : '', recherche: body.recherche });
   return antwort(r.body, r.status, cors);
 }
 

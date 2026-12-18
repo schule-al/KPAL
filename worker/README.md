@@ -5,7 +5,8 @@
 - prüft den **Schulcode** (falscher Code: keine Anfrage an 1min.ai; nach 20 falschen Codes in 10 Minuten wird der Anschluss kurz gesperrt),
 - nimmt nur Anfragen von `https://schule-al.github.io` und von der heruntergeladenen Datei an,
 - erlaubt höchstens **2 Fragen pro Minute und Gerät** und 20 pro Minute und Internet-Anschluss,
-- schickt den Auftrag an 1min.ai und gibt Text, Guthaben und das genutzte Modell zurück. Modelle der Reihe nach, bis eines angenommen wird: `claude-sonnet-5-5`, `us.anthropic.claude-sonnet-5-5`, `claude-sonnet-4-6`,
+- erkennt in der neuen Nachricht genannte Programme, Apps, Websites und Geräte und schlägt höchstens drei pro Frage mit der Websuche von 1min.ai kurz nach (wofür sie in der Schule benutzt werden); schon Nachgeschlagenes schickt die App wieder mit,
+- schickt den Auftrag mit dem bisherigen Gespräch an 1min.ai und gibt Text, Guthaben, das genutzte Modell und die neue Recherche zurück. Modelle der Reihe nach, bis eines angenommen wird: `claude-sonnet-5-5`, `us.anthropic.claude-sonnet-5-5`, `claude-sonnet-4-6`,
 - gibt bei Fehlern die Meldung von 1min.ai weiter (ohne Inhalte),
 - speichert nichts und schreibt keine Texte ins Protokoll.
 
@@ -38,6 +39,7 @@ npx wrangler secret put KPAL_SCHULCODE
 ## Freiwillige Einstellungen (Typ «Text»)
 
 - `MODELL`: genau dieses 1min.ai-Modell nehmen statt der Liste oben
+- `RECHERCHE`: `aus` schaltet das Nachschlagen von Programmen aus (spart Guthaben)
 - `ERLAUBTE_URSPRUENGE`: erlaubte Webseiten, mit Komma getrennt. Standard `https://schule-al.github.io,null` (`null` ist die heruntergeladene Datei).
 
 ## Antworten des Workers
@@ -46,7 +48,7 @@ npx wrangler secret put KPAL_SCHULCODE
 |---|---|
 | `GET /` | Status als Text (ohne Geheimnisse) |
 | `POST /pruefen` `{code}` | 200 `{ok:true}` oder 401 `{fehler:"schulcode"}` |
-| `POST /frage` `{code, geraet, system, user}` | 200 `{text, credits:{limit, used}, modell}` |
+| `POST /frage` `{code, geraet, system, user, nachricht, recherche}` | 200 `{text, credits:{limit, used}, modell, recherche}` |
 | Fehler (mit `kiStatus`, `kiMeldung`, `versucht`, wo vorhanden) | 400 `format`, 403 `herkunft`, 413 `zu-gross`, 429 `limit` / `zu-viele-versuche` (mit `warten` in Sekunden), 502 `ki` / `ki-schluessel` / `ki-ausgelastet` / `leer`, 503 `einrichtung`, 504 `zeit` / `verbindung` |
 
 Tests: `node --test tests/worker.test.mjs` (im Hauptordner).

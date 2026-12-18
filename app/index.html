@@ -109,6 +109,14 @@ button { cursor: pointer; }
 .save.warn .dot { background: var(--yellow); }
 .save.err .dot { background: var(--red); }
 .save.view .dot { background: var(--ink-3); }
+.savebox { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); text-align: right; margin-right: 2px; }
+.savebox .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: none; }
+.savebox .st { display: flex; flex-direction: column; line-height: 1.25; }
+.savebox .l1 { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.savebox .l2 { white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.savebox.warn .dot { background: var(--yellow); }
+.savebox.err .dot { background: var(--red); }
+.savebox.view .dot { background: var(--ink-3); }
 .spacer { flex: 1; }
 .btn { border: 1px solid var(--line); background: var(--sheet); border-radius: var(--radius-s); padding: 7px 14px; font-weight: 600; }
 .btn:hover { border-color: var(--pass); color: var(--pass); }
@@ -478,6 +486,11 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 .msg.info details.raw pre { white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; background: var(--pass-wash); padding: 8px; border-radius: 6px; }
 .kistate { margin: 0 0 8px; }
 .msg.info .tech { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); word-break: break-word; }
+.ki-new { font-size: 13px; white-space: nowrap; }
+.msg.ki details.rech { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.msg.ki details.rech summary { cursor: pointer; }
+.msg.ki details.rech ul { margin: 4px 0 0; padding-left: 18px; }
+.msg.ki .kfrage { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-s); background: var(--pass-wash); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 .printhead { display: none; }
@@ -493,6 +506,7 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
   .top { position: static; }
   .bar { flex-wrap: wrap; }
   .kipanel { right: 8px; left: 8px; width: auto; top: auto; bottom: 136px; max-height: calc(100vh - 150px); }
+  .savebox .l2 { display: none; }
   .fab { right: 16px; bottom: 16px; }
   .helpbtn { right: 25px; bottom: 86px; }
   .helpnote { right: 74px; bottom: 92px; }

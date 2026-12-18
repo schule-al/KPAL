@@ -1,5 +1,18 @@
 # Änderungen
 
+## Alpha 0.5 – 18.12.2026
+**Neu**
+- **Dialog mit der KI:** Das bisherige Gespräch geht jedes Mal mit. Man kann ergänzen, auf Rückfragen antworten oder fragen «Was passt noch?». Übernommene und verworfene Vorschläge kennt die KI und schlägt sie nicht nochmals vor.
+- **Kurze Recherche:** Nennt man ein Programm, eine App, eine Website oder ein Gerät, schlägt die KI kurz im Internet nach, wofür es in der Schule benutzt wird. Was sie gefunden hat, steht aufklappbar über ihrer Antwort.
+- **Rückfragen:** Ist etwas unklar oder findet die Recherche nichts, fragt die KI nach, zum Beispiel was die Kinder mit dem Programm genau gemacht haben.
+- **Neues Gespräch** (oben im KI-Fenster): Die KI vergisst das bisherige Gespräch. Steht im bisherigen Gespräch ein Name aus der Klasse, sendet KPAL nichts und schlägt ein neues Gespräch vor.
+- Für alles ausser Kompetenzen und Fragen zum KITS-Pass weist die KI weiterhin darauf hin, dass sie nur dafür da ist.
+- **Speicherstand oben rechts:** Neben dem neuen Disketten-Knopf (Kopie herunterladen) steht, wo die Klasse gespeichert ist und wann zuletzt eine Kopie heruntergeladen wurde.
+
+**KI-Zugang (Worker, neu einfügen bei Cloudflare, Code-Version 2026-12-18c)**
+- Erkennt genannte Programme, schlägt höchstens drei pro Frage mit der Websuche von 1min.ai nach und gibt der KI die Ergebnisse mit. Ausschalten mit der Einstellung `RECHERCHE` = `aus`.
+- Probiert zuerst das Modell, das zuletzt geantwortet hat.
+
 ## Alpha 0.4 – 18.12.2026
 **Behoben**
 - Pass ohne Klasse ansehen: Der Text jeder Kompetenz stand in einer Spalte ohne Breite (ein Wort pro Zeile), der Plus-Knopf lag über der Nummer, KI-Vorschläge waren schmal wie ein Strich. Jetzt sind Text und Vorschläge wieder breit und die Knöpfe rechts.

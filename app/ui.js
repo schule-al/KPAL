@@ -22,6 +22,7 @@
   const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.9-4.2 3.9-6.6 7.5-6.6s6.6 2.4 7.5 6.6"/></svg>';
   const PRINTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.2 11.8h.01"/></svg>';
   const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const DISK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11.3l4.2 4.2V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h8v-5"/><path d="M7 20.5v-6.5h10v6.5"/></svg>';
   const WAND = '<svg class="wand" viewBox="0 0 24 24" aria-hidden="true"><path class="stick" d="M3.8 20.2 13 11"/><path class="star" d="M16.3 3.2l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1z"/><path class="star" d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="star" d="M9.4 2.6l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z"/></svg>';
 
   /* Index aller Kompetenzen */
@@ -51,7 +52,7 @@
     kind: null, grid: new Set(), headOpen: false,
     key: null, salt: null, iter: null, locked: null, lsChain: Promise.resolve(),
     undo: null, saveTimer: null, saving: Promise.resolve(),
-    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null
+    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null, kiRecherche: []
   };
 
   /* ---------- Hilfen ---------- */
@@ -689,8 +690,8 @@
     }
     if (S.view === 'pass') row2 += passPicker();
     if (S.locked) row2 += '<span class="chip lockedchip">Klasse ' + esc(S.locked.env.klasse.name) + ', gesperrt</span>';
-    else row2 += '<div class="klasse">' + (S.data ? saveState() : '<span class="save view"><span class="dot"></span>Nur ansehen, ohne Klasse</span>') + '</div>';
-    let right = '';
+    let right = S.locked ? '' : saveState();
+    if (S.data && !S.locked) right += '<button class="iconbtn" id="diskBtn" data-act="export" aria-label="Kopie herunterladen" title="Kopie der Klassendatei herunterladen">' + DISK + '</button>';
     if (S.view === 'pass') right += '<button class="iconbtn" id="printBtn" aria-label="Drucken" title="Drucken">' + PRINTER + '</button>';
     right += '<details class="menu" id="menu"><summary class="iconbtn" id="menuBtn" aria-label="Menü und App-Einstellungen" title="Menü und App-Einstellungen">' + GEAR + '</summary>' +
       '<div class="menu-list" role="menu">' +
@@ -722,24 +723,39 @@
     return h + '</div></div></div>';
   }
 
+  /* Wann zuletzt eine Kopie heruntergeladen wurde */
+  function lastCopyText(iso) {
+    if (!iso) return 'Noch keine Kopie';
+    const d = new Date(iso);
+    const days = Math.round((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 864e5);
+    if (days <= 0) return 'Letzte Kopie heute, ' + fmtTime(d);
+    if (days === 1) return 'Letzte Kopie gestern, ' + fmtTime(d);
+    return 'Letzte Kopie vor ' + days + ' Tagen';
+  }
+
+  /* Stand oben rechts: Punkt, zwei kurze Zeilen; daneben der Disketten-Knopf */
   function saveState() {
+    function box(cls, l1, l2, title) {
+      return '<div class="savebox' + (cls ? ' ' + cls : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '><span class="dot"></span>' +
+        '<span class="st"><span class="l1">' + l1 + '</span>' + (l2 ? '<span class="l2">' + l2 + '</span>' : '') + '</span></div>';
+    }
+    if (!S.data) return box('view', 'Nur ansehen', 'ohne Klasse', 'Ohne Klasse kannst du die Pässe ansehen, aber nichts markieren.');
     const ent = indexEntry(S.data.id);
     if (S.file === 'connected') {
-      return '<span class="save" title="Jede Änderung wird automatisch in «' + esc(S.fileName) + '» gespeichert."><span class="dot"></span>Gespeichert' +
-        (S.fileSaved ? ', ' + fmtTime(S.fileSaved) : '') + '</span>';
+      return box('', 'Gespeichert' + (S.fileSaved ? ', ' + fmtTime(S.fileSaved) : ''), 'in «' + esc(S.fileName) + '»',
+        'Jede Änderung wird automatisch in der Klassendatei «' + S.fileName + '» gespeichert. ' + lastCopyText(ent.lastExport) + '.');
     }
     if (S.file === 'reconnect') {
-      return '<span class="save warn" title="Nach einem Neustart des Browsers braucht KPAL einmal deine Erlaubnis, um in «' + esc(S.fileName) + '» zu speichern.">' +
-        '<span class="dot"></span><button class="linkbtn" id="reconnect">Klassendatei wieder verbinden</button></span>';
+      return box('warn', 'Klassendatei nicht verbunden', '<button class="linkbtn" id="reconnect">wieder verbinden</button>',
+        'Nach einem Neustart des Browsers braucht KPAL einmal deine Erlaubnis, um in «' + S.fileName + '» zu speichern. Im Browser ist alles gespeichert.');
     }
     if (S.file === 'error') {
-      return '<span class="save err" title="' + esc((S.fileErr || '') + ' Im Browser ist alles gespeichert.') + '"><span class="dot"></span>Datei nicht gespeichert. ' +
-        (HAS_FS ? '<button class="linkbtn" data-act="saveas">Neu speichern</button>' : '<button class="linkbtn" data-act="export">Kopie herunterladen</button>') + '</span>';
+      return box('err', 'Datei nicht gespeichert', HAS_FS ? '<button class="linkbtn" data-act="saveas">neu speichern</button>' : 'im Browser ist alles da',
+        (S.fileErr || '') + ' Im Browser ist alles gespeichert.');
     }
-    const days = daysSince(ent.lastExport);
-    const backup = ent.lastExport ? (days === 0 ? 'Letzte Kopie heute.' : 'Letzte Kopie vor ' + days + (days === 1 ? ' Tag.' : ' Tagen.')) : 'Noch keine Kopie.';
-    return '<span class="save warn" title="Nur in diesem Browser gespeichert. ' + backup + ' Speichere die Klassendatei, damit nichts verloren geht."><span class="dot"></span>Nur im Browser. ' +
-      (HAS_FS ? '<button class="linkbtn" data-act="saveas">Klassendatei speichern</button>' : '<button class="linkbtn" data-act="export">Kopie herunterladen</button>') + '</span>';
+    return box('warn', 'Nur im Browser gespeichert',
+      esc(lastCopyText(ent.lastExport)) + (HAS_FS ? '. <button class="linkbtn" data-act="saveas">Als Datei speichern</button>' : ''),
+      'Die Daten liegen nur in diesem Browser auf diesem Gerät. Lade mit der Diskette ab und zu eine Kopie herunter' + (HAS_FS ? ' oder speichere die Klasse als Datei, zum Beispiel im OneDrive' : ', zum Beispiel ins OneDrive') + '.');
   }
 
   function renderTabs() { /* Reiterzeile ersetzt durch Pass-Auswahl im Kopf */ }
@@ -1456,7 +1472,7 @@
   function renderKI() {
     const panel = $('#kipanel');
     panel.innerHTML =
-      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><div class="ki-credit" id="kiCredit" hidden></div><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
+      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><button class="linkbtn ki-new" id="kiNew" hidden>Neues Gespräch</button><div class="ki-credit" id="kiCredit" hidden></div><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
       '<div class="ki-log" id="kiLog" aria-live="polite"></div>' +
       '<div class="ki-foot">' +
       '<label class="sr" for="kiText">Woran habt ihr gearbeitet?</label>' +
@@ -1500,17 +1516,22 @@
     if (!log) return;
     const scope = S.view === 'pass' && S.passId ? '«' + esc(passById(S.passId).label) + '»' : 'allen Pässen';
     let h = '<p class="ki-intro">Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Die KI sucht passende Kompetenzen in ' + scope +
-      '. Markieren tust du selbst.' + (S.data ? '' : ' Um zu markieren, lege zuerst eine Klasse an.') +
+      '. Nennst du ein Programm, schlägt sie kurz nach, wofür es benutzt wird, und fragt nach, wenn etwas unklar ist. Markieren tust du selbst.' + (S.data ? '' : ' Um zu markieren, lege zuerst eine Klasse an.') +
       (KI_URL && !S.kiCode ? ' Beim ersten Senden fragt KPAL nach dem Schulcode für die KI.' : '') + '</p>';
     S.chat.forEach(function (m) {
       if (m.role === 'du') h += '<div class="msg du"><span class="who">Du</span>' + esc(m.text) + '</div>';
       else if (m.role === 'info') h += '<div class="msg info">' + m.html + '</div>';
-      else if (m.role === 'wait') h += '<div class="msg wait" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Die KI sucht passende Kompetenzen … <span class="secs" id="kiSecs"></span></div>';
+      else if (m.role === 'wait') h += '<div class="msg wait" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Die KI recherchiert und sucht passende Kompetenzen … <span class="secs" id="kiSecs"></span></div>';
       else {
         h += '<div class="msg ki"><span class="who">KI</span>';
+        if (m.recherche && m.recherche.length) {
+          h += '<details class="rech"><summary>Kurz nachgeschlagen: ' + esc(m.recherche.map(function (r) { return r.name; }).join(', ')) + '</summary><ul>' +
+            m.recherche.map(function (r) { return '<li><b>' + esc(r.name) + ':</b> ' + esc(r.text === 'NICHTS GEFUNDEN' ? 'nichts Verlässliches gefunden' : r.text) + '</li>'; }).join('') + '</ul></details>';
+        }
         if (m.hinweis) h += '<p>' + esc(m.hinweis) + '</p>';
-        if (!m.items.length) h += '<p>Keine Kompetenz passt.</p>';
-        else h += '<p>' + m.items.length + (m.items.length === 1 ? ' Kompetenz passt' : ' Kompetenzen passen') + ':</p>' + m.items.map(sugCard).join('');
+        if (m.items.length) h += '<p>' + m.items.length + (m.items.length === 1 ? ' Kompetenz passt' : ' Kompetenzen passen') + ':</p>' + m.items.map(sugCard).join('');
+        else if (!m.frage) h += '<p>Keine Kompetenz passt.</p>';
+        if (m.frage) h += '<p class="kfrage"><b>Rückfrage:</b> ' + esc(m.frage) + '</p>';
         h += '</div>';
       }
     });
@@ -1519,6 +1540,7 @@
     const isNew = S.chat.length !== S.kiShown || lastMsg !== S.kiLast;
     S.kiShown = S.chat.length; S.kiLast = lastMsg;
     log.innerHTML = h;
+    const nb = $('#kiNew'); if (nb) nb.hidden = !S.chat.some(function (m) { return m.role === 'du' || m.role === 'ki'; });
     if (!isNew) { log.scrollTop = prevTop; return; } /* nur neu zeichnen, Stelle behalten (zum Beispiel nach «Klasse: bearbeitet») */
     /* neue Antwort der KI: an ihren Anfang springen, damit die Vorschläge zu sehen sind */
     const last = S.chat[S.chat.length - 1];
@@ -1543,10 +1565,18 @@
     return t;
   }
 
-  /* Namen der Kinder dürfen nie an eine KI gehen */
+  /* Namen der Kinder dürfen nie an eine KI gehen, auch nicht aus dem bisherigen Gespräch */
   function blockNames(text) {
     const found = S.data ? K.namesInText(text, S.data.kinder) : [];
-    if (!found.length) return false;
+    if (!found.length) {
+      const alt = S.data ? K.namesInText(verlauf().map(function (m) { return m.text; }).join('\n'), S.data.kinder) : [];
+      if (!alt.length) return false;
+      openDlg('<h2 class="warnh">Im bisherigen Gespräch steht ein Name aus der Klasse</h2>' +
+        '<p>Gefunden: ' + alt.map(function (n) { return '«' + esc(n) + '»'; }).join(', ') + '. Das Gespräch geht jedes Mal mit an die KI. Beginne darum ein neues Gespräch.</p>' +
+        '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="bnNew">Neues Gespräch beginnen</button></div>',
+        function (d) { $('#bnNew', d).onclick = function (e) { e.preventDefault(); closeDlg(); newChat(); }; }, 'warn');
+      return true;
+    }
     openDlg('<h2 class="warnh">Im Text steht ein Name aus der Klasse</h2>' +
       '<p>Gefunden: ' + found.map(function (n) { return '«' + esc(n) + '»'; }).join(', ') + '. Namen von Kindern gehen nie an eine KI, auch nicht in den Auftrag. ' +
       'Schreibe stattdessen zum Beispiel «ein Kind», «eine Gruppe» oder «die Klasse».</p>' +
@@ -1559,7 +1589,8 @@
     if (blockNames(text)) return;
     const send = kind === 'send';
     openDlg('<h2 class="warnh">' + (send ? 'Bevor du an die KI sendest' : 'Bevor du den Auftrag weitergibst') + '</h2>' +
-      '<p>' + (send ? 'Dein Text geht über den KI-Zugang der Schule (Cloudflare) an eine KI (1min.ai, Modell Claude) und wird dort gespeichert.'
+      '<p>' + (send ? 'Dein Text geht zusammen mit dem bisherigen Gespräch über den KI-Zugang der Schule (Cloudflare) an eine KI (1min.ai, Modell Claude) und wird dort gespeichert. ' +
+          'Nennst du ein Programm, sucht die KI kurz im Internet, wofür es benutzt wird.'
         : 'Der Auftrag enthält deinen Text. Wenn du ihn bei einer KI hochlädst oder einfügst, wird er dort verarbeitet und meist auch gespeichert.') +
       ' Achte darauf, dass keine Personendaten darin stehen: keine Namen von Kindern oder anderen Personen, keine Orte, nichts, was auf eine bestimmte Person schliessen lässt.</p>' +
       '<blockquote>' + esc(text) + '</blockquote>' +
@@ -1568,8 +1599,33 @@
       function (d) { $('#pvOk', d).onclick = function (e) { e.preventDefault(); closeDlg(); onOk(); }; }, 'warn');
   }
 
+  /* Bisheriges Gespräch für die KI: eigene Nachrichten und kurze Zusammenfassungen der Antworten */
+  const SUGWORD = { applied: 'übernommen', dismissed: 'passt nicht' };
+  function verlauf() {
+    const out = [];
+    S.chat.forEach(function (m) {
+      if (m.role === 'du') out.push({ rolle: 'Lehrperson', text: m.text });
+      else if (m.role === 'ki') {
+        const t = [];
+        if (m.items.length) t.push('Vorgeschlagen: ' + m.items.map(function (x) { return x.id + (SUGWORD[S.sugState[x.id]] ? ' (' + SUGWORD[S.sugState[x.id]] + ')' : ''); }).join(', ') + '.');
+        else if (!m.frage) t.push('Keine Kompetenz passt.');
+        if (m.hinweis) t.push('Hinweis: ' + m.hinweis);
+        if (m.frage) t.push('Rückfrage: ' + m.frage);
+        out.push({ rolle: 'KI', text: t.join(' ') });
+      }
+    });
+    return out;
+  }
+
+  function newChat() {
+    S.chat = []; S.kiRecherche = [];
+    const ta = $('#kiText'); if (ta) { ta.placeholder = ta.dataset.ph || ta.placeholder; ta.focus(); }
+    renderKILog();
+    toast('Neues Gespräch. Die KI kennt das bisherige Gespräch nicht mehr.');
+  }
+
   function auftrag(text) {
-    return KI.buildAuftrag({ passes: scopePasses(), text: text, klasse: S.data ? S.data.klasse.name : '', datum: fmtDate(nowIso()) });
+    return KI.buildAuftrag({ passes: scopePasses(), text: text, verlauf: verlauf(), recherche: S.kiRecherche, datum: fmtDate(nowIso()) });
   }
 
   /* ---------- Direkte Verbindung zur KI der Schule ---------- */
@@ -1721,14 +1777,20 @@
     S.kiBusy = true; S.kiStart = Date.now();
     kiStamp();
     renderKILog(); kiTick();
-    const r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), system: a.system, user: a.user }, 120000);
+    const r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), system: a.system, user: a.user, nachricht: text, recherche: S.kiRecherche }, 180000);
     S.kiBusy = false; S.kiStart = 0;
     S.chat.splice(S.chat.indexOf(wait), 1);
     if (r.ok && typeof r.data.text === 'string') {
       if (r.data.credits && typeof r.data.credits.limit === 'number') lsSet('kpal.kiGuthaben', { limit: r.data.credits.limit, used: r.data.credits.used, t: nowIso() });
       if (typeof r.data.modell === 'string') lsSet('kpal.kiModell', r.data.modell.slice(0, 80));
       const ta = $('#kiText'); if (ta && ta.value.trim() === text) ta.value = '';
-      showAnswer(r.data.text, 'direkt');
+      const neu = Array.isArray(r.data.recherche) ? r.data.recherche.filter(function (x) { return x && typeof x.name === 'string' && typeof x.text === 'string'; }).slice(0, 3) : [];
+      neu.forEach(function (x) {
+        S.kiRecherche = S.kiRecherche.filter(function (y) { return y.name.toLowerCase() !== x.name.toLowerCase(); });
+        S.kiRecherche.push({ name: x.name.slice(0, 60), text: x.text.slice(0, 600) });
+      });
+      S.kiRecherche = S.kiRecherche.slice(-10);
+      showAnswer(r.data.text, 'direkt', neu);
       renderCredit(); kiTick();
       return;
     }
@@ -1779,6 +1841,7 @@
       link.download = name;
       document.body.appendChild(link); link.click(); link.remove();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
+      S.chat.push({ role: 'du', text: text });
       S.chat.push({ role: 'info', html: 'Auftrag als Datei «' + esc(name) + '» erstellt. Lade sie bei einer KI hoch und füge die Antwort unten ein.' });
       $('#kiPasteBox').open = true;
       renderKILog();
@@ -1796,6 +1859,7 @@
         ta.remove();
       }
       if (ok) {
+        S.chat.push({ role: 'du', text: text });
         S.chat.push({ role: 'info', html: 'Auftrag kopiert. Füge ihn bei einer KI ein und kopiere ihre ganze Antwort unten hinein.' });
         $('#kiPasteBox').open = true;
         renderKILog();
@@ -1810,9 +1874,9 @@
   }
 
   /* Zeigt die Vorschläge einer KI-Antwort. Gibt false zurück, wenn nichts Brauchbares darin steht. */
-  function showAnswer(raw, quelle) {
+  function showAnswer(raw, quelle, recherche) {
     const r = KI.parseAntwort(raw, VALID);
-    if (!r.items.length && !r.hinweis && !r.keine) {
+    if (!r.items.length && !r.hinweis && !r.keine && !r.frage) {
       S.chat.push({ role: 'info', html: quelle === 'direkt'
         ? 'Die KI hat nicht im verlangten Format geantwortet. Versuche es mit einer anderen Beschreibung nochmals.' +
           '<details class="raw"><summary>Antwort der KI ansehen</summary><pre>' + esc(String(raw).slice(0, 3000)) + '</pre></details>'
@@ -1820,7 +1884,13 @@
       renderKILog(); return false;
     }
     r.items.forEach(function (x) { S.sug.set(x.id, x.reason); delete S.sugState[x.id]; });
-    S.chat.push({ role: 'ki', hinweis: r.hinweis, items: r.items });
+    S.chat.push({ role: 'ki', hinweis: r.hinweis, items: r.items, frage: r.frage, recherche: recherche || [] });
+    const ta = $('#kiText');
+    if (ta) {
+      if (!ta.dataset.ph) ta.dataset.ph = ta.placeholder;
+      ta.placeholder = r.frage ? 'Antwort auf die Rückfrage, oder ergänze etwas …' : 'Ergänze oder frage weiter, zum Beispiel: Was passt noch?';
+      if (r.frage) ta.focus({ preventScroll: true });
+    }
     if (r.unknown.length) S.chat.push({ role: 'info', html: 'Diese Nummern gibt es im KITS-Pass nicht, ich habe sie weggelassen: ' + esc(r.unknown.join(', ')) + '.' });
     renderKILog();
     if (S.view === 'pass') { const y = window.scrollY; renderPass(); window.scrollTo(0, y); }
@@ -1872,7 +1942,8 @@
     ['#home', 'KITS-Pass AL. Führt zur Startseite mit den Klassen in diesem Browser und allen fünf Pässen.'],
     ['#klasseBtn', 'Die Klasse, mit der du gerade arbeitest. Ein Klick öffnet «Klasse verwalten»: Name, Schuljahr, Pass, Kinder, Klassendatei und Export einzelner Kinder.'],
     ['.passpick', 'Der Pass, den du gerade siehst. Fährst du mit der Maus darüber, erscheinen die Pässe der anderen Stufen, damit du nachschauen kannst, was dort vorgesehen ist. Der Balken zeigt den Stand der Klasse: grün gefestigt, gelb bearbeitet.'],
-    ['.save', 'Zeigt, wo der Stand liegt. Mit einer verbundenen Klassendatei speichert KPAL jede Änderung automatisch dorthin. «Nur im Browser» heisst: Die Daten liegen nur in diesem Browser auf diesem Gerät. Speichere dann eine Klassendatei, zum Beispiel im OneDrive.'],
+    ['.savebox', 'Zeigt, wo der Stand liegt und wann zuletzt gespeichert wurde. Mit einer verbundenen Klassendatei speichert KPAL jede Änderung automatisch dorthin. «Nur im Browser» heisst: Die Daten liegen nur in diesem Browser auf diesem Gerät. Lade dann ab und zu eine Kopie herunter.'],
+    ['#diskBtn', 'Lädt eine Kopie der Klassendatei herunter, zum Beispiel für das OneDrive oder zur Übergabe. Ist die Klasse verschlüsselt, ist es auch die Kopie.'],
     ['#printBtn', 'Druckt den aktuellen Pass als Übersicht mit Stand und Datum, ohne Tipps. In der Ansicht eines Kindes wird der Pass dieses Kindes gedruckt, zum Beispiel für ein Elterngespräch.'],
     ['#menuBtn', 'Menü: Klasse anlegen, Klassendatei öffnen, Klasse oder Pass wechseln, speichern und weitergeben. Ganz unten die App-Einstellungen mit Darstellung und Tönen.'],
     ['[data-act="settings"]', 'Darstellung (hell, dunkel, hoher Kontrast) und Töne. Gilt nur für diesen Browser.'],
@@ -1902,7 +1973,8 @@
     ['#fab', 'KI-Hilfe: Du beschreibst eine Unterrichtssituation, die KI schlägt passende Kompetenzen vor. Du entscheidest, was markiert wird. Namen von Kindern gehen nie an die KI.'],
     ['#kiText', 'Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Steht ein Name aus der Klasse darin, sendet KPAL nichts.'],
     ['.ki-check', 'Lässt die KI auch in den Pässen der anderen Stufen suchen. Das braucht deutlich mehr Guthaben.'],
-    ['#kiSend', 'Schickt die Beschreibung an die KI der Schule (1min.ai, Claude Sonnet). Vorher erscheint ein Hinweis zum Datenschutz. Beim ersten Mal fragt KPAL nach dem Schulcode. Höchstens 2 Fragen pro Minute, danach zeigt der Knopf, wie lange es noch dauert.'],
+    ['#kiSend', 'Schickt die Beschreibung mit dem bisherigen Gespräch an die KI der Schule (1min.ai, Claude Sonnet). Nennst du ein Programm, schlägt die KI kurz nach, wofür es benutzt wird. Vorher erscheint ein Hinweis zum Datenschutz. Beim ersten Mal fragt KPAL nach dem Schulcode. Höchstens 2 Fragen pro Minute, danach zeigt der Knopf, wie lange es noch dauert.'],
+    ['#kiNew', 'Beginnt ein neues Gespräch. Die KI kennt danach nichts mehr vom bisherigen Gespräch. Die Vorschläge im Pass bleiben.'],
     ['#kiCredit', 'Zeigt, wie viel Guthaben die Schule bei 1min.ai noch hat. Der Stand kommt mit jeder Antwort der KI.'],
     ['#kiMd', 'Erstellt den Auftrag als Textdatei (.md) für eine eigene KI, zum Beispiel wenn das Guthaben aufgebraucht ist. Darin stehen Auftrag, Regeln, Antwortformat und alle Kompetenzen.'],
     ['#kiCopy', 'Kopiert denselben Auftrag in die Zwischenablage, zum Einfügen in das Chatfenster einer KI.'],
@@ -2024,6 +2096,7 @@
     if (t.id === 'helpBtn') { setHelp(!helpState.on); return; }
     if (t.id === 'fab' || t.id === 'kiClose') { toggleKI(t.id === 'kiClose' ? false : undefined); return; }
     if (t.id === 'kiSend') { kiSend(); return; }
+    if (t.id === 'kiNew') { newChat(); return; }
     if (t.id === 'kiMd') { kiFile(); return; }
     if (t.id === 'kiCopy') { kiCopy(); return; }
     if (t.id === 'kiParse') { kiParse(); return; }
