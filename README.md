@@ -27,11 +27,12 @@ Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarte
 | `app/ki.js` | KI-Auftrag bauen und Antwort auslesen |
 | `app/ui.js` | Oberfläche |
 | `app/fonts/` | Schrift Atkinson Hyperlegible Next (SIL Open Font License) |
+| `app/schullogo.svg` | Schulhaus Altstetterstrasse, wird links vor dem K eingefügt |
 | `data/passes.json` | Inhalt der fünf Pässe, aus `src/` erzeugt |
 | `src/` | gespeicherte Seiten der Stadt Zürich (Quelle) |
 | `ki.json` | Adresse des KI-Zugangs (nicht geheim) |
 | `worker/` | KI-Zugang (Cloudflare Worker) |
-| `tools/` | Bauen, Inhalt prüfen, Browser-Tests, Bildschirmfotos |
+| `tools/` | Bauen, Inhalt prüfen, Browser-Tests, Bildschirmfotos (`infoseite_bild.py` für die Infoseite) |
 | `tests/` | Tests für Kern, KI-Auftrag und Worker |
 | `dist/KPAL.html` | die fertige App |
 
@@ -49,6 +50,6 @@ Neue Version: Eintrag in `CHANGELOG.md`, bauen, alle Tests, dann `dist/KPAL.html
 
 ## Lizenzen
 
-- Programmcode: CC BY-NC 4.0, wie die anderen Apps des Schulhauses Altstetterstrasse. Name und Logo des Schulhauses sind ausgenommen.
+- Programmcode: CC BY-NC 4.0, wie die anderen Apps des Schulhauses Altstetterstrasse. Name und Logo des Schulhauses sind ausgenommen. Das Schulhaus-Logo (`app/schullogo.svg`) stammt aus dem Logo des AL-Podcast-Studios.
 - Texte, Tipps und Links der KITS-Pässe: Stadt Zürich (KITS-Pass, stadt-zuerich.ch). Sie fallen nicht unter die Lizenz oben.
 - Schrift: Atkinson Hyperlegible Next, SIL Open Font License 1.1 (`app/fonts/OFL-LICENSE.txt`).

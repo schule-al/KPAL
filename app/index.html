@@ -100,7 +100,12 @@ button { cursor: pointer; }
 .wm b { font-size: 34px; line-height: .78; font-weight: 700; }
 .wm small { font-size: 14px; line-height: 1; font-weight: 700; margin: -2px 3px 0 1px; letter-spacing: .02em; }
 .wm b:last-child { letter-spacing: .03em; }
-.schullogo { height: 34px; width: auto; display: block; }
+.schullogo { height: 44px; width: auto; display: block; flex: none; margin: -6px 8px -6px -2px; }
+.schullogo svg { height: 100%; width: auto; display: block; }
+.schullogo .sl-a { fill: var(--pass); }
+.schullogo .sl-l { stroke: var(--ink); }
+.schullogo .sl-f { fill: var(--ink); }
+.schullogo .sl-w { stroke: var(--sheet); stroke-width: 1.2; }
 .klasse { display: flex; align-items: center; gap: 10px; margin-left: 8px; min-width: 0; }
 .chip { border: 1px solid var(--line); background: var(--sheet); border-radius: 999px; padding: 4px 12px; font-weight: 600; white-space: nowrap; }
 .chip:hover { border-color: var(--pass); }

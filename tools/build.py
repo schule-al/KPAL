@@ -14,12 +14,18 @@ for w in (400, 600, 700):
     b64 = base64.b64encode(open(f'app/fonts/atkinson-hyperlegible-next-latin-{w}-normal.woff2', 'rb').read()).decode()
     fonts += ('@font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-display: swap; '
               f'font-weight: {w}; src: url(data:font/woff2;base64,{b64}) format("woff2"); }}\n')
+# Schulhaus-Logo: SVG wird direkt eingefügt (Farben folgen hell, dunkel, hoher Kontrast), Bilder als data-URL
 logo = ''
-for ext, mime in (('svg', 'image/svg+xml'), ('png', 'image/png'), ('jpg', 'image/jpeg'), ('webp', 'image/webp')):
-    if os.path.exists(f'app/schullogo.{ext}'):
-        logo = f'data:{mime};base64,' + base64.b64encode(open(f'app/schullogo.{ext}', 'rb').read()).decode()
-        break
-html = html.replace('/*__LOGO__*/', 'const SCHULLOGO = ' + json.dumps(logo) + ';')
+if os.path.exists('app/schullogo.svg'):
+    logo = open('app/schullogo.svg', encoding='utf-8').read().strip()
+    assert logo.startswith('<svg') and '<script' not in logo.lower() and 'href' not in logo.lower() and ' on' not in logo.lower()
+    logo = logo.replace('<svg ', '<svg aria-hidden="true" focusable="false" ', 1)
+else:
+    for ext, mime in (('png', 'image/png'), ('jpg', 'image/jpeg'), ('webp', 'image/webp')):
+        if os.path.exists(f'app/schullogo.{ext}'):
+            logo = f'data:{mime};base64,' + base64.b64encode(open(f'app/schullogo.{ext}', 'rb').read()).decode()
+            break
+html = html.replace('/*__LOGO__*/', 'const SCHULLOGO = ' + json.dumps(logo).replace('</', '<\\/') + ';')
 html = html.replace('/*__FONTS__*/', '/* Schrift: Atkinson Hyperlegible Next, SIL Open Font License */\n' + fonts)
 # Adresse des KI-Zugangs (Cloudflare Worker) aus ki.json: nur https, nur der Ursprung, kein Pfad
 from urllib.parse import urlsplit

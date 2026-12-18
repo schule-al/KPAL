@@ -681,8 +681,9 @@
 
   function renderBar() {
     const bar = $('#bar');
-    let left = '<div class="hl1"><button class="brand" id="home" title="KITS-Pass AL, zur Startseite">' + WORDMARK + '</button>' +
-      (typeof SCHULLOGO === 'string' && SCHULLOGO ? '<img class="schullogo" src="' + SCHULLOGO + '" alt="Logo der Schule">' : '') + '</div>';
+    const logo = typeof SCHULLOGO === 'string' && SCHULLOGO
+      ? (SCHULLOGO.indexOf('<svg') === 0 ? '<span class="schullogo">' + SCHULLOGO + '</span>' : '<img class="schullogo" src="' + SCHULLOGO + '" alt="">') : '';
+    let left = '<div class="hl1"><button class="brand" id="home" title="KITS-Pass AL, zur Startseite">' + logo + WORDMARK + '</button></div>';
     let row2 = '';
     if (S.data) {
       row2 += '<button class="chip" id="klasseBtn" title="Klasse verwalten">Klasse ' + esc(S.data.klasse.name) +

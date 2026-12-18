@@ -1,5 +1,9 @@
 # Änderungen
 
+## Alpha 0.6 – 18.12.2026
+**Neu**
+- Das Schulhaus Altstetterstrasse steht als kleines Logo links vor dem K. Es passt sich hell, dunkel und hohem Kontrast an.
+
 ## Alpha 0.5 – 18.12.2026
 **Neu**
 - **Dialog mit der KI:** Das bisherige Gespräch geht jedes Mal mit. Man kann ergänzen, auf Rückfragen antworten oder fragen «Was passt noch?». Übernommene und verworfene Vorschläge kennt die KI und schlägt sie nicht nochmals vor.
