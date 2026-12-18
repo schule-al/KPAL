@@ -1,0 +1,559 @@
+HNone: KITS-Pass für die 5./6. Klasse
+[BILD alt=Bild des KITS-Passes vom Zyklus 2.2 auf Papier, ausgedruckt]
+<stzh-text {'slot': 'lead'}>
+  "Im KITS-Pass können die Schüler*innen ihre Kompetenzen im Bereich Medien und Informatik festhalten und ihre erworbenen ICT-Kompetenzen ausweisen."
+<p>
+  "Der KITS-Pass für die 5./6. Klasse gibt den Lehrpersonen stufenspezifische Anhaltspunkte für die ICT-Kompetenzen gemäss Modullehrplan Medien und Informatik."
+LINK: KITS-Pass Zyklus 2.2 | PDF | 2 Seiten | 187 KB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/kits-pass-zyklus-2.2.pdf
+H2: 1. Handhabung (Basis für alle Anwendungen)
+H3: 1.1 Bedienung
+ACC: Ich kann Grundeinstellungen anpassen (Lautstärke, Helligkeit u.a.).
+  <p>
+    "Schüler/innen ausprobieren lassen; in Klasse sammeln, was herausgefunden wurde:"
+  <ul>
+    <li>
+      "Windows Start → Einstellungen (Zahnrad) → Geräte (z. B. Mauszeiger ändern)"
+    <li>
+      "Windows Start → Einstellungen (Zahnrad) → System (z. B. Sound)"
+ACC: Ich kann altersgerechte Software nutzen.
+  <p>
+    "Verschiedene Software auf dem KITS-Computer (Startmenu → Ordner «Lernen»), z. B.:"
+  <ul>
+    <li>
+      "Lernwerkstatt"
+    <li>
+      "Mathematik 3 und 4, Fertigkeiten trainieren"
+    <li>
+      "ComicLife"
+  LINK: KITS-Startseite Kindergarten bis 2. Klasse | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/kits-pass/kindergarten.html
+  LINK: KITS-Startseite 3. bis 6. Klasse | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/startseiten/zyklus-2.html
+ACC: Ich kann verschiedene digitale Geräte (Rechner, Bildschirm, Maus, Drucker, Tablet, Smartphones u.a.) und ihre Funktionen benennen.
+  LINK: Unterrichtsmaterialien Medien und deren Grundfunktionen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/medien-und-deren-grundfunktionen
+  LINK: Medienkompass 1 Kapitel 1 Was sind Medien? LMVZ | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass1/MK1Kapitel1-18/1WassindMedien/tabid/584/language/de-CH/Default.aspx
+  LINK: Unterrichtsmaterial Medienverhalten in der Freizeit? Medientagebuch führen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/medienverhalten-der-freizeit-medientagebuch-fuehren
+ACC: Ich kann Hauptfunktionen der eingesetzten Programme benennen.
+  <ul>
+    <li>
+      "Nach jeder Nutzung eines Programms kurz besprechen, wofür es da ist."
+  <ul>
+    <li>
+      "Vergrösserte Symbole der Programme an der Wandtafel:"
+      <br>
+      "Wofür braucht man jeweils diese Programme?"
+      <br>
+      "Z. B. Word-Symbol → Textverarbeitung."
+ACC: Ich kann wiederkehrende programmübergreifende Befehle in verschiedenen Programmen effizient anwenden (kopieren, einfügen, rückgängig machen usw.).
+  <p>
+    "Kurzbefehle zeigen und regelmässig anwenden:"
+  <ul>
+    <li>
+      "«Ctrl + C» = Kopieren"
+    <li>
+      "«Ctrl + V» = Einfügen"
+    <li>
+      "«Ctrl + X» = Ausschneiden"
+    <li>
+      "«Ctrl + P» = Drucken"
+    <li>
+      "«Ctrl + S» = Speichern."
+  <ul>
+    <li>
+      "Umgang mit rechter Maustaste und linker Maustaste üben."
+  <ul>
+    <li>
+      "Umgang mit Taskleiste üben (Nutzen usw.)."
+ACC: Ich kann betriebssystemspezifische Funktionen nutzen (Startmenü anpassen, Papierkorb, Programmwechsel usw.).
+  LINK: KITS-Tablet: Optimal fürs Lernen nutzen, PHZH | None | https://wintablets.ch/
+ACC: Ich kann Dokumente drucken, selbstständig ablegen und wieder finden.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt → connected 2 (Kapitel 5)"
+  LINK: Gilt für KITS-Tablets und KITS-Notebooks: 06 Anleitung Drucker einrichten und drucken, PICTS, Schabi | None | https://drive.google.com/file/d/18_FWUhAr76aJ-biviDeLP0DnYULl2piS/view
+  LINK: 01 Anleitung Neuen Ordner erstellen, PICTS, Schabi | None | https://drive.google.com/file/d/100mEXDH5ZSD65W8Wp0UWRISVQqV8ENE5/view
+  LINK: 02 Anleitung Bild suchen und speichern, PICTS, Schabi | None | https://drive.google.com/file/d/10L59cnOtIdcanhZ1whVVbErHeppodyjM/view
+  LINK: 05 Anleitung Dokument kopieren und umbenennen, PICTS, Schabi | None | https://drive.google.com/file/d/1kx-rGfq-i1MqDO466Ght1WY61OpQn_gW/view
+ACC: Ich kann Dateien gezielt speichern, verwalten und teilen.
+  <ul>
+    <li>
+      "Wird im Fach Medien und Informatik behandelt → connected 2 (Kapitel 5)"
+  <ul>
+    <li>
+      "Klassenlaufwerk (K:) nutzen."
+  <ul>
+    <li>
+      "QR-Code für Internetlinks erstellen."
+  <ul>
+    <li>
+      "SuS scannen lassen mit Computer."
+  LINK: Gilt für KITS-Tablets und KITS-Notebooks: 01 Anleitung Neuen Ordner erstellen, PICTS, Schabi | None | https://drive.google.com/file/d/100mEXDH5ZSD65W8Wp0UWRISVQqV8ENE5/view
+  LINK: 02 Anleitung Bild suchen und speichern, PICTS, Schabi | None | https://drive.google.com/file/d/10L59cnOtIdcanhZ1whVVbErHeppodyjM/view
+  LINK: 03 Anleitung Bild in Word einfügen, PICTS, Schabi | None | https://drive.google.com/file/d/1fUd18-g7lsHxk-GZBoi0GS_k9Wy84sY-/view
+  LINK: 05 Anleitung Dokument kopieren und umbenennen, PICTS, Schabi | None | https://drive.google.com/file/d/1kx-rGfq-i1MqDO466Ght1WY61OpQn_gW/view
+  LINK: Textdateien teilen oder zusammen erstellen: Edupad | None | https://edupad.ch/
+  LINK: Eine Klassenseite aufbauen und Links zur Verfügung stellen: Schabi | None | http://www.schabi.ch/
+H3: 1.2 Sicherheit
+ACC: Ich kann mich mit eigenem Login in einem lokalen Netzwerk oder bei einer Lernumgebung anmelden. 
+  <ul>
+    <li>
+      "Anmeldung am KITS-Computer mit eigenem Login regelmässig üben."
+  <ul>
+    <li>
+      "Evtl. schon früh mit E-Mail arbeiten → Anmeldung auch zu Hause nötig."
+  <ul>
+    <li>
+      "Login auf der Lernplattform LMVZ regelmässig üben."
+  LINK: Englisch Young World, Klett | None | http://www.meinklett.ch/
+ACC: Ich kann mit Passwörtern und persönlichen Informationen bewusst umgehen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+    <li>
+      "connected 2 (Kapitel 4)"
+  LINK: Unterrichtsmaterialien Passwort-Regeln, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/passwort-regeln
+  LINK: Wie sieht ein sicheres Passwort aus? saferinternet | None | https://www.saferinternet.at/faq/datenschutz/wie-sieht-ein-sicheres-passwort-aus
+  LINK: Datenschutzbeauftragter des Kantons Zürich: Passwortcheck | None | https://www.passwortcheck.ch
+ACC: Ich kann eigene sichere Passwörter entwickeln und mit persönlichen Informationen verantwortungsvoll umgehen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+  LINK: Passwort Check, Experte.de | None | https://www.experte.de/passwort-check
+  LINK: Medienkompetenz, Pro Juventute | None | https://www.projuventute.ch/Medienkompetenz.2092.0.html
+  LINK: Zischtig | None | http://www.zischtig.ch/
+ACC: Ich entwickle ein Bewusstsein für Datensicherheit und für regelmässiges Backup.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 2 (Kapitel 4)"
+H3: 1.3 Tastaturschreiben
+ACC: Ich kann mit der Tastatur Texte schreiben.
+  <p>
+    "Lernsoftware Goldfinger auf KITS-Geräten einsetzen."
+  LINK: Unterrichtsmaterialien Die Schweizer Tastatur, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/die-schweizer-tastatur
+  LINK: Tipp 10, Thielicke | None | https://www.tipp10.com/de/
+  LINK: Tastaturschreiben, Verlag SKV (braucht Lizenz) | None | https://tastaturschreiben.verlagskv.ch/#/login
+H3: 1.4 Arbeitsorganisation
+ACC: Ich kann digitale Medien zur Arbeitsorganisation nutzen (Kontakte, Termine, Aufgaben verwalten).
+  <ul>
+    <li>
+      "Schüler-E-Mail als Instrument zur Informationsbeschaffung bei LP und Mitschülern."
+  <ul>
+    <li>
+      "Agenda und Stundenplan für SuS, aber nur mit Pro-Lizenz:"
+      <br>
+      <a http://www.schabi.ch/> Schabi
+H2: 2. Recherche und Lernunterstützung
+H3: 2.1. Quellen fürs Lernen
+ACC: Ich kann mit Hilfe von vorgegebenen Medien Informationen zu einem bestimmten Thema beschaffen (Buch, Zeitschrift, Texte, Video, Audio, u.a.).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+ACC: Ich kann Medien für den eigenen Lernprozess selbstständig auswählen, einsetzen und reflektieren (z. B. Sachbuch, Zeitschrift, soziale Netzwerke, E-Book, Karten).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+    <li>
+      "connected 2 (Kapitel 4)"
+  LINK: Katalogsuche Schulbibliothek: Nur für Stadtzürcher Schulen | None | https://bibliothek.kitsweb.ch/
+  LINK: Katalogsuche Pestalozzibibliothek Zürich PBZ | None | https://pbz.ch/
+  LINK: Brockhaus Junior und Onleihe Junior | None | https://aubora.overdrive.com/
+  LINK: Pestalozzibibliothek: Informationen für Lehrpersonen | None | https://pbz.ch/fuer-lehrpersonen/
+H3: 2.2 Webrecherche
+ACC: Ich kann in vorgegebenen altersgerechten Suchmaschinen Informationen suchen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+  LINK: Suchmaschinen/Informationen: Schabi | None | https://schabi.ch/seite/zyklus2
+  LINK: Suchmaschinenrally: Unterrichtsmaterialien Internet-Rallys, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/internet-rallyes
+ACC: Ich kann mit Schlüsselwörtern, Operatoren und Filtern suchen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+ACC: Ich erkenne Kriterien für Informationsqualität und wende diese an, ich erkenne Falschmeldungen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+ACC: Ich kann Wissen gezielt sammeln und strukturieren (Annotationen, Notizen, Mindmap, u.a.).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 2)"
+H3: 2.3 Lernunterstützung
+ACC: Ich kann mich bei altersgerechten digitalen Lernangeboten selbständig anmelden und diese durcharbeiten.
+  LINK: Young World, Klett | None | http://www.meinklett.ch/
+  LINK: dis donc! LMVZ | None | http://digital.lmvz.ch/
+  LINK: Lernlupe, LMVZ | None | http://digital.lmvz.ch/
+  LINK: Schabi | None | http://www.schabi.ch/
+  LINK: Quizlet | None | http://www.quizlet.ch/
+  LINK: Antolin, Westermann | None | http://www.antolin.westermann.de/
+  LINK: Anton | None | http://www.anton.app/
+ACC: Ich kann mit geeigneten Werkzeugen eigene Übungsformen erstellen.
+  <p>
+    "Lernvideos erstellen mit Animotica:"
+  <ul>
+    <li>
+      "KITS-Notebook: Gehört zum KITS-Client (ist schon installiert)"
+    <li>
+      "KITS-Convertible und -Tablet: Im KITS-Store vorhanden --> installieren"
+  LINK: Erklärvideo mit wintablets, PHZH | None | https://meta.wintablets.ch/erklaervideo/
+  LINK: Greenscreen mit wintablets, PHZH | None | https://wintablets.ch/greenscreen/
+  LINK: Erklärvideo-Beispiel: Greenscreen, KITS | None | https://vimeo.com/490163210/648c347236
+  LINK: LearningApps | None | https://learningapps.org/
+  LINK: Kahoot | None | http://www.kahoot.com/
+  LINK: Kreuzworträtsel erstellen: Schulrätsel | None | https://www.schulraetsel.de/
+ACC: Ich kann eigene Lerntutorials erstellen (z. B. Videotutorial, Lernfilm).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (S. 128-131)"
+  <p>
+    "App auf Tablet:"
+  <ul>
+    <li>
+      "Easy Movie Maker"
+  LINK: Dokumentation Erklärvideo, PHZH | None | https://meta.wintablets.ch/erklaervideo/#main
+  LINK: Gute Lernvideos, BIMS e.V. | None | https://bimsev.de/n/userfiles/downloads/gute-lernvideos.pdf
+H2: 3. Produktion und Präsentation
+H3: 3.1 Text
+ACC: Ich kann mit einfachen Mitteln Situationen dokumentieren oder Geschichten erzählen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+    <li>
+      "connected 2 (Kapitel W S. 120-124)"
+ACC: Ich kann grafische Objekte in Texte einfügen und bearbeiten (Grösse ändern, Umfluss).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: Unterrichtsmaterial Anwendungskompetenzen Textverarbeitung, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/anwendungskompetenzen-textverarbeitung-34-klasse
+  LINK: Einführung Word für Schüler/innen: Wintablets Word, PHZH | None | https://wintablets.ch/word/
+ACC: Ich kann die Rechtschreibeprüfung anwenden und Texte effizient überarbeiten (Zeichen und Wörter auswählen und löschen, kopieren, einfügen, usw.).
+  <ul>
+    <li>
+      "Verschiedene Schreibanlässe durchführen."
+  <ul>
+    <li>
+      "Gemeinsamen Text schreiben mit z. B.:"
+      <a https://edupad.ch/> Edupad
+ACC: Ich kann Dokumente mit Bild, Text, Tabelle gezielt und einheitlich formatieren.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  <p>
+    "Mit Schritt für Schritt-Anleitungen arbeiten."
+  <p>
+    "Mit Videotutorial arbeiten."
+  LINK: Arbeitsmethoden Grundlagen Formatierung Textlayout, AK | None | https://herr-kalt.de/arbeitsmethoden/grundlagen-von-formatierung-und-textlayout
+H3: 3.2 Bild
+ACC: Ich nehme einfache Bildoptimierungen gezielt vor (Ausschnitt, Helligkeit, Kontrast).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 2 (Kapitel 3)"
+  LINK: Bildbearbeitung: Wintablets Fotor, PHZH | None | https://wintablets.ch/fotor/
+  LINK: Dossier «Fotor»: Unterrichtsideen und Anleitung, PICTS STZH | None | https://meta.wintablets.ch/bild/
+ACC: Ich kenne fotografische Gestaltungsmittel und wende sie gezielt an.
+  LINK: Anleitung für Schüler/innen: Wintablets Fotografie, PHZH | None | https://wintablets.ch/fotografie/
+  LINK: Hintergrundinformationen für Lehrpersonen: Wintablets Bild – Meta, PHZH | None | https://meta.wintablets.ch/bild/
+ACC: Ich kann Bilder gezielt bearbeiten und mit Manipulationen experimentieren (Filter, Retusche, Montage).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 5)"
+ACC: Ich kann Bilder übersichtlich verwalten (Alben, Ordner).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+H3: 3.3 Video
+ACC: Ich kann einfache Videoaufnahmen erstellen und abspielen (z. B. auch Stop Motion).
+ACC: Ich kann Videoaufnahmen elementar bearbeiten (schneiden, Ton, Titel und Übergänge hinzufügen).
+  LINK: Wintablets Video-Editor, PHZH | None | https://wintablets.ch/video-editor/
+ACC: Ich kann erweiterte filmische Arbeitstechniken projektorientiert einsetzen (z. B. Greenscreen, Stop Motion, Legefilm).
+  <ul>
+    <li>
+      "App: Explain Everything (Whiteboard Videos)"
+      <br>
+      "→ nicht auf Tablets der Schule"
+  <ul>
+    <li>
+      "App: The simple green screen app"
+H3: 3.4 Audio
+ACC: Ich kann Sprachaufnahmen erstellen, zuschneiden und teilen.
+  LINK: Unterrichtsmaterialien Grundlagen für Audacity, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/grundlagen-von-audacity-zebisdigital
+  LINK: Unterrichtsmaterialien Audiobearbeitung mit Audacity, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/audioverarbeitung-mit-audacity-anleitung-fuer-lehrpersonen
+  LINK: Hörprojekte mit Auditorix: Wissensschätze von A–Z, Auditorix | None | http://www.auditorix.de/kinder/wissen/wissensschaetze-von-a-z/
+  LINK: Wintablets Sprachrekorder, PHZH | None | https://wintablets.ch/sprachrekorder/
+ACC: Ich kann erweiterte Audiobearbeitungsfunktionen projektorientiert einsetzen (mehrere Spuren, Effekte, Loops).
+  <p>
+    "Hörspiel erstellen:"
+  <ul>
+    <li>
+      "mit Audiorekorder aufnehmen"
+    <li>
+      "bearbeiten mit App Audacity"
+H3: 3.5 Präsentation
+ACC: Ich kann Plakate zu einem Thema gestalten.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: Wintablets Sketchbook, PHZH | None | https://wintablets.ch/sketchbook/
+ACC: Ich kenne verschiedene Mittel für Präsentationen und kann diese adäquat einsetzen (eBook, MindMap, Plakat).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: Book Creator, oder als App auf Tablet: Wintablets Book Creator, PHZH | None | https://wintablets.ch/book-creator/
+  LINK: MindMap: Wintablets Sketchboard, PHZH | None | https://wintablets.ch/sketchboard/
+ACC: Ich kann eine einfache Präsentation mit Bild, Text, Tabelle (z. B. Powerpoint) erstellen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: Anleitung für SchülerInnen: Wintablets PowerPoint, PHZH | None | https://wintablets.ch/powerpoint/
+  LINK: Unterrichtsmaterialien Präsentieren, Zebis | None | https://zebis.digital/start/5L2CJ2/
+ACC: Ich kenne Gestaltungskriterien und wende sie für Bildschirmpräsentationen konsequent an.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+    <li>
+      "connected 2 (Kapitel 3)"
+ACC: Ich kann einen Vortrag mit Notizen und Stichworten vorbereiten.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+H3: 3.6 Kommunizieren, Kooperieren, Publizieren
+ACC: Ich kann mittels Medien bestehende Kontakte pflegen und mich austauschen (Brief, Postkarte, Telefon, E-Mail, Chat).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 2 (Kapitel 4)"
+  <p>
+    "Schüler-E-Mail nutzen:"
+  <ul>
+    <li>
+      "um Aufträge zu verschicken"
+    <li>
+      "auch für den Unterricht."
+  LINK: Unterrichtsidee Briefe und E-Mails, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/briefe-und-e-mails?tx_hforientierungsrahmen_fe%5Btopic%5D=6&cHash=7a1db8e70daa626046fe2a9a49e148cc
+ACC: Ich kann unter Anleitung altersgemässe Medien (z. B. Pinnwand, kooperativer Text, u.a.) zur Zusammenarbeit nutzen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (S. 132-135)"
+  LINK: Padlet | None | http://de.padlet.com/
+  LINK: Edupad | None | https://edupad.ch/
+ACC: Ich kann Medien zur Veröffentlichung eigener Ideen und Meinungen nutzen (Social Media, Blog u.a.).
+  LINK: Unterrichtsidee Online Communities, Wikis und Blogs, lehrer-online | None | https://www.lehrer-online.de/unterricht/sekundarstufen/naturwissenschaften/informatik/unterrichtseinheit/seite/ue/soziale-medien-online-communities-wikis-und-blogs/blogs-im-unterricht/
+  LINK: Plattform um Texte zu veröffentlichen: My Moment, FHNW | None | http://www.mymoment.ch/
+H3: 3.7 Daten erfassen, bearbeiten / visualisieren
+ACC: Ich kann Daten übersichtlich tabellarisch darstellen (zweidimensionaler Raster).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: Erste Schritte mit Excel (Anleitung für Schüler*innen): Wintablets Excel, PHZH | None | https://wintablets.ch/excel/
+  LINK: Videoerklärung: Arbeitsmethoden Erste Schritte mit Excel, AK | None | https://herr-kalt.de/arbeitsmethoden/excel-erste-schritte
+ACC: Ich kann Diagramme zweckdienlich erstellen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+ACC: Ich kann Diagramme kritisch interpretieren.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+    <li>
+      "connected 2 (Kapitel 3)"
+ACC: Ich kann verschiedene Visualisierungstechniken nutzen, um Sachverhalte verständlich zu machen (Mindmap, Wortwolken, Sketchnoting, Infografiken, Piktogramme).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 3)"
+  LINK: MindMap: Wintablets Sketchboard, PHZH | None | https://wintablets.ch/sketchboard/
+  LINK: Wintablets Wortwolken, PHZH | None | https://wintablets.ch/wortwolken/
+  LINK: Sketchnoting – Visuelle Notizen | None | https://sketchnoting.net/
+ACC: Ich kann dreidimensionale Objekte konstruieren, aufbereiten und drucken.
+  <p>
+    "App auf Tablet:"
+  <ul>
+    <li>
+      "Paint 3D"
+  LINK: Auf KITS-Geräten bereits installiert: GeoGebra | None | https://www.geogebra.org/?lang=de
+H2: 4. Medien
+H3: MI.1.1
+ACC: Ich kann über die eigene Mediennutzung sprechen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+  LINK: Unterrichtsmaterialien Mediennutzung, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/mediennutzung
+  LINK: Allgemeines zur Mediennutzung: Wintablets Medien, PHZH | None | https://meta.wintablets.ch/medien/
+  LINK: Informationen für Familien: Mediennutzung und Gesundheit der Kinder, Pro Juventute | None | https://www.projuventute.ch/de/eltern/entwicklung/gesundheit-kinder
+  LINK: Für Familien: Mediennutzungsvertrag, Internet-ABC | None | https://www.mediennutzungsvertrag.de/
+ACC: Ich kann Vor- und Nachteile der Mediennutzung benennen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+ACC: Ich kann Folgen medialer Handlungen erkennen, Lösungsstrategien besprechen (z. B. Cybermobbing) und das eigene Verhalten anpassen (Netiquette).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+  LINK: Medienregeln Stadt Zürich: Medienkompetenz Medienregeln, KITS | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/medienregeln.html
+  LINK: Grenzenlose Kommunikation: Medienführerschein Bayern 3. und 4. Jahrgangsstufe | None | https://www.medienfuehrerschein.bayern/Angebot/Grundschule/3_und_4_Jahrgangsstufe/28_Grenzenlose_Kommunikation.htm
+H3: MI.1.2
+ACC: Ich erkenne Werbung.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+  LINK: Unterrichtsmaterialien Wir machen Werbung, Zebis | None | https://zebis.digital/start/MSPCDG
+  LINK: Allgemeine Überlegungen: Wintablets Medien, PHZH | None | https://meta.wintablets.ch/medien/
+ACC: Ich erkenne unterschiedliche Wirkung von Medienbeiträgen auf Individuen (Trends, Schönheitsideale, Gender).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 1)"
+H3: MI.1.3
+ACC: Ich beachte rechtliche Verpflichtungen bei Veröffentlichungen (Datenschutz, Urheberrecht, Persönlichkeitsrecht, Impressumspflicht).
+  <p>
+    "Besuch des Schulpolizisten in der 5. Klasse, er behandelt die rechtlichen Grundlagen."
+  LINK: Unterrichtsidee Recht am Bild, mia4u | None | https://www.mia4u.ch/katalog/auswaehlen-beurteilen-vorbeugen/unterrichtseinheit/recht-am-bild
+  LINK: Klicksafe | None | https://www.klicksafe.de/
+  LINK: Internet-ABC | None | https://www.internet-abc.de/
+H2: 5. Informatik
+H3: MI.2.1
+ACC: Ich kann Daten mittels selbstentwickelten Geheimschriften verschlüsseln.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 4)"
+  LINK: Unterrichtsmaterialien Geheimschriften und Codes knacken, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/geheimschriften-und-codes-knacken
+H3: MI.2.2
+ACC: Ich kann durch Probieren Lösungswege für einfache Problemstellungen suchen und auf Korrektheit prüfen (z. B. einen Weg suchen, eine Spielstrategie entwickeln). Ich kann verschiedene Lösungswege vergleichen.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 4)"
+  <p>
+    "Bee-Bot, Thymio, Ozobot, Makey Makey & Co.:"
+  <ul>
+    <li>
+      "Informationen dazu im Stadtzürcher Intranet (Login erforderlich):"
+      <br>
+      "VSZ → Infrastruktur → Schulinformatik → Robotik"
+    <li>
+      "Stadtzürcher Schulen können bei der SBMV die Roboter ausleihen:"
+      <br>
+      "Kontaktdaten und Link zum E-Paper sind auf derselben VSZ-Seite."
+  LINK: Programmieren im Internet: Scratch | None | https://scratch.mit.edu/
+  LINK: Code.org | None | http://www.code.org/
+ACC: Ich kann Abläufe mit Schleifen und Verzweigungen aus meiner Umwelt erkennen, beschreiben und strukturiert darstellen (z. B. mittels Flussdiagrammen).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 1 (Kapitel 5)"
+    <li>
+      "connected 2 (Kapitel 2)"
+  LINK: Unterrichtsmaterialien Scratch-Ideen, PHSZ | None | https://mia.phsz.ch/Informatikdidaktik/ScratchMaterial
+  LINK: Code.org | None | http://www.code.org/
+H3: MI.2.3
+ACC: Ich verstehe Aufbau und Funktionsweise von informationsverarbeitenden Systemen (Geräte, Apparate, Steuerung, Funktionen).
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 2 (Kapitel 1)"
+  LINK: Video Das EVA-Prinzip Schulfilm Digitalkunde, Youtube | None | https://www.youtube.com/watch?v=p-kMnyitkHo
+ACC: Ich kenne verschiedene Speicherarten (z. B. Festplatten, Flashspeicher, Hauptspeicher) und deren Vor- und Nachteile und verstehe Grösseneinheiten für Daten.
+  <p>
+    "Wird im Fach Medien und Informatik behandelt:"
+  <ul>
+    <li>
+      "connected 2 (Kapitel 1)"
+  LINK: Unterrichtsmaterialien Sichern und speichern, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/sichern-und-speichern
+H2: Zusatztipps
+ACC: Bücher und Lehrmittel
+  LINK: 30x digitale Medien für 45 Minuten Klasse 2–4, Ruhr | None | https://www.verlagruhr.de/30-x-digitale-medien-fuer-45-minuten-klasse-2-4.html
+  LINK: Was ist denn hier passiert? Bilderbuch mit QR-Codes zum Scannen, Orell Füssli | None | https://www.orellfuessli.ch/shop/home/artikeldetails/ID40368072.html
+  LINK: Inform@21 | None | https://inform21.ch/
+  LINK: Informatik-Biber | None | https://informatik-biber.ch/de/
+ACC: Internetseiten
+  LINK: Unterrichtsmaterialien Medien, Informatik, Anwendung, mia4u | None | https://www.zebis.ch/unterrichtsmaterial/medien-informatik-anwendung-mia4uch
+  LINK: mia4u, FHNW | None | https://www.mia4u.ch/
+  LINK: Minibiber | None | http://www.minibiber.ch/
+  LINK: Schabi: Schule am Bildschirm | None | https://www.schabi.ch/
+  LINK: Poster Maker | None | https://www.postermaker.com/
+  LINK: ToonyTool | None | https://www.toonytool.com/
+  LINK: Audioverarbeitung mit Audacity, Anleitung für LP | None | https://www.zebis.ch/unterrichtsmaterial/audioverarbeitung-mit-audacity-anleitung-fuer-lehrpersonen
+  LINK: Medienpädagogik-Praxis | None | https://www.medienpaedagogik-praxis.de/
+  LINK: Ohrenspitzer | None | https://www.ohrenspitzer.de/
+  LINK: Unterrichtsideen, Fachhochschule Nordwestschweiz | None | https://www.mia4u.ch/katalog
+<stzh-contact {'id': 'dl410', 'with-border': 'false', 'type': 'Organization', 'main-heading-level': '2', 'heading': 'Fachstelle KITS für Kids', 'contact-title': 'Kontakt', 'numbers': '[{"type":"TEL","label":"Telefon","number":"+41 44 413 88 83"}]', 'websites': '[]'}>
+  <span {'slot': 'pobox'}>
+  "Postadresse:"
+  <br>
+  "Postfach"
+  <br>
+  "8027 Zürich"
+  ACC: Kontaktformular
+  ACC: Karte
+  ACC: Informationen zur Hindernisfreiheit
+    <ul>
+      <li>
+        "Zugang barrierefrei"
+      <li>
+        "Es sind keine Behindertenparkplätze verfügbar."
+      <li>
+        "Es ist 1 Behindertentoilette verfügbar."
+    LINK: Details zur Hindernisfreiheit bei Pro Infirmis / Ginto | None | https://www.ginto.guide/entries/c305030a-3969-4549-8430-3587e1c6a6e1
+<stzh-button {'variant': 'secondary', 'icon': 'arrow-up', 'size': 'small', 'icon-only': ''}>

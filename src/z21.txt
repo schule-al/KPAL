@@ -1,0 +1,273 @@
+HNone: KITS-Pass für die 3./4. Klasse
+[BILD alt=Bild des KITS-Passes vom Zyklus 2.2 auf Papier, ausgedruckt]
+<stzh-text {'slot': 'lead'}>
+  "Im KITS-Pass können die Schüler*innen ihre Kompetenzen im Bereich Medien und Informatik festhalten und ihre erworbenen ICT-Kompetenzen ausweisen."
+<p>
+  "Der KITS-Pass für die 3./4. Klasse gibt den Lehrpersonen stufenspezifische Anhaltspunkte für die ICT-Kompetenzen gemäss Modullehrplan Medien und Informatik."
+LINK: KITS-Pass Zyklus 2.1 | PDF | 2 Seiten | 154 KB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/kits-pass-zyklus-2.1.pdf
+H2: 1. Handhabung (Basis für alle Anwendungen)
+H3: 1.1 Bedienung
+ACC: Ich finde mich auf dem Bildschirm zurecht.
+  LINK: Repetition Z1.2, Vertiefung: Tintenklex | None | https://www.legasthenie-software.de/cgi-bin/wwwklex.prg
+ACC: Ich kann die Grundeinstellungen anpassen (Lautstärke, Helligkeit).
+  <p>
+    "Schüler/innen ausprobieren lassen; in Klasse sammeln, was herausgefunden wurde:"
+  <ul>
+    <li>
+      "Windows Start → Einstellungen (Zahnrad) → Geräte (z. B. Mauszeiger ändern)"
+    <li>
+      "Windows Start → Einstellungen (Zahnrad) → System (z. B. Sound)"
+ACC: Ich kann altersgerechte Software benutzen.
+  <p>
+    "Verschiedene Software auf dem KITS-Computer (Startmenu → Ordner «Lernen»), z. B.:"
+  <ul>
+    <li>
+      "Lernwerkstatt"
+    <li>
+      "Mathematik 3 und 4, Fertigkeiten trainieren"
+    <li>
+      "ComicLife"
+    <li>
+      "Lernlupe"
+    <li>
+      "Antolin"
+    <li>
+      "Book Creator"
+    <li>
+      "Young World digital oder Explorers"
+    <li>
+      "Quizlet"
+  LINK: KITS-Startseite Kindergarten bis 2. Klasse | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/startseiten/zyklus-1.html
+  LINK: KITS-Startseite 3. bis 6. Klasse | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/startseiten/zyklus-2.html
+ACC: Ich kann verschiedene digitale Geräte (Rechner, Bildschirm, Maus, Drucker, Tablet, Smartphones u.a.) und ihre Funktionen benennen.
+  LINK: Medien und deren Grundfunktionen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/medien-und-deren-grundfunktionen
+  LINK: Medienkompass 1 Kapitel 1: Was sind Medien? LMVZ | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass1/MK1Kapitel1-18/1WassindMedien/tabid/584/language/de-CH/Default.aspx
+  LINK: Medientagebuch führen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/medienverhalten-der-freizeit-medientagebuch-fuehren
+  LINK: Unterwegs im Internet – so geht's! Internet-ABC | None | https://www.internet-abc.de/lernmodul-internet-surfen/
+ACC: Ich kann den Desktop bedienen (Startmenü anpassen, Papierkorb, Programmwechsel, usw.).
+  LINK: Anleitung für Schulpersonal Schnellstart für Windows 10, KITS | PDF | 1 MB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/anleitungen-schulpersonal/win-10-schnellstart-broschuere.pdf
+ACC: Ich kann Dokumente drucken.
+  <p>
+    "Gilt für KITS-Tablets und KITS-Notebooks: 06 Anleitung Drucker einrichten und drucken, PICTS, Schabi"
+ACC: Ich kann Dokumente selbstständig ablegen und wieder finden.
+  <ul>
+    <li>
+      "Gilt für KITS-Tablets und KITS-Notebooks: 01 Anleitung Neuen Ordner erstellen, PICTS, Schabi"
+    <li>
+      "02 Anleitung Bild suchen und speichern, PICTS, Schabi"
+    <li>
+      "05 Anleitung Dokument kopieren und umbenennen, PICTS, Schabi"
+H3: 1.2 Sicherheit
+ACC: Ich kann mich mit meinem eigenen Login am KITS-Computer oder bei einer Lernumgebung (Antolin, lvmz digital) anmelden.
+  <ul>
+    <li>
+      "Anmeldung am KITS-Computer mit eigenem Login regelmässig üben."
+  <ul>
+    <li>
+      "Evtl. schon früh mit E-Mail arbeiten → Anmeldung auch zu Hause nötig."
+ACC: Ich kann mit Passwörtern und persönlichen Informationen bewusst umgehen.
+  LINK: Unterrichtsmaterialien Passwort-Regeln, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/passwort-regeln
+  LINK: Unterrichtsmaterialien Was ist ein gutes Passwort, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/was-ist-ein-gutes-passwort
+  LINK: Datenschutzbeauftragter des Kantons Zürich: Passwortcheck | None | https://www.passwortcheck.ch/
+H3: 1.3 Tastaturschreiben
+ACC: Ich kann mit der Tastatur Texte schreiben.
+  <p>
+    "Lernsoftware Goldfinger auf KITS-Geräten einsetzen."
+  LINK: Unterrichtsmaterialien Die Schweizer Tastatur, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/die-schweizer-tastatur
+H2: 2. Recherche und Lernunterstützung
+H3: 2.1 Quellen fürs Lernen
+ACC: Ich kann mit Hilfe von vorgegebenen Medien Informationen zu einem bestimmten Thema beschaffen (Buch, Zeitschrift, Texte, Video, Audio usw.).
+  LINK: Frag Fred: Wie funktioniert Wikipedia? SRFmySchool | None | https://www.srf.ch/play/tv/srf-school/video/frag-fred-wie-funktioniert-wikipedia-45?urn=urn:srf:video:8ad54e61-e1a3-44de-9163-f8c0e72c67ea&startTime=15.407591337&station=69e8ac16-4327-4af4-b873-fd5cd6e895a7
+  LINK: Klexikon | None | https://klexikon.zum.de/wiki/Klexikon:Willkommen_im_Klexikon
+  LINK: Katalogsuche Schulbibliothek: Nur für Stadtzürcher Schulen | None | https://bibliothek.kitsweb.ch/
+  LINK: Katalogsuche Pestalozzibibliothek Zürich PBZ | None | https://www.pbz.ch/
+  LINK: Brockhaus Junior und Onleihe Junior | None | https://aubora.overdrive.com/
+  LINK: Pestalozzibibliothek: Informationen für Lehrpersonen | None | https://www.pbz.ch/fuer-lehrpersonen/
+H3: 2.2 Webrecherche
+ACC: Ich kann in Suchmaschinen Informationen suchen.
+  LINK: Suchmaschinen/Informationen, Schabi | None | https://web.schabi.ch/seite/zyklus2
+  LINK: Frag Fred: Wie funktioniert eine Suchmaschine? SRFmySchool | None | https://www.srf.ch/play/tv/srf-school/video/frag-fred-wie-funktioniert-eine-suchmaschine-13?urn=urn:srf:video:60b7f719-9cb6-4ab2-8975-e4be2db26752
+  LINK: Suchen und finden im Internet, Internet-ABC | None | https://www.internet-abc.de/lernmodul-internet-suche-suchmaschinen/
+H3: 2.3 Lernunterstützung
+ACC: Ich kann mich bei altersgerechten digitalen Lernangeboten selbstständig anmelden und diese durcharbeiten.
+  LINK: Antolin, Westermann | None | https://antolin.westermann.de/
+  LINK: Quizlet-App | None | https://quizlet.com/de/mobile
+  LINK: Quizlet für Lehrer/innen | None | https://quizlet.com/de/teachers
+ACC: Ich kann einfache, altersgerechte Lerntutorials nutzen (z. B. Videoanleitung oder Apps).
+  <p>
+    "Schüler/innen Tutorials suchen lassen, Kolleg/innen testen diese. So entsteht eine Klassensammlung geeigneter Tutorials."
+  LINK: Video Papierflieger falten, Youtube | None | https://www.youtube.com/watch?v=JT2GhTj4P0Q
+ACC: Ich kann eigene Anleitungen erstellen (z. B. Videotutorial, Lernfilm).
+  LINK: Dokumentation Erklärvideo, PHZH | None | https://meta.wintablets.ch/erklaervideo/#main
+  LINK: Gute Lernvideos, BIMS e.V. | None | https://bimsev.de/n/userfiles/downloads/gute-lernvideos.pdf
+H2: 3. Produktion und Präsentation
+H3: 3.1 Text
+ACC: Ich kann mit einfachen Mitteln Situationen dokumentieren oder Geschichten erzählen.
+  <ul>
+    <li>
+      "Repetition/Vertiefung"
+  <ul>
+    <li>
+      "Geschichten schreiben und veröffentlichen (alleine oder gemeinsam)"
+  LINK: Nutzung von Textverarbeitung: Unterrichtsidee Minibooks, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/minibooks?tx_hforientierungsrahmen_fe%5Btopic%5D=6&cHash=7a1db8e70daa626046fe2a9a49e148cc
+  LINK: My Moment, FHNW | None | https://www.mymoment.ch/
+ACC: Ich kann einen einfachen Text schreiben und formatieren (Schriftgrösse, -farbe, -schnitt).
+  "Repetition/Vertiefung"
+  LINK: Unterrichtsmaterial Anwendungskompetenzen Textverarbeitung, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/anwendungskompetenzen-textverarbeitung-34-klasse
+ACC: Ich kann grafische Objekte in Texte einfügen und elementar bearbeiten (Grösse ändern, Umfluss).
+  LINK: Unterrichtsmaterial Anwendungskompetenzen Textverarbeitung, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/anwendungskompetenzen-textverarbeitung-34-klasse
+  LINK: Einführung Word für Schüler*innen: Wintablets Word, PHZH | None | https://wintablets.ch/word/
+ACC: Ich kann die Rechtschreibeprüfung anwenden und Texte geeignet überarbeiten (Zeichen/Wörter auswählen und löschen, kopieren, einfügen).
+  <p>
+    "Verschiedene Schreibanlässe durchführen."
+H3: 3.2 Bild
+ACC: Ich kann Bilder optimieren (Ausschnitt, Helligkeit, Kontrast).
+  LINK: Alles über Fotografie: Mein Knipsclub, JFF | None | https://www.knipsclub.de/knipstipps
+  LINK: Bildbearbeitung: Wintablets Fotor, PHZH | None | https://wintablets.ch/fotor/
+  LINK: Dossier «Fotor»: Unterrichtsideen und Anleitung, PICTS STZH | None | https://drive.google.com/file/d/1IatSimpfjHOibdCfVhDC-9S47b0V7DPE/view
+ACC: Ich kenne fotografische Gestaltungsmittel und wende sie gezielt an.
+  LINK: Anleitung für Schüler/innen: Wintablets Fotografie, PHZH | None | https://wintablets.ch/fotografie/
+  LINK: Hintergrundinformationen für Lehrpersonen: Wintablets Bild – Meta, PHZH | None | https://meta.wintablets.ch/bild/
+H3: 3.3 Video
+ACC: Ich kann einfache Videoaufnahmen erstellen und abspielen (Stop Motion).
+  LINK: Stop Motion-Filme, Schabi | None | https://web.schabi.ch/seite/stopmotionfilme
+  LINK: Video, Schabi | None | https://web.schabi.ch/seite/video
+H3: 3.4 Audio
+ACC: Ich kann Audioaufnahmen spielerisch bearbeiten (rückwärts abspielen Tonhöhe verändern).
+  LINK: Audiobearbeitung: Unterrichtsmaterialien Grundlagen von Audacity, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/grundlagen-von-audacity-zebisdigital
+  LINK: Unterrichtsmaterialien Audiobearbeitung mit Audacity, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/audiobearbeitung-mit-audacity
+  LINK: Hörprojekte mit Auditorix: Wissensschätze von A–Z, Auditorix | None | https://www.auditorix.de/kinder/wissen/wissensschaetze-von-a-z/
+H3: 3.5 Präsentation
+ACC: Ich kann ein eigenes Werk vorstellen (Bild, Audioaufnahme).
+  LINK: Informationen für Lehrpersonen: Wintablets Präsentieren – Meta, PHZH | None | https://meta.wintablets.ch/prasentieren/
+ACC: Ich kann ein Plakat zu einem Thema gestalten.
+  LINK: Wintablets Sketchbook, PHZH | None | https://wintablets.ch/sketchbook/
+ACC: Ich kenne verschiedene Mittel für Präsentationen und kann diese entsprechend einsetzen (eBook, MindMap, Plakat).
+  LINK: Wintablets Book Creator, PHZH | None | https://wintablets.ch/book-creator/
+  LINK: MindMap: Wintablets Sketchboard, PHZH | None | https://wintablets.ch/sketchboard/
+ACC: Ich kann eine einfache Präsentation mit Bild, Text, Tabelle (PowerPoint) erstellen.
+  LINK: Anleitung für Schüler*innen: Wintablets PowerPoint, PHZH | None | https://wintablets.ch/powerpoint/
+  LINK: Unterrichtsmaterialien Präsentieren, Zebis | None | https://zebis.digital/start/5L2CJ2/
+H3: 3.6 Kommunizieren, Kooperieren, Publizieren
+ACC: Ich kann mit Medien bestehende Kontakte pflegen und mich austauschen (Brief, Postkarte, Telefon, E-Mail).
+  LINK: Unterrichtsidee Briefe und E-Mails, mia4u | None | https://www.mia4u.ch/katalog/mit-medien-kommunizieren-und-kooperieren/unterrichtseinheit/briefe-und-e-mails?tx_hforientierungsrahmen_fe%5Btopic%5D=6&cHash=746fb767029bf73a2c2fe474b0141f53
+  LINK: Gemeinsam mit digitalen Post-its arbeiten: Pinup | None | https://pinup.com/
+  LINK: Unterrichtsidee Gemeinsam Geschichten erfinden – Kollaboratives Schreiben, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/gemeinsam-geschichten-erfinden-kollaboratives-schreiben?tx_hforientierungsrahmen_fe%5Btopic%5D=7&cHash=3d4391f2a39d09e1938a409df542e22d
+  LINK: Kahoot! – Quiz und Umfragen erstellen | None | https://guidoknaus.ch/sg/wp-content/uploads/2019/07/Kahoot.pdf
+ACC: Ich kann ein Plakat zu einem Thema gestalten.
+  LINK: Wintablets Sketchbook, PHZH | None | https://wintablets.ch/sketchbook/
+ACC: Ich kenne verschiedene Mittel für Präsentationen und kann diese adäquat einsetzen (eBook, MindMap, Plakat, ...).
+  LINK: Wintablets Book Creator, PHZH | None | https://wintablets.ch/book-creator/
+  LINK: MindMap: Wintablets Sketchboard, PHZH | None | https://wintablets.ch/sketchboard/
+ACC: Ich kann eine einfache Präsentation mit Bild, Text, Tabelle (z.B. PowerPoint, Keynote, ...) erstellen.
+  LINK: Anleitung für Schüler/innen: Wintablets PowerPoint, PHZH | None | https://wintablets.ch/powerpoint/
+H3: 3.7 Daten erfassen, bearbeiten / Visualisieren
+ACC: Ich kann Daten in einer Tabelle darstellen (zweidimensionaler Raster).
+  LINK: Erste Schritte mit Excel, Anleitung für Schüler/innen: Wintablets Excel, PHZH | None | https://wintablets.ch/excel/
+ACC: Ich kann verschiedene Visualisierungstechniken nutzen, um Sachverhalte verständlich zu machen (Mindmap, Wortwolken, Sketchnoting, Infografiken, Piktogramme).
+  LINK: MindMap: Wintablets Sketchboard, PHZH | None | https://wintablets.ch/sketchboard/
+  LINK: Wintablets Wortwolken, PHZH | None | https://wintablets.ch/wortwolken/
+  LINK: Sketchnoting – Visuelle Notizen | None | https://sketchnoting.net/
+H2: 4. Medien
+H3: MI. 1.1
+ACC: Ich kann über meine Mediennutzung sprechen.
+  LINK: Unterrichtsmaterialien Mediennutzung, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/mediennutzung
+  LINK: Allgemeines zur Mediennutzung: Wintablets Medien – Meta, PHZH | None | https://meta.wintablets.ch/medien/
+ACC: Ich kann Vor- und Nachteile der Mediennutzung benennen.
+  <p>
+    "Klassengespräche, evtl. «Digitales Klassengespräch» übernehmen (siehe 3.6 Kommunizieren, Kooperieren, Publizieren)."
+  LINK: Meine Daten gehören mir, NetLa | None | https://netla.ch/
+ACC: Ich kann Folgen medialer Handlungen erkennen, Lösungsstrategien besprechen (Cybermobbing) und das eigene Verhalten anpassen (Netiquette).
+  <p>
+    "Klassengespräche, evtl. «Digitales Klassengespräch» übernehmen (siehe 3.6 Kommunizieren, Kooperieren, Publizieren)."
+  LINK: Medienkompetenz Medienregeln, KITS, Stadt Zürich | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/medienregeln.html
+  LINK: Grenzenlose Kommunikation: Medienführerschein Bayern 3. und 4. Jahrgangsstufe | None | https://www.medienfuehrerschein.bayern/Angebot/Grundschule/3_und_4_Jahrgangsstufe/28_Grenzenlose_Kommunikation.htm
+  LINK: Cybermobbing – kein Spass! Internet-ABC | None | https://www.internet-abc.de/kinder/lernen-schule/lernmodule/cybermobbing-kein-spass/
+H3: MI. 1.2
+ACC: Ich erkenne Werbung.
+  LINK: Unterrichtsmaterialien: Wir machen Werbung, fobizz | None | https://plattform.fobizz.com/unterrichtsmaterialien/1136-wir-machen-werbung
+  LINK: Allgemeine Überlegungen: Wintablets Medien – Meta, PHZH | None | https://meta.wintablets.ch/medien/
+  LINK: Werbung, Gewinnspiele und Einkaufen, Internet-ABC | None | https://www.internet-abc.de/kinder/lernen-schule/lernmodule/werbung-gewinnspiele-und-einkaufen/
+ACC: Ich kann unterschiedliche Wirkung von Medienbeiträgen auf Menschen erkennen.
+  <p>
+    "Beispielhaft und offensichtlich erkennbar bei den Themen:"
+  <ul>
+    <li>
+      "Trends"
+    <li>
+      "Schönheitsideale"
+    <li>
+      "Gender"
+H3: MI. 1.3
+ACC: Ich beachte rechtliche Verpflichtungen bei Veröffentlichungen (Datenschutz, Urheberrecht, Persönlichkeitsrecht, Impressumspflicht).
+  LINK: Unterrichtsidee Recht am Bild, mia4u | None | https://www.mia4u.ch/katalog/auswaehlen-beurteilen-vorbeugen/unterrichtseinheit/recht-am-bild
+  LINK: Datenschutz – das bleibt privat! Internet-ABC | None | https://www.internet-abc.de/kinder/lernen-schule/lernmodule/datenschutz-das-bleibt-privat/
+  LINK: Text und Bild – kopieren und weitergeben? Internet-ABC | None | https://www.internet-abc.de/kinder/lernen-schule/lernmodule/text-und-bild-kopieren-und-weitergeben/
+  LINK: Filme, Videos und Musik – was ist erlaubt? Internet-ABC | None | https://www.internet-abc.de/kinder/lernen-schule/lernmodule/filme-videos-und-musik-was-ist-erlaubt/
+H2: 5. Informatik
+H3: MI. 2.1
+ACC: Ich kann Dinge nach selbst gewählten Eigenschaften ordnen, damit ich ein Objekt mit einer bestimmten Eigenschaft schneller finde (z. B. Farbe, Form, Grösse).
+  <p>
+    "Repetition, Vertiefung."
+  LINK: Warum lieben Computer Ordnung? iLearnIT (Skip-Intro → Einstellung «leicht» → Button mit passendem Mouseover wählen) | None | http://ilearnit.ch/de/home_1.html
+ACC: Ich kann Daten mit selbstentwickelten Geheimschriften verschlüsseln.
+  LINK: Tools in ZARB nutzen (auf KITS-Geräten in Word integriert): Zarb 5-Handbuch | None | http://www.zarb.de/de/Zarb5Word_Handbuch.pdf
+  LINK: Unterrichtsmaterialien Geheimschriften und Codes knacken, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/geheimschriften-und-codes-knacken
+H3: MI. 2.2
+ACC: Ich erkenne formale Anleitungen und folge ihnen (Koch- und Backrezepte, Spiel- und Bastelanleitungen, Tanzchoreographien).
+  <p>
+    "Div. Individuelle Sammlungen, evtl. von Schüler/innen zusammenstellen/-suchen lassen."
+ACC: Ich kann durch probieren Lösungswege für einfache Problemstellungen suchen und auf Korrektheit prüfen (einen Weg suchen, eine Spielstrategie entwickeln). Ich kann verschiedene Lösungswege vergleichen.
+  <p>
+    "Bee-Bot, Thymio, Ozobot, Makey Makey & Co.:"
+  <ul>
+    <li>
+      "Informationen dazu im Stadtzürcher Intranet (Login erforderlich):"
+      <br>
+      "VSZ → Infrastruktur → Schulinformatik → Robotik"
+    <li>
+      "Stadtzürcher Schulen können bei der SBMV die Roboter ausleihen:"
+      <br>
+      "Kontaktdaten und Link zum E-Paper sind auf derselben VSZ-Seite."
+  LINK: Informatik ohne Strom, PHSZ | None | http://ilearnit.ch/download/InformatikohneStrom.pdf
+ACC: Ich kann Abläufe mit Schleifen und Verzweigungen aus meiner Umwelt erkennen, beschreiben und strukturiert darstellen (Flussdiagramme).
+  LINK: Unterrichtsmaterialien Scratch-Ideen, PHSZ | None | https://mia.phsz.ch/Informatikdidaktik/ScratchMaterial
+H3: MI. 2.3
+ACC: Ich verstehe Aufbau und Funktionsweise von informationsverarbeitenden Systemen (Geräte, Apparate, Steuerung, Funktionen).
+  LINK: Video Das EVA-Prinzip Schulfilm Digitalkunde, Youtube | None | https://www.youtube.com/watch?v=p-kMnyitkHo
+  LINK: Frag Fred: Was sind Cookies? SRF School | None | https://www.srf.ch/play/tv/srf-myschool/video/frag-fred-was-sind-cookies-38?urn=urn:srf:video:75a5ab44-6717-4146-a9f5-b76d45fc6f1f
+  LINK: Frag Fred: Was ist eine Programmiersprache? SRF School | None | https://www.srf.ch/play/tv/srf-myschool/video/frag-fred-was-ist-eine-programmiersprache-55?urn=urn:srf:video:dd671d6e-6531-4428-b3c5-ffc92d5cbfd3
+  LINK: Frag Fred: Wie funktioniert das Internet? SRF School | None | https://www.srf.ch/play/tv/srf-school/video/frag-fred-wie-funktioniert-das-internet-68?urn=urn:srf:video:aa029413-6276-4f72-b75f-3dd86cb6a749
+  LINK: So funktioniert das Internet – die Technik, Internet-ABC | None | https://www.internet-abc.de/kinder/lernmodul-so-funktioniert-das-internet-die-technik/
+  LINK: Geschichte des Internets, SRF School | None | https://www.srf.ch/sendungen/school/medien-und-informatik/internetgeschichte
+ACC: Ich kenne verschiedene Speicherarten (z. B. Festplatten, Flashspeicher, Hauptspeicher) und deren Vor- und Nachteile und verstehe Grösseneinheiten für Daten.
+  LINK: Unterrichtsmaterialien Sichern und speichern, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/sichern-und-speichern
+H2: Zusatztipps
+ACC: Bücher und Lehrmittel
+  LINK: 30x digitale Medien für 45 Minuten Klasse 2–4, Ruhr | None | https://www.verlagruhr.de/30-x-digitale-medien-fuer-45-minuten-klasse-2-4.html
+  LINK: Inform@21 | None | https://inform21.ch/
+ACC: Internetseiten
+  LINK: Medien und Informatik, SRF School | None | https://www.srf.ch/sendungen/school/medien-und-informatik
+  LINK: Wintablets für SuS, PHZH | None | https://wintablets.ch/
+  LINK: Wintablets für LP – Meta, PHZH | None | https://meta.wintablets.ch/
+  LINK: mia4u, FHNW | None | http://www.mia4u.ch/
+  LINK: Wegleitung MI34 für LP, Zebis | None | https://www.sz.ch/public/upload/assets/40518/AVS_2019_WegleitungMI34.pdf
+<stzh-contact {'id': 'dl410', 'with-border': 'false', 'type': 'Organization', 'main-heading-level': '2', 'heading': 'Fachstelle KITS für Kids', 'contact-title': 'Kontakt', 'numbers': '[{"type":"TEL","label":"Telefon","number":"+41 44 413 88 83"}]', 'websites': '[]'}>
+  <span {'slot': 'pobox'}>
+  "Postadresse:"
+  <br>
+  "Postfach"
+  <br>
+  "8027 Zürich"
+  ACC: Kontaktformular
+  ACC: Karte
+  ACC: Informationen zur Hindernisfreiheit
+    <ul>
+      <li>
+        "Zugang barrierefrei"
+      <li>
+        "Es sind keine Behindertenparkplätze verfügbar."
+      <li>
+        "Es ist 1 Behindertentoilette verfügbar."
+    LINK: Details zur Hindernisfreiheit bei Pro Infirmis / Ginto | None | https://www.ginto.guide/entries/c305030a-3969-4549-8430-3587e1c6a6e1
+<stzh-button {'variant': 'secondary', 'icon': 'arrow-up', 'size': 'small', 'icon-only': ''}>

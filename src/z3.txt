@@ -1,0 +1,407 @@
+HNone: KITS-Pass für die Sekundarschule
+[BILD alt=Foto des ausgedruckten KITS-Passes des Zyklus 3]
+<stzh-text {'slot': 'lead'}>
+  "Im KITS-Pass können die Schüler*innen ihre Kompetenzen im Bereich Medien und Informatik festhalten und ihre erworbenen ICT-Kompetenzen ausweisen."
+<p>
+  "Der KITS-Pass für die Sekundarschule gibt den Lehrpersonen stufenspezifische Anhaltspunkte für die ICT-Kompetenzen gemäss Modullehrplan Medien und Informatik."
+LINK: KITS-Pass Zyklus 3 | PDF | 2 Seiten | 188 KB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/kits-pass-zyklus-3.pdf
+H2: 1. Handhabung (Basis für alle Anwendungen)
+H3: 1.1 Bedienung
+ACC: Ich kann altersgerechte Software nutzen.
+  LINK: KITS-Startseite Sekundarschule | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/startseiten/zyklus-3.html
+ACC: Ich kann betriebssystemspezifische Funktionen nutzen (Startmenü anpassen, Papierkorb, Programmwechsel).
+  LINK: Erste Inputs zum Tablet oder PC, die das Arbeiten erleichtern – Broschüre, PICTS | None | http://picts.lernjob.ch/tablet/organisation/0.pdf
+ACC: Ich kann Dateien gezielt speichern, verwalten und teilen.
+  LINK: Video Kooperativ schreiben mit GoogleDocs-App, Youtube | None | https://www.youtube.com/watch?v=HgT6hEYca8k&feature=youtu.be
+  LINK: Zentrale für Unterrichtsmedien: ZUMpad | None | https://zumpad.zum.de/
+  LINK: Tutorial ZUMpad in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=gR8DFWN5zbY&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=8
+H3: 1.2 Sicherheit
+ACC: Ich kann eigene sichere Passwörter entwickeln und mit persönlichen Informationen verantwortungsvoll umgehen.
+  LINK: Passwortcheck (Datenschutzbeauftragter des Kantons Zürich) | None | https://www.passwortcheck.ch
+  LINK: Passwortcheck-Passworttipps | None | https://www.passwortcheck.ch/passworttipps
+ACC: Ich entwickle ein Bewusstsein für Datensicherheit und für regelmässiges Backup.
+  LINK: Medienkompass 2 Kapitel 14 Spuren im Netz | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass2/MK2Kapitel1-18/14SpurenimNetz/tabid/688/language/de-CH/Default.aspx
+H3: 1.3 Tastaturschreiben
+ACC: Ich kann ausreichend automatisiert mit der Tastatur Texte schreiben.
+  <p>
+    "Die meisten Sekundarschulen arbeiten mit dem Online-Angebot des SKV-Verlags."
+  LINK: Ergänzend dazu: Schreibtrainer | None | https://ch4.schreibtrainer.com/
+H3: 1.4 Arbeitsorganisation
+ACC: Ich kann digitale Medien zur Arbeitsorganisation nutzen (Kontakte, Termine, Aufgaben verwalten).
+  LINK: Classroomscreen | None | https://classroomscreen.com/
+  LINK: Tutorial Classroomscreen in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=SPtPz6RgiZQ&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=12
+  LINK: Video Einführung in Classroomscreen, Youtube | None | https://www.youtube.com/watch?time_continue=10&v=1ltpwiQyEc4
+H2: 2. Recherche und Lernunterstützung
+H3: 2.1. Quellen fürs Lernen
+ACC: Ich kann Medien für den eigenen Lernprozess selbstständig auswählen, einsetzen und reflektieren.
+  <p>
+    "Je nach Thema, Zweck und Vertiefung wähle ich aus verschiedenen analogen oder digitalen Medien, z. B. Sachbuch, Zeitschrift, soziale Netzwerke, E-Book, Karten, fachbezogene Software."
+  LINK: Katalogsuche Schulbibliothek: Nur für Stadtzürcher Schulen | None | https://bibliothek.kitsweb.ch/
+  LINK: Katalogsuche Pestalozzibibliothek Zürich PBZ | None | https://pbz.ch/
+  LINK: Digitale Ausleihe | None | https://aubora.overdrive.com/
+  LINK: Pestalozzibibliothek: Informationen für Lehrpersonen | None | https://pbz.ch/fuer-lehrpersonen/
+H3: 2.2 Webrecherche
+ACC: Ich kann in vorgegebenen altersgerechten Suchmaschinen Informationen suchen.
+  LINK: Wissensseite und Suchmaschine: Helles-Köpfchen | None | https://www.helles-koepfchen.de/
+ACC: Ich kann mit Schlüsselwörtern, Operatoren und Filtern suchen.
+  LINK: Wie funktioniert eine Suchmaschine? Frag Fred, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/frag-fred-wie-funktioniert-eine-suchmaschine
+  LINK: Video Frag Fred: Wie funktioniert eine Suchmaschine? SRFmySchool | None | https://www.srf.ch/play/tv/srf-myschool/video/frag-fred-wie-funktioniert-eine-suchmaschine-13?id=60b7f719-9cb6-4ab2-8975-e4be2db26752&station=69e8ac16-4327-4af4-b873-fd5cd6e895a7
+  LINK: Bildersuchmaschine Pixabay | None | https://pixabay.com/
+ACC: Ich kann Kriterien für Informationsqualität kennen und anwenden sowie Falschmeldungen erkennen.
+  LINK: Kettenbriefe in Whatsapp, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/kettenbriefe-whatsapp
+  LINK: Kettenbriefe in Whatsapp, Klicksafe | None | https://www.klicksafe.de/themen/kommunizieren/whatsapp/kettenbriefe-in-whatsapp/
+  LINK: Gratis Ausleihbox: Mediobaar Wirklichkeiten, Klicksafe | None | https://www.klicksafe.de/themen/kommunizieren/whatsapp/kettenbriefe-in-whatsapp/
+ACC: Ich kann Wissen gezielt sammeln und strukturieren.
+  <p>
+    "Für einen Vortrag, eine Präsentation oder ein Projekt trage ich passende Informationen zusammen und kann sie mir in verschiedenen Ausprägungen zu meiner Verfügung halten, z. B. in Form von Annotationen, Notizen, Mindmap, Skizzen, Drehbuch, u. v. m."
+H3: 2.3 Lernunterstützung
+ACC: Ich kann mich bei altersgerechten digitalen Lernangeboten selbständig anmelden und diese durcharbeiten.
+  LINK: Antolin, Westermann | None | https://antolin.westermann.de/
+  LINK: Lesequiz 7.–9. Schuljahr | None | https://www.lesequiz.ch/altersgruppe/7-bis-9-klasse/
+  LINK: Geometrie – Interaktiver Skizzenblock: Sketchometry | None | https://sketchometry.org/de/
+  LINK: Survey, Videoproduktion, Flipped classroom: Edpuzzle | None | https://edpuzzle.com/
+  LINK: Tutorial Edpuzzle, Youtube | None | https://www.youtube.com/watch?v=-nHAAmwRseA
+  LINK: Lernapp für die Schule: Anton | None | https://anton.app/
+  LINK: Lernen mit mehr als 80'000 interaktiven Fragen: Schlaukopf | None | https://www.schlaukopf.ch/
+  LINK: Flipped classroom – digital lehren und lernen: Flippedmathe | None | https://www.flippedmathe.de/
+  LINK: Interaktive dynamische Arbeitsblätter: Realmath | None | http://realmath.de/Mathematik/newmath.htm
+  LINK: App für Android und iOS: Tutorial Photomath in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=2Yh9W9pjAFM&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=3
+  LINK: Google VR Tour Creator | None | https://translate.google.com/translate?hl=de&sl=en&tl=de&u=https%3A%2F%2Farvr.google.com%2Ftourcreator%2F&anno=2&sandbox=1
+  LINK: Tutorial Google VR Tour Creator in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=pfhhO-whF8c&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=2
+  LINK: App für Android und iOS: Actionbound | None | https://de.actionbound.com/
+  LINK: Mathe und Geometrie, Sammlung von Unterrichtsmaterialien: GeoGebra | None | https://www.geogebra.org/materials
+ACC: Ich kann mit geeigneten Werkzeugen eigene Übungsformen erstellen.
+  LINK: Eigenes Quiz erstellen: Testedich | None | https://www.testedich.ch/quiz62/quizbedingung.php
+  LINK: App für Android und iOS: Quizlet | None | https://quizlet.com/de
+  LINK: Interaktives Klassenquiz ohne technisches Risiko: Plickers | None | https://www.plickers.com/
+  LINK: Tutorial Plickers | None | https://www.plickers.com/
+  LINK: Capture and organize your ideas: Popplet | None | https://popplet.com/
+  LINK: Aus Exceldokument Onlineflashcards herstellen: Flippity | None | https://www.flippity.net/
+  LINK: Tutorial Flippity, Youtube | None | https://www.youtube.com/watch?v=rjPMNsBypQQ
+  LINK: App für Android und iOS: Actionbound | None | https://de.actionbound.com/
+  LINK: Beispiel zum Ausprobieren: Gang dur Züri, Actionbound (Stadtzürcher Intranet; Login erforderlich) | None | /de/bildung/volksschule/unterrichtsmaterial/gang-dur-zueri.html
+ACC: Ich kann eigene Lerntutorials erstellen (z. B. Videotutorial, Lernfilm).
+  LINK: Dokumentation Erklärvideo, PHZH | None | https://meta.wintablets.ch/erklaervideo/#main
+  LINK: Digitale Methoden – Erklärfilme | None | https://www.tutory.de
+  LINK: Gute Lernvideos | None | https://bimsev.de/n/userfiles/downloads/gute-lernvideos.pdf
+  LINK: Spark für K-12-Schulen, Adobe | None | https://spark.adobe.com/de-DE/edu/
+  LINK: Wissenshäppchen in Chat-Form: Learning Snacks | None | https://www.learningsnacks.de/
+  LINK: Tutorial Learning Snacks | None | https://mia.phsz.ch/pub/Lernentrotzcorona/OnlineUeben/LearningSnacks_Anleitung.pdf
+  LINK: LearningApps | None | https://learningapps.org/
+  LINK: Tutorial LearningApps | None | https://learningapps.org/tutorial.php
+  LINK: LearningApps kurz erklärt | None | https://www.mebis.bayern.de/infoportal/werkzeuge/autorensoftware/learningapps-org/
+  LINK: Digitale Tafeln und Lernvideos erstellen: Tutorial Explain Edu in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=6awwe9P4izo&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=11
+H2: 3. Produktion und Präsentation
+H3: 3.1 Text
+ACC: Ich kann die Rechtschreibprüfung anwenden und Texte effizient überarbeiten.
+  <ul>
+    <li>
+      "Ich kann Zeichen und Wörter auswählen und löschen, kopieren, einfügen."
+    <li>
+      "Fortgeschrittene wenden das auch für Satzteile und ggf. auch Absätze an."
+  <ul>
+  LINK: Schreiblabor Textanalyse | None | http://www.schreiblabor.com/textanalyse/
+ACC: Ich kann Dokumente mit Bild, Text, Tabelle gezielt und einheitlich formatieren.
+  <ul>
+    <li>
+      "Verschiedene Schreibanlässe am Computer."
+    <li>
+      "Ich kenne die gestalterischen und typografischen Grundregeln, um meine Texte oder Bewerbungsunterlagen wirkungsvoll zu gestalten (Seitenränder, Schriftwahl)."
+    <li>
+      "Umfangreiche Dokumente strukturiere ich mit Formatvorlagen."
+ACC: Ich kenne typografische Grundregeln und wende sie konsequent an.
+  LINK: Die 10 wichtigsten Grundregeln für typografisches Gestalten | None | https://www.viaprinto.de/blog/2017/08/10-grundregeln-typografie/
+  LINK: Die 10 Grundregeln typografischen Gestaltens, PDF | None | https://www.viaprinto.de/blog/wp-content/uploads/2017/08/Infografik-luum-Phase-3.pdf
+ACC: Ich kann einen Text teilen und kooperativ bearbeiten sowie Berechtigungen gezielt einsetzen.
+  <p>
+    "Die Berechtigungen gezielt einsetzen können bezieht sich z. B. auf Kommentare."
+ACC: Ich kann einen Text zielgruppengerecht gestalten.
+  <p>
+    "Beispielhaft am Thema Berufswahl gezeigt:"
+    <br>
+    "Eine Bewerbung unterscheidet sich in Form und Inhalt deutlich von einem Lebenslauf oder einem Portfolio."
+ACC: Ich kann umfangreiche Dokumente konsequent strukturieren.
+  <ul>
+    <li>
+      "Beim Entwerfen einer grösseren Arbeit verwende ich bspw. die Ansicht «Gliederung»."
+    <li>
+      "Die finale Version der Arbeit ist mit einem Inhaltsverzeichnis versehen. Idealerweise verlinkt das Inhaltsverzeichnis jeweils direkt aufs entsprechende Kapitel."
+H3: 3.2 Bild
+ACC: Ich kann einfache Bildoptimierungen gezielt vornehmen.
+  <ul>
+    <li>
+      "Ich wähle einen passenden Ausschnitt aus (Grösse und Form)."
+    <li>
+      "Die Helligkeit passe ich dem gewünschten Effekt an (Lichter abdunkeln, Tiefen aufhellen)"
+    <li>
+      "Den Kontrast optimiere ich gemäss dem erwünschten Zweck."
+ACC: Ich kenne fotografische Gestaltungsmittel und wende sie gezielt an.
+  <ul>
+    <li>
+      "Ich nutze mein Wissen über Bildkompositionen, um meine Bilder attraktiv zu gestalten."
+    <li>
+      "Ich habe mich mit der Wirkung von Perspektive und Licht auf meine Fotos auseinandergesetzt."
+ACC: Ich kann Bilder gezielt bearbeiten und mit Manipulationen experimentieren (Filter, Retusche, Montage).
+  LINK: Inputs zum Tablet, Broschüre PICTS | None | http://picts.lernjob.ch/tablet/fotokamera/0.pdf
+  LINK: Medienkompass 2 Kapitel 3 Mehr als die Wirklichkeit | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass2/MK2Kapitel1-18/3MehralsdieWirklichkeit/tabid/677/language/de-CH/Default.aspx
+  LINK: Virtuelle Verschönerung: Video Dove-Aktion für mehr Selbstwertgefühl, Youtube | None | https://www.youtube.com/watch?v=iYhCn0jf46U
+  LINK: 10 Augmented Reality Apps for Teachers to Use in the Classroom | None | https://www.bookwidgets.com/blog/2018/12/10-fun-augmented-reality-apps-for-teachers-to-use-in-the-classroom?fbclid=IwAR3xtVPbJcHl2-c4diPJGXoDd6V585Xrjb0zJ4KuezAob3K8PA_oKAOfxls
+ACC: Ich kann Bilder übersichtlich verwalten.
+  <p>
+    "Meine Bildverwaltung organisiere ich bspw. in:"
+  <ul>
+    <li>
+      "Alben"
+    <li>
+      "Ordnern"
+H3: 3.3 Video
+ACC: Ich kann Videoaufnahmen elementar bearbeiten (schneiden, Ton, Titel und Übergänge hinzufügen).
+  LINK: Filmen mit dem Handy, SRFmySchool | None | https://www.srf.ch/sendungen/school/medien-und-informatik/filmen-mit-dem-handy
+  LINK: Animotica am Beispiel Greenscreen, PHZH | None | https://wintablets.ch/greenscreen/
+  LINK: Anleitung auf Englisch auf der Herstellerseite, Animotica | None | https://www.animotica.com/help
+ACC: Ich kann erweiterte filmische Arbeitstechniken projektorientiert einsetzen (z. B. Greenscreen, Stop Motion, Legefilm).
+  LINK: Erklärvideo in der Greenbox mit veescope, PHZH | None | https://foerdernfilmesprache.files.wordpress.com/2015/10/040409_veescope_erklc3a4rvideo.pdf
+  LINK: Open Broadcaster Software: OBS Studio | None | https://obsproject.com/de/download
+  LINK: Tutorial OBS Studio in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=kuOhamUcCeg
+  LINK: Eigenen Buchtrailer für die Leseförderung drehen (Gruppenarbeit) | None | https://www.medienpaedagogik-praxis.de/2016/10/25/buchtrailer-erstellen-mit-schueler_innen
+ACC: Ich kenne filmische Gestaltungsmittel und wende diese in einem eigenen Projekt an.
+  LINK: Tutorial Videos mit dem Handy drehen wie ein Medienprofi | None | https://www.br.de/sogehtmedien/weiterfuehrende-schulen/tutorial-mit-bildern-erzaehlen-how-to-filme-drehen-wie-ein-medienprofi-100.html
+H3: 3.4 Audio
+ACC: Ich kann Sprachaufnahmen erstellen, zuschneiden und teilen.
+  LINK: Tutorial Tonstudio Audacity, Youtube | None | https://www.youtube.com/watch?time_continue=70&v=Vn7HYyopGXk
+  LINK: Hörspielbaukasten, planet schule | None | https://www.planet-schule.de/hoerspielbaukasten/
+  LINK: Tutorial Hörspielbaukasten, planet schule | None | https://www.planet-schule.de/sf/multimedia-lernspiele-detail.php?projekt=hoerspielbaukasten
+ACC: Ich kann erweiterte Audiobearbeitungsfunktionen projektorientiert einsetzen.
+  <p>
+    "Für diese Funktionen verwende ich – bspw. mit Audacity – insbesondere die folgenden Möglichkeiten:"
+  <ul>
+    <li>
+      "mehrere Spuren"
+    <li>
+      "Effekte"
+    <li>
+      "Loops"
+H3: 3.5 Präsentation
+ACC: Ich kann Plakate zu einem Thema gestalten.
+  LINK: Schriftgestaltung: Schrift-Tipps zur Plakat-Gestaltung | None | https://www.urbanuncut.de/typografische-grundregeln/
+  LINK: Plakate designen – inkl. Anleitungen und Vorlagen: Canva (auch als App) | None | https://www.canva.com/de_de/
+ACC: Ich kenne verschiedene Mittel für Präsentationen und kann diese adäquat einsetzen (eBook, MindMap, Plakat).
+  LINK: Medienkompass 2 Kapitel 7 Sehr verehrtes Publikum | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass2/MK2Kapitel1-18/7SehrverehrtesPublikum/tabid/681/language/de-CH/Default.aspx
+  LINK: Book Creator | None | https://app.bookcreator.com/
+  LINK: Tutorial Book Creator, Youtube | None | https://www.youtube.com/user/bookcreatorapp
+  LINK: 50 Ideen mit Book Creator | None | https://read.bookcreator.com/aWAhdfUWXPQR1UPW7fJOHnfObsb2/_or2hLPmR3WlS34sPH_WKQ
+  LINK: Wortwolken | None | https://www.wortwolken.com/
+  LINK: Mentimeter | None | https://www.mentimeter.com/
+  LINK: Tutorial Mentimeter, Youtube | None | https://www.youtube.com/watch?v=tn4J7XSyxug
+  LINK: Free online mind mapping: MindMup | None | https://www.mindmup.com/
+  LINK: Plakate designen – inkl. Anleitungen und Vorlagen: Canva (auch als App) | None | https://www.canva.com/de_de/
+  LINK: Whiteboard, Microsoft | None | https://whiteboard.microsoft.com/
+  LINK: Data GIF Maker by Google News Lab | None | https://datagifmaker.withgoogle.com/
+  LINK: Mit Fotos Geschichten erzählen: Steller für iOS | None | https://apps.apple.com/de/app/steller/id785128002
+ACC: Ich kann eine einfache Präsentation mit Bild, Text, Tabelle (z. B. Powerpoint) erstellen.
+  LINK: Create and share cartoons online: ToonyTool | None | https://www.toonytool.com/
+ACC: Ich kenne Gestaltungskriterien und wende sie für Bildschirmpräsentationen konsequent an.
+  <ul>
+    <li>
+      "Ich mache mir Gedanken über die Wirkung meiner Präsentation."
+    <li>
+      "Dabei achte ich neben dem einheitlichen Design und der klaren Gliederung auf eine gut lesbare Schrift und deutlichen Kontrast."
+    <li>
+      "Animationen setze ich dann ein, wenn sie im Zusammenhang mit dem Inhalt stehen."
+ACC: Ich kann einen Vortrag mit Notizen und Stichworten vorbereiten.
+  <ul>
+    <li>
+      "Ich kann einen Vortrag erstellen und kenne verschiedene Techniken für die Präsentation."
+    <li>
+      "Als Ergänzung zur Präsentation kann ich meine Notizen so aufbereiten, dass ich den Vortrag frei präsentieren kann."
+  <p>
+    "Notizen:"
+  <ul>
+    <li>
+      "Ein Thema bestimmen."
+    <li>
+      "Informationen zum Thema sammeln und in kurzen Sätzen notieren."
+    <li>
+      "Die Informationen nach Wichtigkeit ordnen."
+    <li>
+      "Alle Informationen in eine Reihenfolge bringen."
+  <p>
+    "Stichwörter:"
+  <ul>
+    <li>
+      "Ein Stichwort oder Schlüsselwort ist ein Wort von zentraler Bedeutung."
+    <li>
+      "Für jede (wichtige) Information ein Stichwort bestimmen."
+    <li>
+      "Jedes Stichwort auf ein Kärtchen schreiben."
+    <li>
+      "Die Kärtchen der Reihe nach sortieren."
+    <li>
+      "Während des Vortrags die Kärtchen als Hilfe nutzen (oder sonst auswendig lernen)."
+ACC: Ich kann eine Präsentation teilen und kooperativ bearbeiten sowie Berechtigungen gezielt einsetzen (z. B. Kommentarfunktion).
+  LINK: Goodnotes | None | https://www.goodnotes.com/
+  LINK: Tutorial Goodnotes in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=vBPPYM27rs4&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=14
+ACC: Ich kann erweiterte Funktionen von Präsentationsprogrammen nutzen (Masterfolien, Hyperlinks, Aufzeichnungen).
+  <p>
+    "Ich benutze für meine Präsentation das Folienlayout, die Animation und die Übergänge gezielt für eine dem Inhalt angepasste und klar strukturierte Präsentation."
+  LINK: Video: Einführung in Powerpoint 2016 | None | https://www.youtube.com/watch?list=PLC3kQ6gbIs2fngE1IDU4GJydB6t5MjINU&v=_UXUp8BXJkg&feature=emb_title
+H3: 3.6 Kommunizieren, Kooperieren, Publizieren
+ACC: Ich kann mittels Medien bestehende Kontakte pflegen und mich austauschen (Brief, Postkarte, Telefon, E-Mail, Chat).
+  LINK: Emails an das künftige Ich: FutureMe | None | http://www.futureme.org/
+  LINK: Tutorial FutureMe | None | https://www.schule.at/tools-apps/details/futureme
+ACC: Ich kann unter Anleitung altersgemässe Medien (z. B. Pinnwand, kooperativer Text, u.a.) zur Zusammenarbeit nutzen.
+  LINK: Online-Tool für das kooperative Lernen: Oncoo | None | https://www.oncoo.de/
+  LINK: Tutorial 1 Oncoo, Youtube | None | https://www.youtube.com/watch?v=GyFfsLWtUu8&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=6
+  LINK: Tutorial 2 Oncoo, Youtube | None | https://www.youtube.com/watch?time_continue=21&v=qazwFyMabbs
+  LINK: Survey, Videoproduktion, Flipped classroom: Edpuzzle | None | https://edpuzzle.com/
+  LINK: Tutorial Edpuzzle, Youtube | None | https://www.youtube.com/watch?v=-nHAAmwRseA
+  LINK: Parcours draussen und drinnen erstellen: Biparcours (App für Android und iOS) | None | https://biparcours.de/
+  LINK: Wortwolken erstellen: AnswerGarden | None | https://answergarden.ch/
+  LINK: Tutorial AnswerGarden in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=Vd3ZzvuTDcs&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=10
+  LINK: Zentrale für Unterrichtsmedien: ZUMpad | None | https://zumpad.zum.de/
+  LINK: Tutorial ZUMpad in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=gR8DFWN5zbY&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=8
+ACC: Ich kann kooperative Dateien freigeben und effizient kollaborativ nutzen sowie Berechtigungen anpassen.
+  LINK: Padlet | None | https://padlet.com/
+  LINK: Tutorial Padlet in 90 Sekunden, Youtube | None | https://www.youtube.com/watch?v=Oq3DF3fPBRM&list=PLvaS3TynazL-GFkOxzOlBhEo59rIAolpF&index=13
+ACC: Ich kann Medien zur Veröffentlichung eigener Ideen und Meinungen nutzen (Social Media, Blog u.a.).
+  <p>
+    "Dazu verwende ich bspw. Social Media (Facebook, Twitter, Instagram, …), schreibe selber einen Blog u.a."
+ACC: Ich kann Informationen webgerecht aufbereiten und publizieren.
+H3: 3.7 Daten erfassen, bearbeiten / visualisieren
+ACC: Ich kann Diagramme zweckdienlich erstellen.
+  <ul>
+    <li>
+      "Ich wähle dazu zum Thema passende Daten aus zuverlässiger Quelle aus."
+    <li>
+      "ich wähle eine passende Darstellung aus, bspw. ein Punkt-, Linien-, Säulen-, Balken-, Flächen-, Torten-, 3D-Oberflächen- oder Netz-Diagramm."
+    <li>
+      "Ich wähle die Skalierung und Beschriftung der Koordinaten(-achsen) so, dass kein tendenziöser, also einseitiger und verzerrter Eindruck entsteht."
+ACC: Ich kann Diagramme kritisch interpretieren.
+  <ul>
+    <li>
+      "Diagramme können eine irreführende Wirkung haben."
+    <li>
+      "Bei der Analyse von Diagrammen nutze ich mein gesundes Misstrauen."
+    <li>
+      "Ich überprüfe, ob alle Zahlen vorhanden sind, welche für die Überprüfung vom Zusammenhang notwendig sind."
+ACC: Ich kann verschiedene Visualisierungstechniken nutzen, um Sachverhalte verständlich zu machen (Mindmap, Wortwolken, Sketchnoting, Infografiken, Piktogramme).
+  LINK: Wortwolken | None | https://www.wortwolken.com/
+  LINK: Auf übersichtliche Art und Weise komplexe Informationen teilen: Coggle | None | https://coggle.it/
+  LINK: Interaktive Grafiken: Infogram | None | https://infogram.com/
+  LINK: Tutorial Infogram | None | https://johannadaher.com/2018/12/01/tag-1-interaktive-grafiken-mit-infogram-adventoolender-2018/
+  LINK: Gegenüberstellung von Vorher-Nachher-Bildern: Juxtapose | None | https://juxtapose.knightlab.com/
+  LINK: Tutorial Juxtapose | None | https://johannadaher.com/2018/12/03/tag-3-vorher-nachher-bilder-mit-juxtapose-js-adventoolender-2018/
+  LINK: Data GIF Maker by Google News Lab | None | https://datagifmaker.withgoogle.com/
+  LINK: Datawrapper | None | https://www.datawrapper.de/
+ACC: Ich kann dreidimensionale Objekte konstruieren, aufbereiten und drucken.
+  LINK: Blender | None | https://www.blender.org/download/
+H2: 4. Medien
+H3: MI.1.1
+ACC: Ich kann über die eigene Mediennutzung sprechen.
+  LINK: Medienführerschein Bayern 6. und 7. Jahrgangsstufe | None | https://www.medienfuehrerschein.bayern/Angebot/Weiterfuehrende_Schulen/6_und_7_Jahrgangsstufe/39_Medien_non_stop.htm
+  LINK: Video Medienführerschein Bayern 6. und 7. Jahrgangsstufe | None | https://www.mebis.bayern.de/infoportal/empfehlung/filmclips-6-und-7-jahrgangsstufe/
+ACC: Ich kann Folgen medialer Handlungen erkennen, Lösungsstrategien besprechen (z. B. Cybermobbing) und das eigene Verhalten anpassen (Netiquette).
+  LINK: Medienregeln Stadt Zürich | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/medienregeln.html
+  LINK: World Wide Wir, SRFmySchool | None | https://www.srf.ch/sendungen/school/medien-und-informatik/permanent-vernetzt-world-wide-wir
+  LINK: Social Media, SRFmySchool | None | https://www.srf.ch/sendungen/school/medien-und-informatik/er-liked-mich-sie-liked-mich-nicht
+  LINK: Generation Facebook, SRFmySchool | None | https://www.srf.ch/sendungen/school/medien-und-informatik/generation-facebook
+  LINK: Profil checken – Ich im Netz III, Medienführerschein Bayern | None | https://www.medienfuehrerschein.bayern/Angebot/Weiterfuehrende_Schulen/8_und_9_Jahrgangsstufe/58_Ich_als_Urheber.htm
+  LINK: Video Medienführerschein Bayern Check dein Profil, Youtube | None | https://www.youtube.com/watch?v=n1TroNdzbWg
+ACC: Ich kann über Herausforderungen der Digitalisierung diskutieren (Globalisierung, Automatisierung, Ökologie)
+  <p>
+    "Ich habe mir Gedanken gemacht über die mögliche Bedeutung des technischen Fortschritts in meinem Leben."
+H3: MI.1.2
+ACC: Ich kann Werbung erkennen.
+  <ul>
+    <li>
+      "Ich verfüge über ein selbstbestimmtes Konsumverhalten."
+    <li>
+      "Ich kann Konsumbotschaften durchschauen und halte eine kritische Distanz zu Werbeaussagen und deren Versprechungen."
+ACC: Ich erkenne unterschiedliche Wirkung von Medienbeiträgen auf Individuen (Trends, Schönheitsideale, Gender).
+  LINK: Virtuelle Verschönerung: Video Dove-Aktion für mehr Selbstwertgefühl, Youtube | None | https://www.youtube.com/watch?v=iYhCn0jf46U
+  LINK: Bilder aus der Modebranche: Anthropics Portraitpro Gallery | None | https://www.anthropics.com/portraitpro/gallery/
+H3: MI.1.3
+ACC: Ich kann rechtliche Verpflichtungen bei Veröffentlichungen beachten (Datenschutz, Urheberrecht, Persönlichkeitsrecht, Impressumspflicht).
+  LINK: Medienregeln Stadt Zürich | None | /de/bildung/volksschule/unterrichtsmaterial/medienkompetenz/medienregeln.html
+  LINK: Was darf ich im Internet und was nicht? World Wide Wir, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/world-wide-wir-was-darf-ich-im-internet-und-was-nicht
+  LINK: Video Piraterie, Copyright & Co., SRFmySchool | None | https://www.srf.ch/sendungen/school/medien-und-informatik/piraterie-copyright-co
+  LINK: Spiele rund um den Persönlichkeits- und Datenschutz im Internet, NetLa | None | https://netla.ch/l-11-14-jahre/
+  LINK: Medienkompass 2 Kapitel 16 Der Urheber hat Recht | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass2/MK2Kapitel1-18/16DerUrheberhatRecht/tabid/690/language/de-CH/Default.aspx
+  LINK: Urheberrechte kennen und reflektieren, Medienführerschein Bayern | None | https://www.medienfuehrerschein.bayern/Angebot/Weiterfuehrende_Schulen/8_und_9_Jahrgangsstufe/58_Ich_als_Urheber.htm
+H2: 5. Informatik
+H3: MI.2.1
+ACC: Ich kann Daten mittels selbstentwickelten Geheimschriften verschlüsseln.
+  LINK: Daten darstellen, verschlüsseln, komprimieren: Einfach Informatik 7–9, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/einfach-informatik-7-9-daten-darstellen-verschluesseln-komprimieren
+  LINK: Medienkompass 2 Kapitel 6 Von Bits und Bytes | None | https://www.lehrmittelverlag-zuerich.ch/Lehrmittel-Sites/Medienkompass/Medienkompass2/MK2Kapitel1-18/6VonBitsundBytes/tabid/680/language/de-CH/Default.aspx
+H3: MI.2.2
+ACC: Ich kann Abläufe mit Schleifen und Verzweigungen aus ihrer Umwelt erkennen, beschreiben und strukturiert darstellen (z. B. mittels Flussdiagrammen).
+  <p>
+    "Bee-Bot, Thymio, Ozobot, MakeyMakey & Co.:"
+  <ul>
+    <li>
+      "Informationen dazu im Stadtzürcher Intranet (Login erforderlich):"
+      <br>
+      "VSZ → Infrastruktur → Schulinformatik → Robotik"
+    <li>
+      "Stadtzürcher Schulen können bei der SBMV die Roboter ausleihen:"
+      <br>
+      "Kontaktdaten und Link zum E-Paper sind auf derselben VSZ-Seite."
+  LINK: Krimirätselspiel für den Informatikunterricht: Fall 181120, Uni Potsdam | None | https://www.cs.uni-potsdam.de/room-x/files/Fall181120/
+  LINK: Calliope programmieren: Makecode Calliope | None | https://makecode.calliope.cc/
+  LINK: Unterrichtsideen für den Calliope mini in nicht-MINT Fächern | None | https://calliope.cc/schulen/schulmaterial
+  LINK: Scratch 3.0 kennenlernen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/scratch-30-kennenlernen
+  LINK: Die Scratch 3.0 Community, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/die-scratch-30-community
+  LINK: Scratch Projektideen, PHZH | None | http://ilearnit.ch/download/ScratchProjektideen.pdf
+  LINK: Die graphische Programmiersprache Scratch, Appcamps | None | https://appcamps.de/unterrichtsmaterial/scratch/
+  LINK: Unterrichtsmaterial zu digitalen Themen, Appcamps | None | https://appcamps.de/unterrichtsmaterial/
+  LINK: Code.org | None | https://code.org/
+H3: MI.2.3
+ACC: Ich kann Aufbau und Funktionsweise von informationsverarbeitenden Systemen (Geräte, Apparate, Steuerung, Funktionen) verstehen.
+  LINK: Unterrichtsmaterial Bee-Bots, PHBE | None | https://www.phbern.ch/ideenset-robotik/unterrichtsmaterial/bee-bot-1-zyklus.html
+  LINK: Medien Kindergarten: Mensch & Roboter | None | http://medienkindergarten.wien/roboter-coding/vorbereitung-fuers-programmieren-mensch-roboter/
+ACC: Ich kenne verschiedene Speicherarten (z. B. Festplatten, Flashspeicher, Hauptspeicher) und deren Vor- und Nachteile und verstehe Grösseneinheiten für Daten.
+  <ul>
+    <li>
+      "Ich kenne die Vorteile und Eigenheiten der unterschiedlichen Speichermedien (mechanische, elektrische und Online-Möglichkeiten)."
+    <li>
+      "Ich kann entscheiden, welche Träger sich für meine Daten eignen."
+    <li>
+      "Dabei berücksichtige ich die Speicherkapazität der Medien und kann ungefähr einschätzen, wie gross meine Arbeitsresultate werden."
+H2: Zusatztipps
+ACC: Bücher und Lehrmittel
+  LINK: Medien und Informatik, Planungshilfe MI, VSA (unter «Lehrmittel») | None | https://www.zh.ch/de/bildung/informationen-fuer-schulen/informationen-volksschule/volksschule-schulinfo-unterricht.html#191597532
+  LINK: Planungshilfe, PHLU | None | https://www.phlu.ch/beratungen-angebote/lehrpersonen/beratung-und-coaching/fachberatungen/fachberatung-medien.html
+  LINK: Jahresplanungsvorschlag, PHSZ | None | https://mia.phsz.ch/Sekundarstufe/JahresplanungsVorschlagPHSZ
+ACC: Internetseiten
+  LINK: Jahresplanung und Downloads zu connected, LMVZ | None | https://www.lmvz.ch/schule/connected/downloads
+  LINK: Zebis | None | https://www.zebis.ch/
+  LINK: Code.org | None | http://www.code.org/
+  LINK: mia4u, FHNW | None | https://www.mia4u.ch/
+  LINK: Minibiber | None | http://www.minibiber.ch/
+  LINK: Poster Maker | None | https://www.postermaker.com/
+  LINK: ToonyTool | None | https://www.toonytool.com/
+  LINK: Medienpädagogik-Praxis | None | https://www.medienpaedagogik-praxis.de/
+  LINK: Medienprofis-Test, Pro Juventute | None | https://medienprofis-test.projuventute.ch/#
+ACC: Apps und Tools
+  LINK: 20 Apps für den Schulalltag | None | https://alwaysbeta.de/2018/05/01/20-apps-fuer-den-schulalltag/
+  LINK: 5 digitale Tools für das Klassenzimmer | None | https://alwaysbeta.de/2017/10/07/5-digitale-tools-fuers-klassenzimmer/
+  LINK: AppAdvisor – Apps und Webtools für den Unterricht | None | https://www.mia4u.ch/katalog
+<stzh-contact {'id': 'dl410', 'with-border': 'false', 'type': 'Organization', 'main-heading-level': '2', 'heading': 'Fachstelle KITS für Kids', 'contact-title': 'Kontakt', 'numbers': '[{"type":"TEL","label":"Telefon","number":"+41 44 413 88 83"}]', 'websites': '[]'}>
+  <span {'slot': 'pobox'}>
+  "Postadresse:"
+  <br>
+  "Postfach"
+  <br>
+  "8027 Zürich"
+  ACC: Kontaktformular
+  ACC: Karte
+  ACC: Informationen zur Hindernisfreiheit
+    <ul>
+      <li>
+        "Zugang barrierefrei"
+      <li>
+        "Es sind keine Behindertenparkplätze verfügbar."
+      <li>
+        "Es ist 1 Behindertentoilette verfügbar."
+    LINK: Details zur Hindernisfreiheit bei Pro Infirmis / Ginto | None | https://www.ginto.guide/entries/c305030a-3969-4549-8430-3587e1c6a6e1
+<stzh-button {'variant': 'secondary', 'icon': 'arrow-up', 'size': 'small', 'icon-only': ''}>

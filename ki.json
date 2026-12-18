@@ -1,0 +1,4 @@
+{
+  "hinweis": "Adresse des KI-Zugangs der Schule (Cloudflare Worker). Nicht geheim. Leer lassen, wenn es keinen gibt.",
+  "url": "https://kpal-ki.schule-al.workers.dev"
+}

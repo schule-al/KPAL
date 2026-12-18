@@ -1,0 +1,208 @@
+HNone: KITS-Pass für den Kindergarten
+[BILD alt=Bild des KITS-Passes vom Zyklus 1.1 auf Papier, ausgedruckt]
+<stzh-text {'slot': 'lead'}>
+  "Im KITS-Pass können die Schüler*innen ihre Kompetenzen im Bereich Medien und Informatik festhalten und ihre erworbenen ICT-Kompetenzen ausweisen."
+<p>
+  "Der KITS-Pass für den Kindergarten gibt den Lehrpersonen stufenspezifische Anhaltspunkte für die ICT-Kompetenzen gemäss Modullehrplan Medien und Informatik."
+LINK: KITS-Pass Zyklus 1.1 | PDF | 2 Seiten | 75 KB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/kits-pass-zyklus-1.1.pdf
+H2: 1. Handhabung (Basis für alle Anwendungen)
+H3: 1.1 Bedienung
+ACC: Ich kann Geräte ein- und ausschalten.
+  <p>
+    "Verschiedene «ein- und ausschaltbare Geräte» organisieren."
+    <br>
+    "Die Kinder bspw. folgende Geräte bedienen lassen: Staubsauger, CD- oder MP3-Player, Kamera, Tablet, Computer, Tiptoi(-Stift)."
+ACC: Ich kann Programme starten und beenden.
+  <p>
+    "Programm/App nach Fotoanleitung starten."
+ACC: Ich finde mich auf dem Bildschirm zurecht.
+ACC: Ich kann die Lautstärke und Helligkeit anpassen.
+  <p>
+    "CD- oder MP3-Player bedienen (Lautstärke anpassen, Lieder weiter und zurück, Anweisungen pausieren und weiter laufen lassen), evtl. Knöpfe mit Markierungen versehen."
+ACC: Ich kann Programme benutzen.
+  <p>
+    "Mit KITS-Notebooks:"
+  <ul>
+    <li>
+      "Paint"
+    <li>
+      "AniPaint"
+  <p>
+    "Mit KITS-Tablets:"
+  <ul>
+    <li>
+      "Fresh Paint"
+    <li>
+      "Zoetrope"
+  LINK: Elefantenhaus; Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/#spiel_elefantenhaus
+  LINK: Murmelspiel; Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/#spiel_murmelspiel
+  LINK: Malspiel; Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/#spiel_malspiel
+  LINK: Klappspiel; Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/#spiel_Klappspiele
+H2: 2. Recherche und Lernunterstützung
+H3: 2.1 Quellen fürs Lernen
+ACC: Ich kann Lernangebote nutzen.
+  <ul>
+    <li>
+      "«Analoge» Collage anfertigen."
+    <li>
+      "Wenn vorhanden: Tiptoi-Stift benutzen (unterschiedliche Sachbücher)."
+    <li>
+      "Sachbücher zu bestimmten Themen anschauen, in der Bibliothek Bücher zu bestimmten Themen suchen."
+    <li>
+      "Vers oder Lied mithilfe einer CD, Youtube, Lyrics-Seite usw. lernen."
+  LINK: Sachinfos anschauen unter «Themenauswahl»; Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/#themenseiten_auswahl
+  LINK: Tierchenwelt | None | http://www.tierchenwelt.de/
+H3: 2.3 Lernunterstützung
+ACC: Ich finde Informationen in Büchern, Heftli, Videos, Computern.
+  LINK: Die Seite mit dem Elefanten, WDR | None | https://www.wdrmaus.de/elefantenseite/
+ACC: Ich kann Anleitungen nutzen mit Filmen oder Apps.
+  LINK: Anleitungen verstehen und befolgen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/anleitungen-verstehen-und-befolgen
+  LINK: Zuckerblumen herstellen, Youtube | None | https://www.youtube.com/watch?v=mDdqvj7XQzU
+  LINK: Origami – Papier falten | None | https://www.origami.ch/
+  LINK: Loom Armbänder, Youtube | None | https://www.youtube.com/watch?v=v8JADTDF30k
+H2: 3. Produktion und Präsentation
+H3: 3.2 Bild
+ACC: Ich kann fotografieren und die Fotos am Computer anschauen.
+  <ul>
+    <li>
+      "Gemeinsam Regelplakate mit Fotos der Kinder erstellen (z. B. jede Gruppe eine Regel)."
+    <li>
+      "Gefühle nachahmen und fotografieren, Fotos wiederum als Vorlage verwenden."
+    <li>
+      "Kunstwerke, die aufgeräumt werden müssen, fotografieren und für die Kinder ausdrucken."
+H3: 3.3 Video
+ACC: Ich kann ein Video machen und abspielen.
+  <ul>
+    <li>
+      "Dominobahn aufstellen, anschubsen und aufnehmen."
+    <li>
+      "Kinder der Reihe nach in eine Kiste steigen lassen, aufnehmen und Aufnahme vor dem Rauskommen abschalten → im Film sieht es aus, als würden alle in die Kiste hineinpassen."
+    <li>
+      "Lego- oder Playmobil-Figuren, Knetmasse einsetzen."
+  LINK: Trickfilm, KITS | None | https://www.youtube.com/watch?v=AK7IrAB96OE&t=31s
+  LINK: Stop-Motion, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/stop-motion-im-zyklus-1
+H3: 3.4 Audio
+ACC: Ich kann etwas aufnehmen und selber abhören.
+  LINK: Unterrichtsmaterialien Auditorix, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/auditorix
+  LINK: Geräusche-Rätsel, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/geraeusche-raetsel
+  LINK: Einfaches Online-Tool für unkomplizierte Aufnahmen: Vocaroo | None | https://vocaroo.com/
+  LINK: Audacity (auf den KITS-Geräten) | None | https://wintablets.ch/audacity/
+H3: 3.5 Präsentation
+ACC: Ich kann Situationen dokumentieren oder Geschichten erzählen.
+  <ul>
+    <li>
+      "Foto von etwas Gelungenem machen, Reflexion dazu."
+    <li>
+      "Bekanntes Bilderbuch nachstellen, Fotos machen, eigene Geschichte binden."
+    <li>
+      "Kinder erzählen von ihren Ferien, evtl. mit einem Bild dazu."
+    <li>
+      "Kinder führen ein Tischtheater vor."
+ACC: Ich kann etwas von mir vorstellen (Bild, Aufnahme).
+  LINK: Vertonen eines Bilderbuchs mit PowerPoint, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/bilderbuch-kino-vertonen-eines-bilderbuchs-mit-powerpoint
+H2: 4. Medien
+H3: MI.1.1
+ACC: Ich tausche mich über Erfahrungen mit anderen aus.
+  <p>
+    "Mit den Kindern einen Spaziergang machen und nach Zahlen, Buchstaben usw. suchen."
+  LINK: Digitale Geräte kennen lernen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/digitale-geraete-kennenlernen
+  LINK: Ulla aus dem Eulenwald: Das Buchstabengespenst | None | https://www.ulladieeule.ch/
+ACC: Ich kann über meine Mediennutzung sprechen.
+  <p>
+    "Pappfernseher im Freispiel:"
+  <ul>
+    <li>
+      "Die Kinder spielen ihre Lieblingssendungen darin nach."
+    <li>
+      "Evtl. mit Puppen und Figuren ergänzen."
+  LINK: Medientagebuch, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/medientagebuch-im-kindergarten-und-unterstufe
+H3: MI.1.2
+ACC: Ich kann Ton, Bild, Text verstehen.
+  LINK: Buchstaben gestalten – gestalten mit Buchstaben, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/buchstaben-gestalten-gestalten-mit-buchstaben?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=1453a6edb6e6eb510e5233217f6bb3c0
+  LINK: Wirkung von Musik, WDR | None | https://www.wdrmaus.de/elefantenseite/elternseiten/
+ACC: Ich erkenne Werbung.
+  <p>
+    "Mit den Kindern einen Spaziergang machen und nach Werbeplakaten suchen."
+  LINK: Ulla aus dem Eulenwald: Anna und der gelbe Kobold | None | https://www.ulladieeule.ch/
+ACC: Ich kann über Gefühle bei der Mediennutzung sprechen.
+  <p>
+    "Philosophierunde über Medien:"
+  <ul>
+    <li>
+      "Bspw. Videos der älteren Geschwister, soll man sie schauen oder nicht?"
+    <li>
+      "Auf dem Spaziergang Werbungen fotografieren, ausdrucken und mit den Kindern darüber sprechen, was es in ihnen auslöst."
+  LINK: Ulla aus dem Eulenwald: Peter und der Traum | None | https://www.ulladieeule.ch/
+H2: 5. Informatik
+H3: MI.2.1
+ACC: Ich kann Dinge sortieren, damit ich sie schneller finde (Farbe, Form, Grösse).
+  <ul>
+    <li>
+      "Wühlkiste mit verschiedenen Dingen, die geordnet werden müssen."
+    <li>
+      "Bauklötze sortiert aufräumen."
+    <li>
+      "Puppenhausmöbel dem richtigen Zimmer zuordnen."
+H3: MI.2.2
+ACC: Ich erkenne Anleitungen und folge ihnen (Rezepte, Spiel- und Bastelanleitungen, Tanz).
+  <ul>
+    <li>
+      "Rezepte mit Kindern nachmachen; Buchtipp «Kastanienkleber und Konfettifarbe», Ökotopia."
+    <li>
+      "Bauanleitungen für Bauklötze, Duplo, Lego usw."
+  LINK: Ulla aus dem Eulenwald: Der Chaoskuchen | None | https://zueribox.stadt-zuerich.ch/zueribox/index.php/s/AJS5pKcLZpD4MSc
+  LINK: Falt- und Bastelanleitungen, Origami | None | https://www.origami.ch/
+  LINK: Minibiber, Förderung vom Informatikverständnis, unplugged | None | https://www.archiv-minibiber.ch/index.php/material/aufgaben
+  LINK: Spieletipp (Video): Make'n'Break, Ravensburger | None | https://www.youtube.com/watch?v=Sy7cWsJFt68
+  LINK: Anleitungen verstehen und befolgen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/anleitungen-verstehen-und-befolgen
+H3: MI.2.3
+ACC: Ich verstehe den Aufbau und die Funktionsweise von Geräten und Apparaten.
+  LINK: Bee-Bots Unterrichtsmaterial, PHBE | None | https://www.phbern.ch/dienstleistungen/unterrichtsmedien/ideenset-robotik
+  LINK: Medien Kindergarten: Mensch & Roboter | None | https://medienkindergarten.wien/roboter-coding/vorbereitung-fuers-programmieren-mensch-roboter/
+  H3: Ausleihe von Robotern bei der SBMV
+  <p>
+    <strong>
+    "Nur für Stadtzürcher Volksschulen!"
+  <p>
+    "​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​Roboter und deren Programmierung sind aus dem Alltag​ nicht mehr wegzudenken.​ Seit Sommer 2018 ist das Programmieren denn auch Bestandteil des Fachs «Medien und Informatik». Das Schulinformatik-Team hat daher für diesen Themenbereich passende Produkte und Unterrichtsmaterialien zusammengestellt."
+  <p>
+    "Im Intranet VSZ ist eine Übersicht über die verfügbaren Roboter publiziert (Login erforderlich):"
+    <br>
+    "Mein Intranet VSZ –> Infrastruktur & Material –> Schulinformatik –> Ausleihe"
+  <p>
+    "Die Roboter können bei der SBMV kostenlos ausgeliehen werden (Login erforderlich):"
+    <br>
+    "Mein Intranet VSZ –> Infrastruktur & Material –> SBMV –> Kataloge –> Verleihangebot"
+  <p>
+    "Weitere Auskünfte durch die SBMV:"
+    <a tel:+41%2044%20413%2053%2053> +41 44 413 53 53
+H2: Zusatztipps
+ACC: Bücher und Lehrmittel
+  LINK: 30x digitale Medien für 45 Minuten, Ruhr | None | https://www.verlagruhr.de/30-x-digitale-Medien-fuer-45-Minuten-Klasse-2-4/9783834636805
+  LINK: Was ist denn hier passiert? Bilderbuch mit QR-Codes zum Scannen, Orell Füssli | None | https://www.orellfuessli.ch/shop/home/artikeldetails/A1034991322
+  LINK: Hello Ruby, Orell Füssli | None | https://www.helloruby.com/
+  LINK: Ulla, die Eule | None | https://www.ulladieeule.ch/
+ACC: Internetseiten
+  LINK: Wegleitung «MI» im Kindergarten, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/wegleitungen-zur-umsetzung-des-lehrplans-medien-und-informatik-im-kindergarten
+  LINK: Minibiber – Entdecke die Informatik, PHLU | None | https://www.minibiber.ch/
+  LINK: Poster Maker | None | https://www.postermaker.com/
+  LINK: Online Cartoons kreieren, ToonyTool | None | https://www.toonytool.com/
+  LINK: Ohrenspitzer | None | https://www.ohrenspitzer.de/
+ACC: Andere Hilfsmittel
+  <p>
+    "Wenn keine KITS-Tablets vorhanden sind:"
+  <ul>
+    <li>
+      "Fotokamera"
+    <li>
+      "Filmkamera"
+    <li>
+      "Audio-Aufnahmegerät"
+  <p>
+    "Ausleihe SBMV für Stadtzürcher Schulen:"
+    <br>
+    <a tel:+41%2044%20413%2053%2053> +41 44 413 53 53
+    "(Beratung & Bestellung)"
+  LINK: Anybook Audiostift | None | https://anybookreader.de/
+  LINK: TipToi-Lernsystem, Ravensburger (Funktioniert nicht mehr) | None | https://www.ravensburger.de/de-CH/entdecken/tiptoi
+<stzh-button {'variant': 'secondary', 'icon': 'arrow-up', 'size': 'small', 'icon-only': ''}>

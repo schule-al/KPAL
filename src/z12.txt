@@ -1,0 +1,362 @@
+HNone: KITS-Pass für die 1./2. Klasse
+[BILD alt=Bild des KITS-Passes vom Zyklus 1.2 auf Papier, ausgedruckt]
+<stzh-text {'slot': 'lead'}>
+  "Im KITS-Pass können die Schüler*innen ihre Kompetenzen im Bereich Medien und Informatik festhalten und ihre erworbenen ICT-Kompetenzen ausweisen."
+<p>
+  "Der KITS-Pass für die 1./2. Klassse gibt den Lehrpersonen stufenspezifische Anhaltspunkte für die ICT-Kompetenzen gemäss Modullehrplan Medien und Informatik."
+LINK: KITS-Pass Zyklus 1.2 | PDF | 2 Seiten | 209 KB | /content/dam/web/de/bildung/volksschule/unterricht/medienkompetenz/kits-pass/kits-pass-zyklus-1.2.pdf
+H2: 1. Handhabung (Basis für alle Anwendungen)
+H3: 1.1 Bedienung
+ACC: Ich finde mich auf dem Bildschirm zurecht.
+  LINK: Phonologische Bewusstheit (zebis.digital) | None | https://zebis.digital/start/5CTKBL
+ACC: Ich kann die Lautstärke und Helligkeit anpassen.
+  <ul>
+    <li>
+      "CD- oder MP3-Player bedienen (Lautstärke anpassen, Lieder weiter und zurück, Anweisungen pausieren und weiter laufen lassen), evtl. Knöpfe mit Markierungen versehen."
+  <p>
+    <strong>
+    "Umsetzungsideen:"
+  <ul>
+    <li>
+      "Klassen Hit CD oder Playlist erstellen, Kind der Woche darf Lied auswählen → Turnen."
+    <li>
+      "Kreisspiele, Bodenspiele mit Musik, Kinder dürfen abwechslungsweise Player bedienen."
+ACC: Ich kann Programme benutzen.
+  <ul>
+    <li>
+      "Auf KITS-Geräten: Lernsoftware Leseschlau."
+    <li>
+      "Im KITS-Store: «Appolino lesen» und «Appolino schreiben»."
+    <li>
+      "Direkte Verknüpfung aus KITS: Mathematik 1 und 2, Fertigkeiten trainieren."
+      <br>
+      "Neu: seit 2020 Login nötig, weil die Übungen auf LMVZ digital laufen."
+      <br>
+      <a https://digital.lmvz.ch/auth/realms/lmv/protocol/openid-connect/auth?client_id=ulm-frontend&redirect_uri=https%3A%2F%2Fdigital.lmvz.ch%2Flehrmittel%2Fpublic%2Fafterlogin&state=43254ccf-5934-437f-b944-b64df8f7b24c&response_mode=fragment&response_type=code&scope=openid&nonce=ba631d1d-3e4c-4100-8f1a-7c65098007c4> Startseite LMVZ digital
+ACC: Ich kann verschiedene elektronische Geräte (Rechner, Bildschirm, Maus, Drucker, Tablet, Smartphones u.a.) und ihre Aufgaben benennen.
+  <p>
+    <a https://www.zebis.ch/unterrichtsmaterial/digitale-geraete-kennenlernen> Unterrichtsmaterialien Digitale Geräte kennenlernen, Zebis
+  <p>
+    "… mit den zugehörigen PDFs:"
+  <ul>
+    <li>
+      "«Digitale Geräte kennenlernen: Anleitung»"
+    <li>
+      "«Digitale Geräte kennenlernen: Bilder»"
+    <li>
+      "«Digitale Geräte kennenlernen: Memory»"
+    <li>
+      "«Digitale Geräte kennenlernen: Test»"
+  <p>
+    <a https://www.zebis.ch/unterrichtsmaterial/computer-bilder-und-begriffe> Unterrichtsmaterialien Computer: Bilder und Begriffe, Zebis
+    <br>
+    "… mit dem zugehörigen PDF:"
+  <ul>
+    <li>
+      "«Computer: Bilder – Wörter»"
+ACC: Ich kann Dokumente drucken.
+  LINK: Malvorlage suchen und ausdrucken: Kinder-Malvorlagen | None | https://www.kinder-malvorlagen.com/
+  LINK: Thema im Alltag einbauen → eigene Dokumente drucken: Anleitung PET | None | https://drive.google.com/file/d/18_FWUhAr76aJ-biviDeLP0DnYULl2piS/view
+ACC: Ich kann Dokumente selbstständig ablegen und finden.
+  <p>
+    "Im Alltag einbauen:"
+    <br>
+    "Eigene Dokumente im Laufwerk H speichern und benennen."
+H3: 1.2 Sicherheit
+ACC: Ich kann mich mit meinem Login am KITS-Computer oder bei einer Lernumgebung (Antolin, lmvz digital) anmelden.
+  <p>
+    "Anmeldeprozedere kann vor allem in der 1. Klasse gut aufgebaut werden:"
+  <ol>
+    <li>
+      "LP startet alle Computer auf, meldet sich an und startet benötigtes Programm."
+    <li>
+      "LP startet Computer auf, meldet sich an, SuS starten benötigtes Programm."
+    <li>
+      "LP startet Computer an, SuS meldet sich an und startet benötigtes Programm."
+    <li>
+      "SuS macht alles alleine; z. B. in Ämtliplan der Klasse aufnehmen."
+  <p>
+    "Erfahrungsgemäss ist das Login schnell bekannt, wenn wöchentlich geübt wird."
+  <p>
+    "Vorgängig mit den SuS besprechen (allenfalls mit Kleberli Taste markieren):"
+  <ul>
+    <li>
+      "Wie schreibe ich einen grossen Buchstaben?"
+    <li>
+      "Wie kann ich löschen?"
+    <li>
+      "Wie kann ich eine Eingabe bestätigen → Enter"
+  <p>
+    "Antolin eignet sich ebenfalls sehr gut dazu → Im Rahmen eines Klassengesprächs darüber reden, weshalb man Logins braucht."
+    <br>
+    "Mögliche Diskussion: Wie ist das für mich, wenn sich ein anderes Kind mit meinem Login anmeldet und ein Antolin-Quiz löst?"
+  <p>
+    "Mathematik 1 und 2, Fertigkeiten trainieren (ab 2020 auf LMVZ digital):"
+    <br>
+    <a https://digital.lmvz.ch/auth/realms/lmv/protocol/openid-connect/auth?client_id=ulm-frontend&redirect_uri=https%3A%2F%2Fdigital.lmvz.ch%2Flehrmittel%2Fpublic%2Fafterlogin&state=c281d037-2b19-418a-87e4-b8ec3a5af7ff&response_mode=fragment&response_type=code&scope=openid&nonce=d0557928-c226-4d92-8bc8-74628fe894b6> Startseite LMVZ digital
+H3: 1.3 Tastaturschreiben
+ACC: Ich kann mit der Tastatur einfache Wörter/Sätze schreiben.
+  <p>
+    <strong>
+    "1. Klasse:"
+  <ul>
+    <li>
+      "Beim Buchstabenforschen bspw. 5 Wörter mit neuem Buchstaben am Computer schreiben."
+    <li>
+      "Steigerung: einen ganzen Satz schreiben oder sogar eine Geschichte."
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Geschichten auf dem Computer schreiben, z. B. in Gruppen:"
+      <br>
+      "Kind A schreibt den 1. Satz, Kind B den 2. Satz usw."
+    <li>
+      "Elfchen am Computer schreiben."
+  LINK: Unterrichtsidee Heftumschlag am Computer gestalten, mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/heftumschlag-am-computer-gestaltet?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+  LINK: Info-Schilder schreiben und gestalten: Unterrichtsidee Klammermax – Klammerlisi, mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/klammermax-klammerlisi?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+ACC: Ich kann mit der Tastatur Texte schreiben.
+  <ul>
+    <li>
+      "Eigenen Text am Computer schreiben."
+    <li>
+      "Bild beschreiben."
+    <li>
+      "Rätsel erfinden."
+    <li>
+      "KITS-Store: App «Appolino schreiben» einsetzen."
+  LINK: Rätsel-Kalender schreiben, mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/wer-kennt-die-loesung?tx_hforientierungsrahmen_fe%5Btopic%5D=15&cHash=605f9e1fd9a55e78f2294328486db599
+  LINK: Ein Baum erzählt (Bild und Text), mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/ein-baum-erzaehlt?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+H2: 2. Recherche und Lernunterstützung
+H3: 2.1 Quellen fürs Lernen
+ACC: Ich finde Informationen in Büchern, Heftli, Videos, Computern (Texte, Audio, Video, usw.).
+  LINK: Verschiedenste Lerngeschichten: Hamsterkiste | None | https://www.hamsterkiste.de/
+  LINK: Blinde-Kuh | None | https://www.blinde-kuh.de/index.html
+  LINK: Frag Finn | None | https://www.fragfinn.de/
+  LINK: Kindernetz | None | https://www.kindernetz.de/
+  LINK: Helles Köpfchen | None | https://www.helles-koepfchen.de/
+  LINK: Geolino | None | https://www.geo.de/geolino
+  LINK: Klexikon | None | https://klexikon.zum.de/wiki/Klexikon:Willkommen_im_Klexikon
+  LINK: Zzzebra | None | https://www.labbe.de/zzzebra/index.asp?inhalt=themen
+  LINK: Katalogsuche Schulbibliothek: Nur für Stadtzürcher Schulen | None | https://bibliothek.kitsweb.ch/
+  LINK: Katalogsuche Pestalozzibibliothek Zürich PBZ | None | https://pbz.ch/
+  LINK: Brockhaus Junior und Onleihe Junior | None | https://aubora.overdrive.com/
+  LINK: Pestalozzibibliothek: Informationen für Lehrpersonen | None | https://pbz.ch/fuer-lehrpersonen/
+H3: 2.2 Lernunterstützung
+ACC: Ich kann Lernangebote nutzen.
+  LINK: Einmaleinslernen | None | https://www.einmaleinslernen.ch/
+  LINK: Lerne Einmaleins, Schabi | None | https://www.schabi.ch/Schule/LerneEinmaleins
+  LINK: Geoboard, Mathlearningcenter | None | https://apps.mathlearningcenter.org/geoboard/
+  LINK: Mathematik, iLern | None | https://www.ilern.ch/mathematik/
+  LINK: Auditorix Kinder | None | http://auditorix.de/kinder/
+ACC: Ich kann mich bei digitalen Lernangeboten selbständig anmelden und diese durcharbeiten.
+  LINK: Antolin, Westermann | None | https://antolin.westermann.de/
+  LINK: Verschiedene Fachbereiche, ohne Login: Mauswieselv | None | https://mauswiesel.bildung.hessen.de/
+  LINK: Verschiedene Fachbereiche, ohne Login: iLern | None | https://www.ilern.ch/
+ACC: Ich kann Anleitungen für Filme oder Apps nutzen.
+  LINK: Dampfschiff falten: Origami → Dampfschiff | None | https://origami.ch/
+  LINK: Maltutorials, Faber-Castell | None | https://www.faber-castell.ch/tutorials/children/basteln-connector-filzstifte#id_99beb953eb19d26aeffeb196dfac329f
+H2: 3. Produktion und Präsentation
+H3: 3.1 Text
+ACC: Ich kann Situationen dokumentieren oder Geschichten erzählen.
+  LINK: Unterrichtsidee Minibooks, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/minibooks?tx_hforientierungsrahmen_fe%5Btopic%5D=6&cHash=7a1db8e70daa626046fe2a9a49e148cc
+  LINK: Unterrichtsidee Sprechendes Wimmelbuch, mia4u | None | https://www.mia4u.ch/katalog/produktion-und-praesentation/unterrichtseinheit/sprechendes-wimmelbuch?tx_hforientierungsrahmen_fe%5Btopic%5D=33&cHash=a2d6a92555d3b9e4a14abe4d1c62561f
+  LINK: Unterrichtsidee Unsere Klassenregeln, mia4u | None | https://www.mia4u.ch/katalog/produktion-und-praesentation/unterrichtseinheit/unsere-klassenregeln?tx_hforientierungsrahmen_fe%5Btopic%5D=12&cHash=6ebdec1499ac83c9972ee06c884bc9dd
+ACC: Ich kann Wörter/Sätze schreiben und formatieren (Schriftgrösse, -farbe, -schnitt).
+  <p>
+    <strong>
+    "1. Klasse:"
+  <ul>
+    <li>
+      "Buchstaben forschen:"
+      <br>
+      "Mit neuem Buchstaben ein Wort oder einen Satz schreiben."
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Eigenen Namen schreiben."
+    <li>
+      "Wort mit jedem Buchstaben des Namens, der zu einem passt, gestalten:"
+      <br>
+      "Malen / Orange / Nikolaus / Aufgaben"
+  LINK: Unterrichtsidee für 1. Klasse: Buchstaben gestalten – Gestalten mit Buchstaben, mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/buchstaben-gestalten-gestalten-mit-buchstaben?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+  LINK: Unterrichtsidee für 2. Klasse: Heftumschlag am Computer gestaltet, mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/heftumschlag-am-computer-gestaltet?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+  LINK: Unterrichtsidee für 2. Klasse: Stylische Titel, mia4u | None | https://www.mia4u.ch/katalog/unterrichtseinheit/stylische-titel?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=1453a6edb6e6eb510e5233217f6bb3c0
+  LINK: Verschiedene Textfunktionen, Topster | None | https://www.topster.de/text/
+ACC: Ich kann Texte schreiben und formatieren (Schriftgrösse, -farbe, -schnitt).
+  <ul>
+    <li>
+      "Klassentagebuch, immer wieder Einträge am Computer einbauen"
+    <li>
+      "Geschichtenbuch als Klasse verfassen"
+    <li>
+      "Von den Ferien schreiben"
+  LINK: Unterrichtsidee Rätsel-Kalender schreiben: Wer kennt die Lösung? mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/wer-kennt-die-loesung?tx_hforientierungsrahmen_fe%5Btopic%5D=15&cHash=605f9e1fd9a55e78f2294328486db599
+  LINK: Unterrichtsidee Ein Baum erzählt (Bild & Text), mia4u | None | https://www.mia4u.ch/katalog/handhaben/unterrichtseinheit/ein-baum-erzaehlt?tx_hforientierungsrahmen_fe%5Btopic%5D=19&cHash=b96866aa0ea7cce63ea3461352c31511
+H3: 3.2 Bild
+ACC: Ich kann fotografieren und die Fotos am Computer anschauen.
+  <ul>
+    <li>
+      "Bilder mit der Kamera sammeln, z. B. Thema Weihnachten: Draussen Sterne sammeln (fotografieren). Im Anschluss gut kombinierbar: Text dazu schreiben."
+  <p>
+    <strong>
+    "1. Klasse:"
+  <ul>
+    <li>
+      "Gegenstände fotografieren, die Buchstaben darstellen:"
+      <br>
+      "z. B. eine Uhr ist rund wie ein O. SuS gehen im Schulhausareal herum und suchen «versteckte» Buchstaben. Anschliessend einander zeigen und Buchstaben erraten lassen."
+    <li>
+      "SuS fotografieren einzelne Gegenstände:"
+      <br>
+      "Die LP kann dies einschränken oder thematisch ergänzen. Danach werden die Fotos gezeigt und die Mitschüler/-innen müssen den Anfangslaut herausfinden (z. B. Tisch = T, Stuhl = St, …)."
+  <p>
+    <strong>
+    "1./2. Klasse:"
+  <ul>
+    <li>
+      "Bilderrätsel:"
+      <br>
+      "Ein Detail fotografieren, einander zeigen und dann müssen die Mitschüler/-innen herausfinden, was es ist (z. B. Ausschnitt eines Schaumstoffwürfels)."
+    <li>
+      "Farb-Fotos:"
+      <br>
+      "Die SuS suchen Gegenstände zusammen, die die gleiche Farbe haben (z. B. gelbe Legoklötze, Post-Briefkasten, gelbes Post-it, gelber Farbstift, …). Mit diesen Gegenständen fotografieren sie ein Bild."
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Passenden Titel suchen (Gruppenarbeit):"
+      <br>
+      "Die SuS stellen eine Szene dar (im Freeze), z. B. jemand wird von anderen Kindern ausgelacht. Diese Szene wird fotografiert. Danach wird das Foto angeschaut und die SuS versuchen herauszufinden, was dargestellt wird; allenfalls kann man zum Foto einen passenden Titel finden."
+ACC: Ich kann Bilder auf spielerische Weise bearbeiten.
+  <ul>
+    <li>
+      "Gegenseitig Portrait fotografieren und dieses z. B. mit Paint verändern (Filter, drüber zeichnen)."
+  <ul>
+    <li>
+      "Mit einem einfachen Zeichnungsprogramm (z. B. Paint) gestalten die SuS mit einfachen Formen und Linien eine sich aufbauende Bilderreihe."
+      <br>
+      <a https://www.mia4u.ch/katalog/unterrichtseinheit/bilderreihe-legen?tx_hforientierungsrahmen_fe%5Btopic%5D=21&cHash=583750fdcf95d4aef7849381b47cbb1d> Unterrichtsidee Bilderreihe legen, mia4u
+      <br>
+      <a https://www.changefaces.com/> Changefaces
+  <ul>
+    <li>
+      "SuS fotografieren Wolken:"
+      <br>
+      "In einem Programm für Fotobearbeitung (z. B. Paint, Fotor) werden die Wolken zu Fantasie-Tieren. Die SuS malen mit schwarzem Stift den Umriss und dazu Gesicht, Arme usw. passend zu den Wolken. So kann aus einer Wolke ein Elefant, ein Drache usw. werden."
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Mit der App «Fotor» eine Fotocollage erstellen zu einem bestimmten Thema. Nach einem Klassenausflug im Wald können die SuS z. B. aus einem Fotoordner Fotos auswählen und diese zu einer Collage zusammenstellen."
+H3: 3.3 Video
+ACC: Ich kann ein Video aufnehmen und abspielen (Stop Motion).
+  <ul>
+    <li>
+      "Trickfilme selber machen, z. B. auch mit Lego oder Playmobil gut möglich:"
+      <br>
+      <a https://www.ict-regelstandards.ch/kompetenzraster/kreieren-komponieren-gestalten/unterrichtseinheit/trickfilme-selber-machen-leicht-gemacht> Unterrichtsidee Trickfilme selber machen – leicht gemacht, FHNW
+    <li>
+      "Einen Prozess fotografisch dokumentieren, z. B. Bohnen pflanzen und diese jeden Tag vom gleichen Standpunkt aus fotografieren, so dass man viele Fotos hat und diese dann im Zeitraffer abspielen kann → wie ein Stop-Motion-Film."
+H3: 3.4 Audio
+ACC: Ich kann einfache Audioaufnahmen erstellen und selber abhören.
+  <ul>
+    <li>
+      "Malanleitung selber aufnehmen. Ein anderes Kind zeichnet das Bild nach Audiodiktat."
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Ein Interview vorbereiten, durchführen, auswerten (anhören)."
+  LINK: Unterrichtsmaterialien Tierstimmen, Bilder vertonen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/audioaufnahmen-der-unterstufe-tierstimmen-bilder-vertonen
+  LINK: Unterrichtsmaterialien Bilderbuch vertonen mit PowerPoint, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/bilderbuch-kino-vertonen-eines-bilderbuchs-mit-powerpoint
+  LINK: Unterrichtsmaterialien Dialog zu einem Video erfinden, nachvertonen, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/dialog-zu-einem-video-erfinden-und-nachvertonen
+ACC: Ich kann Audioaufnahmen spielerisch bearbeiten (rückwärts abspielen, Tonhöhe verändern).
+  LINK: Soundoscope für iOS | None | https://apps.apple.com/ch/app/soundoscope/id494240165
+  LINK: Anleitung zu Soundoscope, Creafon | None | http://www.creafon.com/content/soundOscope/info_de.html
+  LINK: Audioverarbeitung mit Audacity Anleitung für LP, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/audioverarbeitung-mit-audacity-anleitung-fuer-lehrpersonen
+H3: 3.5 Präsentation
+ACC: Ich kann ein eigenes Werk vorstellen (Bild, Audioaufnahme).
+  LINK: Soundscape | None | https://soundscape.world/
+  LINK: Unterrichtsmaterialien Bilderbuch vertonen mit PowerPoint, Zebis | None | https://www.zebis.ch/unterrichtsmaterial/bilderbuch-kino-vertonen-eines-bilderbuchs-mit-powerpoint
+  LINK: Unterrichtsidee Sprechendes Wimmelbuch, mia4u | None | https://www.mia4u.ch/katalog/produktion-und-praesentation/unterrichtseinheit/sprechendes-wimmelbuch?tx_hforientierungsrahmen_fe%5Btopic%5D=33&cHash=a2d6a92555d3b9e4a14abe4d1c62561f
+ACC: Ich kann ein Plakat zu einem Thema gestalten.
+  <p>
+    <strong>
+    "Collage:"
+  <ul>
+    <li>
+      "Sich selber vorstellen mit verschiedenen Themenbereichen wie Familie, Hobbies, Lieblingsessen, Berufswunsch → passende Bilder am Computer suchen oder Text am Computer schreiben."
+  <p>
+    <strong>
+    "Tier vorstellen"
+  <ul>
+    <li>
+      "passende Bilder am Computer suchen oder Text am Computer schreiben."
+  LINK: Gestalten mit: Wintablets Sketchbook, PHZH | None | https://wintablets.ch/sketchbook/
+H3: 3.6 Kommunizieren, Kooperieren, Publizieren
+ACC: Ich kann einfache Audioaufnahmen erstellen und selber abhören.
+  <p>
+    <strong>
+    "Einen Brief schreiben:"
+  <ul>
+    <li>
+      "Z. B. in der Weihnachtszeit Lose ziehen, wer wem gegenseitig einen «Ich wünsche dir»-Brief schreibt."
+      <br>
+  <p>
+    <strong>
+    "Am Geburtstag:"
+  <ul>
+    <li>
+      "Geburtstagswünsche schreiben."
+  <p>
+    <strong>
+    "Vor den Ferien:"
+    <br>
+  <ul>
+    <li>
+      "Paare bestimmen, die sich gegenseitig aus den Ferien eine Postkarte schreiben."
+      <br>
+  <p>
+    <strong>
+    "Telefonkette:"
+  <ul>
+    <li>
+      "Dies kann als klassisches «Telefonspiel» im Sitzkreis geübt werden. Die LP flüstert einem Kind eine Nachricht ins Ohr, dieses flüstert das Verstandene an das nächste Kind weiter,..."
+    <li>
+      "In Absprache mit den Eltern startet die Telefonkette: Die LP ruft bei einem Kind an, dieses muss die Nachricht der LP an das nächste Kind weiterleiten via Telefon, usw. Das letzte Kind muss dann die LP anrufen und die gehörte Nachricht weitergeben. Sind alle Informationen über alle SuS wieder zurück zur LP gekommen?"
+      <br>
+H3: 3.7 Daten erfassen, bearbeiten / visualisieren
+ACC: Ich kann Daten in einer Tabelle darstellen.
+  <p>
+    "Eine Tabelle ist ein zweidimensionaler Raster."
+ACC: Ich kann verschiedene Arbeitstechniken nutzen, um Themen verständlich zu machen (Mindmap, Wortwolken, Piktogramme).
+  <p>
+    <strong>
+    "2. Klasse:"
+  <ul>
+    <li>
+      "Eine Wortwolke zu einem speziellen Thema erstellen:"
+      <br>
+      <a http://www.wortwolken.com/> Wortwolken
+    <li>
+      "Beispiel 1, Thema «Apfel», Partnerarbeit:"
+      <br>
+      "SuS suchen alle möglichen Wörter, die zum Thema Apfel passen (Apfelwähe, sauer, Most, ...) und schreiben diese in die Wortwolke. Danach wird die Wortwolke gestaltet, ausgedruckt und kann als Titelbild für das Themenheft verwendet werden."
+    <li>
+      "Beispiel 2, Rätsel, Partnerarbeit:"
+      <br>
+      "Die SuS kopieren einen Liedtext in die Wortwolke. Danach gestalten sie die Wortwolke und präsentieren mit der Frage: «Welches Lied versteckt sich hinter dieser Wortwolke?»"
+  <p>
+    <strong>
+    "KITS-Store:"
+    <br>
+    <a https://wintablets.ch/sketchboard/> Mind Map mit Wintablets Sketchboard
+<stzh-button {'variant': 'secondary', 'icon': 'arrow-up', 'size': 'small', 'icon-only': ''}>

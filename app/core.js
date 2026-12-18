@@ -1,0 +1,468 @@
+/* KPAL Kern: Stand, Zusammenführen, Klassendatei (.kpal = ZIP mit kpal.json) */
+(function (root) {
+  'use strict';
+
+  const OFFEN = 0, BEARBEITET = 1, GEFESTIGT = 2;
+  const FORMAT = 'kpal';
+  const VERSION = 1;
+
+  function nextStatus(s) { return (s + 1) % 3; }
+
+  function uuid() {
+    if (root.crypto && root.crypto.randomUUID) return root.crypto.randomUUID();
+    return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function newClass(klasse, now) {
+    return {
+      format: FORMAT, version: VERSION, id: uuid(),
+      klasse: { name: (klasse.name || '').trim(), schuljahr: (klasse.schuljahr || '').trim() },
+      created: now, updated: now, activePass: klasse.activePass || null,
+      status: {}, kinder: [], kstatus: {}
+    };
+  }
+
+  function getStatus(data, id) {
+    const e = data && data.status && data.status[id];
+    return e ? e.s : OFFEN;
+  }
+
+  function setStatus(data, id, s, now) {
+    const status = Object.assign({}, data.status);
+    status[id] = { s: s, t: now };
+    return Object.assign({}, data, { status: status, updated: now });
+  }
+
+  function laterTime(a, b) { return a > b ? a : b; }
+
+  function mergeWith(a, b, pick) {
+    const status = Object.assign({}, a.status);
+    Object.keys(b.status || {}).forEach(function (id) {
+      const x = status[id], y = b.status[id];
+      status[id] = x ? pick(x, y) : y;
+    });
+    /* Kinder: pro Kind gilt der neueste Eintrag (auch das Entfernen) */
+    const byId = {};
+    (a.kinder || []).forEach(function (k) { byId[k.id] = k; });
+    (b.kinder || []).forEach(function (k) {
+      const x = byId[k.id];
+      if (!x || (k.t || '') > (x.t || '')) byId[k.id] = k;
+    });
+    const kinder = Object.keys(byId).map(function (id) { return byId[id]; });
+    const deleted = {};
+    kinder.forEach(function (k) { if (k.deleted) deleted[k.id] = true; });
+    const kstatus = {};
+    [a.kstatus || {}, b.kstatus || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (kid) {
+        if (deleted[kid]) return;
+        const target = kstatus[kid] || (kstatus[kid] = {});
+        Object.keys(src[kid]).forEach(function (id) {
+          const x = target[id], y = src[kid][id];
+          target[id] = x ? pick(x, y) : y;
+        });
+      });
+    });
+    return Object.assign({}, a, { status: status, kinder: kinder, kstatus: kstatus, updated: laterTime(a.updated || '', b.updated || '') });
+  }
+
+  /* Gemeinsame Datei: neueste Änderung gewinnt (so kann man bewusst zurückstellen). */
+  function mergeNewest(a, b) {
+    return mergeWith(a, b, function (x, y) {
+      if (x.t === y.t) return x.s >= y.s ? x : y;
+      return x.t > y.t ? x : y;
+    });
+  }
+
+  /* Knopf «Zusammenführen»: höhere Stufe gewinnt; bei gleicher Stufe zählt das frühere Datum. */
+  function mergeHigher(a, b) {
+    return mergeWith(a, b, function (x, y) {
+      if (x.s !== y.s) return x.s > y.s ? x : y;
+      return x.t <= y.t ? x : y;
+    });
+  }
+
+  /* ---------- Kinder ---------- */
+  function kidId() { return 'c' + uuid().replace(/-/g, '').slice(0, 12); }
+
+  function activeKinder(data) {
+    return (data.kinder || []).filter(function (k) { return !k.deleted; })
+      .sort(function (x, y) { return x.name.localeCompare(y.name, 'de', { sensitivity: 'base' }); });
+  }
+
+  function addKinder(data, names, now) {
+    const added = [];
+    names.forEach(function (n) {
+      const name = String(n || '').replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      added.push({ id: kidId(), name: name, t: now });
+    });
+    return { data: Object.assign({}, data, { kinder: (data.kinder || []).concat(added), updated: now }), added: added };
+  }
+
+  function renameKind(data, id, name, now) {
+    const kinder = (data.kinder || []).map(function (k) {
+      return k.id === id ? Object.assign({}, k, { name: String(name).replace(/\s+/g, ' ').trim(), t: now }) : k;
+    });
+    return Object.assign({}, data, { kinder: kinder, updated: now });
+  }
+
+  function removeKind(data, id, now) {
+    const kinder = (data.kinder || []).map(function (k) {
+      return k.id === id ? { id: k.id, name: '', deleted: true, t: now } : k;
+    });
+    const kstatus = Object.assign({}, data.kstatus);
+    delete kstatus[id];
+    return Object.assign({}, data, { kinder: kinder, kstatus: kstatus, updated: now });
+  }
+
+  function getKindStatus(data, kid, id) {
+    const m = data && data.kstatus && data.kstatus[kid];
+    const e = m && m[id];
+    return e ? e.s : OFFEN;
+  }
+
+  function setKindStatusMany(data, kids, id, s, now) {
+    const kstatus = Object.assign({}, data.kstatus);
+    kids.forEach(function (kid) {
+      const m = Object.assign({}, kstatus[kid]);
+      m[id] = { s: s, t: now };
+      kstatus[kid] = m;
+    });
+    return Object.assign({}, data, { kstatus: kstatus, updated: now });
+  }
+
+  function setKindStatus(data, kid, id, s, now) { return setKindStatusMany(data, [kid], id, s, now); }
+
+  function count(values) {
+    const r = { offen: 0, bearbeitet: 0, gefestigt: 0, total: values.length };
+    values.forEach(function (s) {
+      if (s === GEFESTIGT) r.gefestigt++; else if (s === BEARBEITET) r.bearbeitet++; else r.offen++;
+    });
+    return r;
+  }
+
+  function kindSummary(data, id) {
+    return count(activeKinder(data).map(function (k) { return getKindStatus(data, k.id, id); }));
+  }
+
+  function progressKind(ids, data, kid) {
+    return count(ids.map(function (id) { return getKindStatus(data, kid, id); }));
+  }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* Welche Namen (oder Namensteile) der Kinder stehen im Text? Nur ganze Wörter, Gross/klein egal. */
+  function namesInText(text, kinder) {
+    const found = [];
+    const t = String(text || '');
+    (kinder || []).forEach(function (k) {
+      if (k.deleted || !k.name) return;
+      k.name.split(/[\s,;]+/).forEach(function (part) {
+        const w = part.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+        if (w.length < 2) return;
+        const re = new RegExp('(^|[^\\p{L}])' + escapeRe(w) + '(?![\\p{L}])', 'iu');
+        if (re.test(t) && found.indexOf(w) < 0) found.push(w);
+      });
+    });
+    return found;
+  }
+
+  function progress(ids, data) {
+    const r = { offen: 0, bearbeitet: 0, gefestigt: 0, total: ids.length };
+    ids.forEach(function (id) {
+      const s = getStatus(data, id);
+      if (s === GEFESTIGT) r.gefestigt++; else if (s === BEARBEITET) r.bearbeitet++; else r.offen++;
+    });
+    return r;
+  }
+
+  /* ---------- ZIP ---------- */
+  let CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dosTime(d) {
+    return {
+      time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
+    };
+  }
+
+  function zipStore(files, when) {
+    const enc = new TextEncoder();
+    const dt = dosTime(when || new Date());
+    const parts = [], central = [];
+    let offset = 0;
+    files.forEach(function (f) {
+      const name = enc.encode(f.name);
+      const crc = crc32(f.data);
+      const local = new Uint8Array(30 + name.length);
+      const v = new DataView(local.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true);
+      v.setUint16(8, 0, true); v.setUint16(10, dt.time, true); v.setUint16(12, dt.date, true);
+      v.setUint32(14, crc, true); v.setUint32(18, f.data.length, true); v.setUint32(22, f.data.length, true);
+      v.setUint16(26, name.length, true); v.setUint16(28, 0, true);
+      local.set(name, 30);
+      const cen = new Uint8Array(46 + name.length);
+      const w = new DataView(cen.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true);
+      w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true); w.setUint16(12, dt.time, true);
+      w.setUint16(14, dt.date, true); w.setUint32(16, crc, true); w.setUint32(20, f.data.length, true);
+      w.setUint32(24, f.data.length, true); w.setUint16(28, name.length, true);
+      w.setUint32(42, offset, true);
+      cen.set(name, 46);
+      parts.push(local, f.data); central.push(cen);
+      offset += local.length + f.data.length;
+    });
+    const cenSize = central.reduce(function (n, c) { return n + c.length; }, 0);
+    const end = new Uint8Array(22);
+    const e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cenSize, true); e.setUint32(16, offset, true);
+    const all = parts.concat(central, [end]);
+    const out = new Uint8Array(all.reduce(function (n, c) { return n + c.length; }, 0));
+    let p = 0;
+    all.forEach(function (c) { out.set(c, p); p += c.length; });
+    return out;
+  }
+
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Diese Datei ist gepackt und kann in diesem Browser nicht gelesen werden.');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function unzip(bytes) {
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('kein ZIP');
+    const count = v.getUint16(eocd + 10, true);
+    let p = v.getUint32(eocd + 16, true);
+    const dec = new TextDecoder();
+    const files = [];
+    for (let k = 0; k < count; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error('kein ZIP');
+      const method = v.getUint16(p + 10, true);
+      const csize = v.getUint32(p + 20, true);
+      const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true);
+      const lofs = v.getUint32(p + 42, true);
+      const name = dec.decode(bytes.subarray(p + 46, p + 46 + nlen));
+      const start = lofs + 30 + v.getUint16(lofs + 26, true) + v.getUint16(lofs + 28, true);
+      const raw = bytes.subarray(start, start + csize);
+      let data;
+      if (method === 0) data = raw.slice();
+      else if (method === 8) data = await inflateRaw(raw);
+      else throw new Error('Packverfahren nicht unterstützt');
+      files.push({ name: name, data: data });
+      p += 46 + nlen + xlen + clen;
+    }
+    return files;
+  }
+
+  const LIESMICH = 'KPAL – KITS-Pass-Klassendatei\n\n' +
+    'Diese Datei enthält den Stand einer Klasse im KITS-Pass.\n' +
+    'Öffnen mit der KPAL-App: Zahnrad oben rechts > Klassendatei öffnen.\n';
+  const SENSIBEL = '\nAchtung: Diese Datei enthält Namen von Kindern und ihren Stand im KITS-Pass. ' +
+    'Bewahre sie nur an Orten der Schule auf, gib sie nur an Lehrpersonen weiter, die sie brauchen, ' +
+    'und lösche sie, wenn sie nicht mehr gebraucht wird.\n';
+
+  function encodeKpal(data) {
+    const enc = new TextEncoder();
+    const hatKinder = (data.kinder || []).some(function (k) { return !k.deleted; });
+    const info = data.enc ? LIESMICH + '\nDiese Datei ist verschlüsselt. Ohne das Passwort der Klasse kann sie niemand öffnen. ' +
+      'Das Passwort lässt sich nicht zurücksetzen.\n' : LIESMICH + (hatKinder ? SENSIBEL : '');
+    return zipStore([
+      { name: 'kpal.json', data: enc.encode(JSON.stringify(data, null, 1)) },
+      { name: 'LIESMICH.txt', data: enc.encode(info) }
+    ], new Date(data.updated || Date.now()));
+  }
+
+  /* ---------- Datei eines einzelnen Kindes (.kpalk) ---------- */
+  const KIND_FORMAT = 'kpal-kind';
+
+  function exportKind(data, kid, now) {
+    const k = (data.kinder || []).find(function (x) { return x.id === kid && !x.deleted; });
+    if (!k) throw new Error('Dieses Kind gibt es in der Klasse nicht.');
+    return {
+      format: KIND_FORMAT, version: VERSION, exportiert: now,
+      kind: { id: k.id, name: k.name },
+      herkunft: { klasse: data.klasse.name, schuljahr: data.klasse.schuljahr || '' },
+      kstatus: JSON.parse(JSON.stringify((data.kstatus || {})[kid] || {}))
+    };
+  }
+
+  function encodeKind(e) {
+    const enc = new TextEncoder();
+    const info = 'KPAL – Datei eines einzelnen Kindes\n\n' +
+      (e.enc ? 'Diese Datei ist verschlüsselt. Zum Öffnen braucht es das Passwort, das die abgebende Lehrperson gesetzt hat.\n'
+        : 'Diese Datei enthält den Namen von ' + e.kind.name + ' und den Stand im KITS-Pass.\n') +
+      'Übernehmen mit der KPAL-App: oben auf die Klasse klicken > Kind aus Datei übernehmen.\n' + SENSIBEL;
+    return zipStore([
+      { name: 'kind.json', data: enc.encode(JSON.stringify(e, null, 1)) },
+      { name: 'LIESMICH.txt', data: enc.encode(info) }
+    ], new Date(e.exportiert || Date.now()));
+  }
+
+  async function readJsonFromZip(bytes) {
+    let files;
+    try { files = await unzip(bytes); } catch (e) { return null; }
+    const out = {};
+    for (const f of files) {
+      if (f.name === 'kpal.json' || f.name === 'kind.json') {
+        try { out[f.name] = JSON.parse(new TextDecoder().decode(f.data)); } catch (e) { out[f.name] = null; }
+      }
+    }
+    return out;
+  }
+
+  async function decodeKind(bytes) {
+    const j = await readJsonFromZip(bytes);
+    if (j && j['kpal.json'] && !j['kind.json']) throw new Error('Das ist eine Klassendatei, keine Datei eines einzelnen Kindes. Öffne sie über das Zahnrad oben rechts > Klassendatei öffnen.');
+    const e = j && j['kind.json'];
+    if (e && e.format === KIND_FORMAT && e.enc && e.enc.ct) return e;
+    if (!e || e.format !== KIND_FORMAT || !e.kind || !e.kind.id || !e.kind.name || typeof e.kstatus !== 'object') {
+      throw new Error('Das ist keine KPAL-Datei eines Kindes.');
+    }
+    if (e.version > VERSION) throw new Error('Diese Datei stammt aus einer neueren KPAL-Version. Bitte die App aktualisieren.');
+    return e;
+  }
+
+  function importKind(data, e, now) {
+    const exists = (data.kinder || []).find(function (k) { return k.id === e.kind.id && !k.deleted; });
+    let kinder = (data.kinder || []).filter(function (k) { return k.id !== e.kind.id; });
+    kinder = kinder.concat([{ id: e.kind.id, name: exists ? exists.name : e.kind.name, t: now }]);
+    const kstatus = Object.assign({}, data.kstatus);
+    const mine = Object.assign({}, kstatus[e.kind.id]);
+    Object.keys(e.kstatus).forEach(function (id) {
+      const x = mine[id], y = e.kstatus[id];
+      if (!x || y.s > x.s || (y.s === x.s && y.t < x.t)) mine[id] = y;
+    });
+    kstatus[e.kind.id] = mine;
+    return { data: Object.assign({}, data, { kinder: kinder, kstatus: kstatus, updated: now }), mode: exists ? 'aktualisiert' : 'neu' };
+  }
+
+  function validate(d) {
+    if (d && d.format === FORMAT && d.id && d.klasse && d.enc) {
+      if (!d.enc.ct || !d.enc.iv || !d.enc.salt) throw new Error('Die Klassendatei ist beschädigt.');
+      return d;
+    }
+    if (!d || d.format !== FORMAT || typeof d.status !== 'object' || !d.klasse || !d.id) {
+      throw new Error('Das ist keine KPAL-Klassendatei.');
+    }
+    if (d.version > VERSION) throw new Error('Diese Klassendatei stammt aus einer neueren KPAL-Version. Bitte die App aktualisieren.');
+    if (!Array.isArray(d.kinder)) d.kinder = [];
+    if (!d.kstatus || typeof d.kstatus !== 'object') d.kstatus = {};
+    return d;
+  }
+
+
+  /* ---------- Verschlüsselung (Web Crypto: PBKDF2-SHA256 + AES-GCM 256) ---------- */
+  const KDF_ITER = 600000;
+  const subtle = function () {
+    const c = root.crypto;
+    if (!c || !c.subtle) throw new Error('Dieser Browser kann nicht verschlüsseln. Nimm Edge oder Chrome.');
+    return c.subtle;
+  };
+  function b64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function unb64(str) {
+    const s = atob(str); const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  function newSalt() { return root.crypto.getRandomValues(new Uint8Array(16)); }
+
+  async function deriveKey(password, salt, iter) {
+    const base = await subtle().importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+    return subtle().deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter || KDF_ITER, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  async function seal(obj, key, salt, iter, aad) {
+    const iv = root.crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(aad) },
+      key, new TextEncoder().encode(JSON.stringify(obj))));
+    return { v: 1, kdf: 'PBKDF2-SHA256', iter: iter || KDF_ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+
+  async function unseal(enc, key, aad) {
+    let pt;
+    try {
+      pt = await subtle().decrypt({ name: 'AES-GCM', iv: unb64(enc.iv), additionalData: new TextEncoder().encode(aad) }, key, unb64(enc.ct));
+    } catch (e) { throw new Error('Das Passwort stimmt nicht, oder die Datei ist beschädigt.'); }
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function isEncrypted(o) { return !!(o && o.enc && o.enc.ct); }
+  function saltOf(env) { return unb64(env.enc.salt); }
+
+  /* Nur Kennung, Klassenname und Daten bleiben lesbar, alles andere (Kinder, Stand) ist verschlüsselt. */
+  async function encryptClass(data, key, salt, iter) {
+    return {
+      format: FORMAT, version: VERSION, id: data.id,
+      klasse: { name: data.klasse.name, schuljahr: data.klasse.schuljahr || '' },
+      created: data.created, updated: data.updated,
+      enc: await seal(data, key, salt, iter, 'kpal:' + data.id)
+    };
+  }
+
+  async function decryptClass(env, key) {
+    const d = await unseal(env.enc, key, 'kpal:' + env.id);
+    if (!d || d.id !== env.id) throw new Error('Das Passwort stimmt nicht, oder die Datei ist beschädigt.');
+    return validate(d);
+  }
+
+  async function unlockClass(env, password) {
+    const salt = saltOf(env);
+    const key = await deriveKey(password, salt, env.enc.iter);
+    return { data: await decryptClass(env, key), key: key, salt: salt, iter: env.enc.iter };
+  }
+
+  async function encryptKind(e, password, iter) {
+    const salt = newSalt();
+    const key = await deriveKey(password, salt, iter);
+    return { format: KIND_FORMAT, version: VERSION, exportiert: e.exportiert, enc: await seal(e, key, salt, iter, 'kpal-kind') };
+  }
+
+  async function decryptKind(env, password) {
+    const key = await deriveKey(password, saltOf(env), env.enc.iter);
+    const e = await unseal(env.enc, key, 'kpal-kind');
+    if (!e || e.format !== KIND_FORMAT || !e.kind) throw new Error('Das ist keine KPAL-Datei eines Kindes.');
+    return e;
+  }
+
+  async function decodeKpal(bytes) {
+    const j = await readJsonFromZip(bytes);
+    if (j && j['kind.json'] && !j['kpal.json']) throw new Error('Das ist die Datei eines einzelnen Kindes. Übernimm sie so: oben auf die Klasse klicken > Kind aus Datei übernehmen.');
+    if (!j || !('kpal.json' in j)) throw new Error('Das ist keine KPAL-Klassendatei.');
+    if (!j['kpal.json']) throw new Error('Die Klassendatei ist beschädigt.');
+    return validate(j['kpal.json']);
+  }
+
+  const api = {
+    OFFEN, BEARBEITET, GEFESTIGT, nextStatus, newClass, getStatus, setStatus,
+    mergeNewest, mergeHigher, progress, crc32, zipStore, unzip, encodeKpal, decodeKpal, validate,
+    activeKinder, addKinder, renameKind, removeKind, getKindStatus, setKindStatus, setKindStatusMany,
+    kindSummary, progressKind, namesInText, exportKind, encodeKind, decodeKind, importKind,
+    KDF_ITER, newSalt, deriveKey, encryptClass, decryptClass, unlockClass, encryptKind, decryptKind, isEncrypted, saltOf
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KPAL = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

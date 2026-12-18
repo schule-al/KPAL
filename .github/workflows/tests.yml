@@ -1,0 +1,21 @@
+name: Tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kern, KI-Auftrag und Worker
+        run: node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs
+      - name: dist/KPAL.html ist aktuell gebaut
+        run: |
+          python3 tools/build.py
+          git diff --exit-code -- dist/KPAL.html
+      - name: Kein Schulcode oder Schlüssel im Repository
+        run: |
+          ! git grep -nI -E "ONEMIN_API_KEY\s*=\s*['\"][A-Za-z0-9]" -- ':!worker/README.md' ':!README.md'

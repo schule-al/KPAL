@@ -1,0 +1,31 @@
+# Nur nötig, wenn der Worker mit Wrangler (Kommandozeile oder GitHub Action) veröffentlicht wird.
+# Wer ihn im Cloudflare-Dashboard einfügt, braucht diese Datei nicht.
+name = "kpal-ki"
+main = "kpal-ki.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Einstellungen aus dem Dashboard beim Veröffentlichen nicht löschen
+keep_vars = true
+
+# Begrenzung durch Cloudflare (genauer als der Zähler im Speicher):
+# höchstens 2 Fragen pro Minute und Gerät
+[[ratelimits]]
+name = "KI_GERAET"
+namespace_id = "4711"
+
+  [ratelimits.simple]
+  limit = 2
+  period = 60
+
+# höchstens 20 Fragen pro Minute und Internet-Anschluss
+[[ratelimits]]
+name = "KI_ADRESSE"
+namespace_id = "4712"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Geheimnisse NICHT hier eintragen. Sie werden in Cloudflare gesetzt:
+#   npx wrangler secret put ONEMIN_API_KEY
+#   npx wrangler secret put KPAL_SCHULCODE

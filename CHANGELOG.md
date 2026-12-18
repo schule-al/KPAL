@@ -1,0 +1,15 @@
+# Änderungen
+
+## Alpha 0.1 – 18.12.2026
+Erste Version für die Lehrpersonen des Schulhauses.
+
+**Neu**
+- **Die fünf KITS-Pässe der Stadt Zürich** (Kindergarten, 1./2., 3./4., 5./6. Klasse, Sekundarschule) wörtlich, mit allen Tipps, Ideen, Links und PDF-Links. 209 Kompetenzen, Stand der Texte 18.12.2026.
+- **Markieren** pro Kompetenz: offen (rot schraffiert, Kreuz), bearbeitet (gelb, Welle), gefestigt (grün, Haken). Für die ganze Klasse und für einzelne Kinder, auch für alle Kinder auf einmal.
+- **Klassendatei** (.kpal): speichert jede Änderung automatisch, zum Beispiel in OneDrive. Zu zweit an derselben Datei arbeiten; «Zusammenführen» übernimmt aus einer zweiten Datei die jeweils höhere Stufe.
+- **Kinder** erfassen, umbenennen, entfernen, einzeln als Datei an eine andere Lehrperson weitergeben (mit Warnhinweis zu sensiblen Daten).
+- **Verschlüsselung:** Sobald Kinder erfasst sind, verschlüsselt KPAL alle Daten der Klasse mit einem Passwort (AES-256, PBKDF2 mit 600 000 Durchgängen). Das Passwort lässt sich nicht zurücksetzen. Sperren, Passwort ändern.
+- **KI-Hilfe:** Beschreiben, was die Klasse gemacht hat; die KI schlägt passende Kompetenzen vor. Direkt über den KI-Zugang der Schule (1min.ai, Claude Sonnet), nur mit dem **Schulcode**. KPAL merkt sich den Schulcode verschlüsselt in der Klassendatei. Höchstens 2 Fragen pro Minute, Guthaben-Anzeige. Ohne Verbindung: Auftrag als Datei oder zum Kopieren für eine eigene KI, Antwort einfügen.
+- Namen von Kindern gehen nie an eine KI: KPAL prüft jeden Text vorher.
+- **Hilfe-Modus** (Fragezeichen), Drucken, Darstellung hell, dunkel oder wie das Betriebssystem, hoher Kontrast, Töne bei Warnungen.
+- Die Seite darf nur mit dem KI-Zugang der Schule Verbindung aufnehmen (Content-Security-Policy), sonst mit nichts im Internet.

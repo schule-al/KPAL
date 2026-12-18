@@ -1,0 +1,2131 @@
+/* KPAL Oberfläche */
+(function () {
+  'use strict';
+  const K = window.KPAL;
+  const KI = window.KPALKI;
+  const KI_URL = /*__KI_URL__*/null; /* Adresse des KI-Zugangs der Schule (Cloudflare Worker), kommt beim Bauen aus ki.json */
+  const PASSES = KITS.passes;
+  const STAND = KITS.stand;
+  const LS = window.localStorage;
+  const HAS_FS = 'showSaveFilePicker' in window && 'showOpenFilePicker' in window;
+  const FILE_TYPES = [{ description: 'KPAL-Klassendatei', accept: { 'application/zip': ['.kpal'] } }];
+  const WORD = ['offen', 'bearbeitet', 'gefestigt'];
+  const ICON = {
+    0: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    1: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13c2.2-4.5 4.4-4.5 6.6 0s4.4 4.5 6.6 0 4.4-4.5 6.6 0"/></svg>',
+    2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>'
+  };
+  const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="v" d="M12 5v14"/><path d="M5 12h14"/></svg>';
+  const CHEV_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const CHEV_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  const GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5c.9-4.2 3.9-6.6 7.5-6.6s6.6 2.4 7.5 6.6"/></svg>';
+  const PRINTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.2 11.8h.01"/></svg>';
+  const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const WAND = '<svg class="wand" viewBox="0 0 24 24" aria-hidden="true"><path class="stick" d="M3.8 20.2 13 11"/><path class="star" d="M16.3 3.2l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1z"/><path class="star" d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="star" d="M9.4 2.6l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z"/></svg>';
+
+  /* Index aller Kompetenzen */
+  const VALID = new Set();
+  const ALL_IDS = [];
+  const ITEMS = {};
+  const PASS_IDS = {};
+  PASSES.forEach(function (p) {
+    PASS_IDS[p.id] = [];
+    p.sections.forEach(function (sec) {
+      sec.subs.forEach(function (sub) {
+        sub.items.forEach(function (it) {
+          ITEMS[it.id] = { item: it, pass: p, sub: sub, sec: sec };
+          VALID.add(it.id);
+          ALL_IDS.push(it.id);
+          PASS_IDS[p.id].push(it.id);
+        });
+      });
+    });
+  });
+
+  const S = {
+    view: 'start', passId: null, data: null,
+    handle: null, file: 'none', fileName: '', fileSaved: null, fileMod: 0, fileErr: '',
+    filter: 'alle', query: '', open: new Set(), allOpen: false,
+    tocClosed: false, sug: new Map(), sugState: {}, chat: [], kiOpen: false,
+    kind: null, grid: new Set(), headOpen: false,
+    key: null, salt: null, iter: null, locked: null, lsChain: Promise.resolve(),
+    undo: null, saveTimer: null, saving: Promise.resolve(),
+    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null
+  };
+
+  /* ---------- Hilfen ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, el) { return (el || document).querySelector(sel); }
+  function nowIso() { return new Date().toISOString(); }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+  }
+  function fmtTime(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function daysSince(iso) { return iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : null; }
+  function host(href) { try { return new URL(href).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function schoolYear() {
+    const d = new Date(), y = d.getFullYear();
+    return d.getMonth() >= 7 ? y + '/' + String(y + 1).slice(2) : (y - 1) + '/' + String(y).slice(2);
+  }
+  function passById(id) { return PASSES.find(function (p) { return p.id === id; }); }
+  function safeName(n) { return String(n).replace(/[^\p{L}\p{N} ._-]+/gu, '-').replace(/\s+/g, ' ').trim(); }
+  function fileNameFor(d) { return 'KITS-Pass ' + safeName(d.klasse.name) + '.kpal'; }
+  function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  /* ---------- Speicher im Browser ---------- */
+  function lsGet(k, fallback) {
+    try { const v = LS.getItem(k); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+  }
+  function lsSet(k, v) { try { LS.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function classIndex() { return lsGet('kpal.classes', []); }
+  function saveLocal() {
+    const d = S.data;
+    if (!d) return;
+    const idx = classIndex().filter(function (c) { return c.id !== d.id; });
+    const old = classIndex().find(function (c) { return c.id === d.id; }) || {};
+    idx.unshift({ id: d.id, name: d.klasse.name, schuljahr: d.klasse.schuljahr, updated: d.updated,
+      fileName: S.fileName || old.fileName || '', lastExport: old.lastExport || null, enc: !!S.key });
+    lsSet('kpal.classes', idx);
+    lsSet('kpal.current', d.id);
+    if (S.key) {
+      const key = S.key, salt = S.salt, iter = S.iter, snap = d;
+      S.lsChain = S.lsChain.then(function () {
+        return K.encryptClass(withKi(snap), key, salt, iter).then(function (env) { lsSet('kpal.class.' + snap.id, env); });
+      }).catch(function () { /* nächster Versuch beim nächsten Speichern */ });
+    } else {
+      lsSet('kpal.class.' + d.id, stripKi(d));
+    }
+  }
+  async function saveLocalNow() { saveLocal(); await S.lsChain; }
+  function setIndexField(id, field, value) {
+    const idx = classIndex();
+    const c = idx.find(function (x) { return x.id === id; });
+    if (c) { c[field] = value; lsSet('kpal.classes', idx); }
+  }
+  function indexEntry(id) { return classIndex().find(function (c) { return c.id === id; }) || {}; }
+
+  /* IndexedDB für Datei-Verbindungen */
+  function idb() {
+    return new Promise(function (res, rej) {
+      const r = indexedDB.open('kpal', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('handles'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (db) {
+      return new Promise(function (res, rej) {
+        const tx = db.transaction('handles', mode);
+        const q = fn(tx.objectStore('handles'));
+        tx.oncomplete = function () { res(q && q.result); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    }).catch(function () { return undefined; });
+  }
+  const idbGet = function (k) { return idbDo('readonly', function (s) { return s.get(k); }); };
+  const idbSet = function (k, v) { return idbDo('readwrite', function (s) { return s.put(v, k); }); };
+  const idbDel = function (k) { return idbDo('readwrite', function (s) { return s.delete(k); }); };
+
+  /* ---------- Verschlüsselung im Ablauf ---------- */
+  function eqBytes(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  /* Der Schulcode für die KI steht nie in S.data. Er kommt nur beim Verschlüsseln dazu,
+     liegt also nur verschlüsselt im Browser und in der Klassendatei, nie im Klartext. */
+  function stripKi(d) {
+    if (!d || !Object.prototype.hasOwnProperty.call(d, 'ki')) return d;
+    const c = Object.assign({}, d); delete c.ki; return c;
+  }
+  function withKi(d) { return S.kiCode ? Object.assign({}, stripKi(d), { ki: { code: S.kiCode } }) : stripKi(d); }
+  /* übernimmt den Schulcode aus einer eigenen, eben geöffneten Klassendatei */
+  function takeKi(d) {
+    if (d && d.ki && typeof d.ki.code === 'string' && d.ki.code) S.kiCode = d.ki.code;
+    return stripKi(d);
+  }
+  function sealData(data, mitKi) {
+    if (!S.key) return Promise.resolve(stripKi(data));
+    return K.encryptClass(mitKi === false ? stripKi(data) : withKi(data), S.key, S.salt, S.iter);
+  }
+  async function openWithKey(obj) {
+    if (!obj || !K.isEncrypted(obj)) return obj;
+    if (S.key && eqBytes(K.saltOf(obj), S.salt)) return K.decryptClass(obj, S.key).then(stripKi);
+    const e = new Error('Die Klassendatei hat ein anderes Passwort. Öffne sie neu: Zahnrad > Klassendatei öffnen.');
+    e.needPassword = true; throw e;
+  }
+
+  /* Fragt nach einem Passwort, bis check() klappt oder abgebrochen wird. */
+  function passwordPrompt(o) {
+    return new Promise(function (resolve) {
+      let done = false;
+      openDlg('<h2>' + esc(o.title) + '</h2><p>' + o.text + '</p>' +
+        '<label for="pp-pw">Passwort</label><input type="password" id="pp-pw" autocomplete="current-password">' +
+        '<div class="err" id="pp-err" hidden></div>' +
+        '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="pp-ok">' + esc(o.ok || 'Öffnen') + '</button></div>',
+        function (d) {
+          const inp = $('#pp-pw', d), err = $('#pp-err', d), btn = $('#pp-ok', d);
+          inp.focus();
+          /* ein verspätetes «close» des vorherigen Fensters ignorieren: dann ist das Fenster schon wieder offen */
+          d.addEventListener('close', function onClose() {
+            if (d.open) return;
+            d.removeEventListener('close', onClose);
+            if (!done) { done = true; resolve(null); }
+          });
+          btn.onclick = async function (e) {
+            e.preventDefault();
+            if (!inp.value) { inp.focus(); return; }
+            btn.disabled = true; btn.textContent = 'Prüfe …';
+            try { const r = await o.check(inp.value); done = true; closeDlg(); resolve(r); }
+            catch (ex) {
+              err.textContent = 'Das Passwort stimmt nicht.'; err.hidden = false;
+              btn.disabled = false; btn.textContent = o.ok || 'Öffnen'; inp.select(); tone('warn');
+            }
+          };
+        }, 'info');
+    });
+  }
+
+  const NO_RESET = '<div class="warnbox"><b>Wichtig:</b> Es gibt keine Möglichkeit, das Passwort zurückzusetzen oder wiederherzustellen. ' +
+    'Wer es verliert, kann die Daten der Klasse nicht mehr öffnen, auch die Schule nicht. Bewahre es sicher auf, zum Beispiel in einem Passwortmanager. ' +
+    'Arbeitet ihr zu zweit an der Klasse, braucht ihr beide dasselbe Passwort.</div>';
+
+  /* Setzt ein neues Passwort für die aktuelle Klasse (neuer Schlüssel, neues Salz). */
+  function setPasswordDlg(o) {
+    return new Promise(function (resolve) {
+      let done = false;
+      openDlg('<h2 class="warnh">' + esc(o.title) + '</h2>' + (o.intro || '') + NO_RESET +
+        '<label for="sp-1">Neues Passwort (mindestens 8 Zeichen)</label><input type="password" id="sp-1" autocomplete="new-password">' +
+        '<label for="sp-2">Passwort wiederholen</label><input type="password" id="sp-2" autocomplete="new-password">' +
+        '<label class="opt"><input type="checkbox" id="sp-ok"><span>Ich habe verstanden, dass das Passwort nicht zurückgesetzt werden kann.</span></label>' +
+        '<div class="err" id="sp-err" hidden></div>' +
+        '<div class="row"><button class="btn" value="cancel">' + esc(o.cancel || 'Abbrechen') + '</button><button class="btn primary" id="sp-go">' + esc(o.ok || 'Passwort setzen und verschlüsseln') + '</button></div>',
+        function (d) {
+          const p1 = $('#sp-1', d), p2 = $('#sp-2', d), cb = $('#sp-ok', d), err = $('#sp-err', d), go = $('#sp-go', d);
+          p1.focus();
+          d.addEventListener('close', function onClose() {
+            if (d.open) return;
+            d.removeEventListener('close', onClose);
+            if (!done) { done = true; resolve(false); }
+          });
+          go.onclick = async function (e) {
+            e.preventDefault();
+            let msg = '';
+            if (p1.value.length < 8) msg = 'Das Passwort braucht mindestens 8 Zeichen.';
+            else if (p1.value !== p2.value) msg = 'Die beiden Passwörter sind nicht gleich.';
+            else if (!cb.checked) msg = 'Bitte bestätige, dass das Passwort nicht zurückgesetzt werden kann.';
+            if (msg) { err.textContent = msg; err.hidden = false; return; }
+            go.disabled = true; go.textContent = 'Verschlüssle …';
+            try {
+              const salt = K.newSalt();
+              const key = await K.deriveKey(p1.value, salt, K.KDF_ITER);
+              S.key = key; S.salt = salt; S.iter = K.KDF_ITER;
+              done = true; closeDlg(); resolve(true);
+            } catch (ex) {
+              err.textContent = ex.message || 'Verschlüsseln hat nicht geklappt.'; err.hidden = false;
+              go.disabled = false; go.textContent = o.ok || 'Passwort setzen und verschlüsseln';
+            }
+          };
+        }, 'warn');
+    });
+  }
+
+  async function ensureEncrypted() {
+    if (S.key) return true;
+    const ok = await setPasswordDlg({
+      title: 'Passwort für die Klasse «' + S.data.klasse.name + '»',
+      intro: '<p>Sobald Kinder in der Klasse erfasst sind, verschlüsselt KPAL alle Daten der Klasse: im Browser und in der Klassendatei. ' +
+        'Ohne Passwort kann niemand die Namen und den Stand der Kinder lesen.</p>'
+    });
+    if (ok) toast('Die Klasse ist jetzt verschlüsselt.');
+    return ok;
+  }
+
+  /* ---------- Klassendatei ---------- */
+  async function readHandle(h) {
+    const f = await h.getFile();
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    return { file: f, data: bytes.length ? await K.decodeKpal(bytes) : null };
+  }
+  async function writeHandle(h, data) {
+    const w = await h.createWritable();
+    await w.write(K.encodeKpal(await sealData(data)));
+    await w.close();
+    const f = await h.getFile();
+    S.fileMod = f.lastModified;
+  }
+  function sameStatus(a, b) { return JSON.stringify([a.status, a.kstatus, a.kinder]) === JSON.stringify([b.status, b.kstatus, b.kinder]); }
+
+  async function connectHandle(h, opts) {
+    S.handle = h;
+    S.fileName = h.name;
+    await idbSet(S.data.id, h);
+    setIndexField(S.data.id, 'fileName', h.name);
+    if (opts && opts.write) {
+      await writeHandle(h, S.data);
+      S.fileSaved = new Date();
+    }
+    S.file = 'connected';
+  }
+
+  async function saveToFile(opts) {
+    if (!S.handle || S.file !== 'connected' || !S.data) return;
+    S.saving = S.saving.then(async function () {
+      if (!S.data || !S.handle) return;
+      try {
+        const f = await S.handle.getFile();
+        if (!(opts && opts.overwrite) && f.size > 0 && f.lastModified !== S.fileMod) {
+          const other = await openWithKey(await K.decodeKpal(new Uint8Array(await f.arrayBuffer())));
+          if (other.id === S.data.id) {
+            const merged = K.mergeNewest(S.data, other);
+            if (!sameStatus(merged, S.data)) { S.data = merged; saveLocal(); refreshAll(); }
+          }
+        }
+        await writeHandle(S.handle, S.data);
+        S.fileSaved = new Date();
+        S.file = 'connected';
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) S.file = 'reconnect';
+        else { S.file = 'error'; S.fileErr = e && e.message ? e.message : ''; }
+      }
+      renderBar();
+    });
+    return S.saving;
+  }
+
+  async function syncFromFile() {
+    if (!S.handle || S.file !== 'connected' || !S.data) return;
+    try {
+      const f = await S.handle.getFile();
+      if (f.lastModified === S.fileMod || f.size === 0) return;
+      const other = await openWithKey(await K.decodeKpal(new Uint8Array(await f.arrayBuffer())));
+      S.fileMod = f.lastModified;
+      if (other.id !== S.data.id) return;
+      const merged = K.mergeNewest(S.data, other);
+      if (!sameStatus(merged, S.data)) {
+        S.data = merged; saveLocal(); refreshAll();
+        toast('Änderungen aus der Klassendatei übernommen.');
+      }
+    } catch (e) {
+      if (e && e.needPassword) { S.file = 'error'; S.fileErr = e.message; renderBar(); }
+    }
+  }
+
+  function persist() {
+    saveLocal();
+    renderBar();
+    clearTimeout(S.saveTimer);
+    if (S.handle && S.file === 'connected') S.saveTimer = setTimeout(saveToFile, 600);
+  }
+
+  async function pickSaveFile() {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: fileNameFor(S.data), types: FILE_TYPES });
+      await connectHandle(h, { write: true });
+      saveLocal(); renderBar();
+      toast('Gespeichert in «' + h.name + '». Ab jetzt speichert KPAL jede Änderung dort.');
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+      warnToast('Die Datei konnte nicht gespeichert werden. Lade eine Kopie herunter.');
+      return false;
+    }
+  }
+
+  async function reconnect() {
+    if (!S.handle) return;
+    try {
+      const p = await S.handle.requestPermission({ mode: 'readwrite' });
+      if (p !== 'granted') { warnToast('Ohne Erlaubnis kann KPAL nicht in die Datei speichern.'); return; }
+      const r = await readHandle(S.handle);
+      S.fileMod = r.file.lastModified;
+      const other = await openWithKey(r.data);
+      if (other && other.id === S.data.id) {
+        S.data = K.mergeNewest(S.data, other);
+        saveLocal();
+      }
+      S.file = 'connected';
+      await saveToFile();
+      refreshAll();
+      toast('Klassendatei verbunden.');
+    } catch (e) {
+      S.file = 'error'; S.fileErr = e && e.needPassword ? e.message : 'Die Datei wurde nicht gefunden. Wurde sie verschoben oder umbenannt?';
+      renderBar();
+    }
+  }
+
+  async function download(data) {
+    const blob = new Blob([K.encodeKpal(await sealData(data, false))], { type: 'application/zip' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'KITS-Pass ' + safeName(data.klasse.name) + ' ' + today() + '.kpal';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    setIndexField(data.id, 'lastExport', nowIso());
+    renderBar();
+    toast('Kopie heruntergeladen.' + (S.key ? ' Sie ist mit dem Passwort der Klasse verschlüsselt.' : ''));
+  }
+
+  function sensibelHtml(was) {
+    return '<p>' + was + ' Das sind Personendaten von Kindern. Geh damit verantwortungsvoll um:</p><ul class="warnlist">' +
+      '<li>Gib die Datei nur an Lehrpersonen weiter, die sie für ihren Unterricht brauchen.</li>' +
+      '<li>Verschicke sie nur über die Kanäle der Schule (zum Beispiel Teams oder OneDrive der Schule), nicht über private Mail, WhatsApp oder einen USB-Stick.</li>' +
+      '<li>Gib das Passwort nie zusammen mit der Datei weiter, sondern auf einem anderen Weg, zum Beispiel mündlich.</li>' +
+      '<li>Lege sie nicht in öffentliche oder private Ordner und nicht auf private Geräte.</li>' +
+      '<li>Lösche die Datei, sobald sie nicht mehr gebraucht wird.</li>' +
+      '<li>Halte dich an die Datenschutzregeln der Schule und der Stadt Zürich.</li></ul>';
+  }
+
+  function exportClassCopy() {
+    if (!S.data) return;
+    const n = kids().length;
+    if (!n) { download(S.data); return; }
+    openDlg('<h2 class="warnh">Achtung: sensible Daten</h2>' +
+      sensibelHtml('Die Kopie enthält die Namen von ' + n + (n === 1 ? ' Kind' : ' Kindern') + ' der Klasse «' + esc(S.data.klasse.name) + '» und ihren Stand im KITS-Pass. ' +
+        'Sie ist mit dem Passwort der Klasse verschlüsselt: Wer sie öffnen soll, braucht dieses Passwort.') +
+      '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="ccOk">Kopie herunterladen</button></div>',
+      function (d) { $('#ccOk', d).onclick = function (e) { e.preventDefault(); closeDlg(); download(S.data); }; }, 'warn');
+  }
+
+  /* Datei auswählen: mit Verbindung (Edge/Chrome) oder als einfacher Upload */
+  async function chooseFile(wantHandle) {
+    if (HAS_FS && wantHandle) {
+      try {
+        const hs = await window.showOpenFilePicker({ types: FILE_TYPES, multiple: false });
+        const h = hs[0];
+        const r = await readHandle(h);
+        return { handle: h, data: r.data, mod: r.file.lastModified };
+      } catch (e) {
+        if (e && e.name === 'AbortError') return null;
+        throw e;
+      }
+    }
+    return new Promise(function (res, rej) {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.kpal';
+      inp.onchange = async function () {
+        const f = inp.files[0];
+        if (!f) return res(null);
+        try { res({ handle: null, data: await K.decodeKpal(new Uint8Array(await f.arrayBuffer())) }); }
+        catch (e) { rej(e); }
+      };
+      inp.click();
+    });
+  }
+
+  /* Entschlüsselt eine fremde Klassendatei: zuerst mit dem aktuellen Schlüssel, sonst mit Passwort-Abfrage. */
+  async function unlockOther(env, title) {
+    if (S.key && eqBytes(K.saltOf(env), S.salt)) {
+      try { return { data: await K.decryptClass(env, S.key), key: S.key, salt: S.salt, iter: S.iter }; } catch (e) { /* weiter mit Abfrage */ }
+    }
+    return passwordPrompt({
+      title: title, ok: 'Entsperren',
+      text: 'Die Klassendatei «' + esc(env.klasse.name) + '» ist verschlüsselt. Gib das Passwort der Klasse ein.',
+      check: function (pw) { return K.unlockClass(env, pw); }
+    });
+  }
+
+  /* ---------- Klassen ---------- */
+  function resetView() { S.kind = null; S.grid.clear(); S.sug.clear(); S.sugState = {}; }
+
+  async function loadClass(id, opts) {
+    const raw = lsGet('kpal.class.' + id, null);
+    if (!raw) return false;
+    try { K.validate(raw); } catch (e) { return false; }
+    if (K.isEncrypted(raw) && !(S.key && S.data && S.data.id === id)) {
+      resetView();
+      S.data = null; S.key = null; S.salt = null; S.iter = null; S.handle = null; S.file = 'none'; S.fileName = '';
+      S.locked = { id: id, env: raw, opts: opts || {} };
+      S.kiCode = null;
+      lsSet('kpal.current', id);
+      showLocked();
+      return true;
+    }
+    if (!K.isEncrypted(raw)) { S.key = null; S.salt = null; S.iter = null; }
+    return finishLoad(K.isEncrypted(raw) ? S.data : raw, opts);
+  }
+
+  async function finishLoad(d, opts) {
+    resetView();
+    S.locked = null;
+    d = takeKi(d);
+    S.data = d; S.handle = null; S.file = 'local'; S.fileName = indexEntry(d.id).fileName || ''; S.fileMod = 0; S.fileSaved = null;
+    lsSet('kpal.current', d.id);
+    const h = await idbGet(d.id);
+    if (h && h.queryPermission) {
+      S.handle = h; S.fileName = h.name;
+      let perm = 'prompt';
+      try { perm = await h.queryPermission({ mode: 'readwrite' }); } catch (e) { /* */ }
+      if (perm === 'granted') {
+        S.file = 'connected';
+        try {
+          const r = await readHandle(h);
+          S.fileMod = r.file.lastModified;
+          const other = await openWithKey(r.data);
+          if (other && other.id === d.id) { S.data = K.mergeNewest(S.data, other); saveLocal(); }
+        } catch (e) {
+          S.file = 'error';
+          S.fileErr = e && e.needPassword ? e.message : 'Die Klassendatei wurde nicht gefunden. Wurde sie verschoben oder umbenannt?';
+        }
+      } else S.file = 'reconnect';
+    }
+    if (!(opts && opts.keepView)) {
+      const p = S.data.activePass || lsGet('kpal.lastPass', null);
+      if (p && passById(p)) showPass(p); else showStart();
+    }
+    if (kids().length && !S.key) {
+      /* ältere, noch unverschlüsselte Klasse mit Kindern */
+      setTimeout(async function () { if (await ensureEncrypted()) { persist(); if (S.handle && S.file === 'connected') saveToFile({ overwrite: true }); } }, 0);
+    }
+    return true;
+  }
+
+  async function unlockCurrent(pw) {
+    const r = await K.unlockClass(S.locked.env, pw);
+    S.key = r.key; S.salt = r.salt; S.iter = r.iter;
+    await finishLoad(r.data, {});
+  }
+
+  async function lockNow() {
+    if (!S.data || !S.key) return;
+    clearTimeout(S.saveTimer);
+    if (S.handle && S.file === 'connected') await saveToFile();
+    await saveLocalNow();
+    const id = S.data.id;
+    S.locked = { id: id, env: lsGet('kpal.class.' + id, null), opts: {} };
+    S.data = null; S.key = null; S.salt = null; S.iter = null; S.handle = null; S.file = 'none'; S.fileName = '';
+    S.kiCode = null;
+    resetView(); S.chat = [];
+    if (S.kiOpen) toggleKI(false);
+    const p = $('#kipanel'); if (p) p.innerHTML = '';
+    showLocked();
+    toast('Klasse gesperrt. Zum Weiterarbeiten braucht es das Passwort.');
+  }
+
+  async function changePassword() {
+    const ok = await setPasswordDlg({
+      title: 'Passwort ändern', ok: 'Passwort ändern',
+      intro: '<p>Die Klasse wird mit dem neuen Passwort verschlüsselt, im Browser und in der verbundenen Klassendatei. ' +
+        'Wer die Klassendatei mit dir teilt, braucht danach das neue Passwort. Früher heruntergeladene Kopien bleiben mit dem alten Passwort verschlüsselt.</p>'
+    });
+    if (!ok) return;
+    S.data = Object.assign({}, S.data, { updated: nowIso() });
+    saveLocal();
+    if (S.handle && S.file === 'connected') await saveToFile({ overwrite: true });
+    refreshAll();
+    toast('Passwort geändert.');
+  }
+
+  async function openClassFile() {
+    let r;
+    try { r = await chooseFile(true); } catch (e) { warnToast(e.message || 'Die Datei konnte nicht gelesen werden.'); return; }
+    if (!r || !r.data) return;
+    let fileData = r.data, key = null, salt = null, iter = null;
+    if (K.isEncrypted(r.data)) {
+      const u = await unlockOther(r.data, 'Klassendatei öffnen');
+      if (!u) return;
+      fileData = u.data; key = u.key; salt = u.salt; iter = u.iter;
+    }
+    fileData = takeKi(fileData);
+    let local = lsGet('kpal.class.' + fileData.id, null);
+    if (local && K.isEncrypted(local)) {
+      try { local = key && eqBytes(K.saltOf(local), salt) ? takeKi(await K.decryptClass(local, key)) : null; } catch (e) { local = null; }
+    }
+    resetView();
+    S.locked = null; S.key = key; S.salt = salt; S.iter = iter;
+    S.data = local ? K.mergeNewest(local, fileData) : fileData;
+    S.handle = null; S.file = 'local'; S.fileName = ''; S.fileSaved = null;
+    if (r.handle) {
+      S.handle = r.handle; S.fileName = r.handle.name; S.fileMod = r.mod; S.file = 'connected';
+      await idbSet(S.data.id, r.handle);
+    }
+    saveLocal();
+    if (r.handle && local && !sameStatus(S.data, fileData)) saveToFile();
+    toast('Klasse «' + S.data.klasse.name + '» geöffnet.');
+    const p = S.data.activePass;
+    if (p && passById(p)) showPass(p); else { showStart(); toast('Wähle jetzt den Pass, mit dem du arbeitest.'); }
+    if (kids().length && !S.key) {
+      if (await ensureEncrypted()) { persist(); if (S.handle && S.file === 'connected') saveToFile({ overwrite: true }); }
+    }
+  }
+
+  async function mergeFile() {
+    if (!S.data) return;
+    let r;
+    try { r = await chooseFile(false); } catch (e) { warnToast(e.message || 'Die Datei konnte nicht gelesen werden.'); return; }
+    if (!r || !r.data) return;
+    let other = r.data;
+    if (K.isEncrypted(other)) {
+      const u = await unlockOther(other, 'Klassendatei zum Zusammenführen entsperren');
+      if (!u) return;
+      other = stripKi(u.data);
+    }
+    const go = async function () {
+      const before = S.data;
+      const merged = K.mergeHigher(S.data, other);
+      if (K.activeKinder(merged).length && !S.key && !(await ensureEncrypted())) {
+        warnToast('Ohne Passwort wurde nichts zusammengeführt.'); return;
+      }
+      S.data = Object.assign({}, merged, { updated: nowIso() });
+      const changed = countChanges(before, S.data);
+      const newKids = K.activeKinder(S.data).length - K.activeKinder(before).length;
+      persist(); refreshAll();
+      toast((changed ? 'Zusammengeführt: ' + changed + (changed === 1 ? ' Markierung' : ' Markierungen') + ' neu.' : 'Zusammengeführt. Es gab nichts Neues.') +
+        (newKids > 0 ? ' ' + newKids + (newKids === 1 ? ' Kind' : ' Kinder') + ' dazugekommen.' : ''));
+    };
+    if (other.id !== S.data.id) {
+      confirmDlg('Andere Klasse',
+        'Diese Datei gehört zur Klasse «' + esc(other.klasse.name) + '»' + (other.klasse.schuljahr ? ' (' + esc(other.klasse.schuljahr) + ')' : '') +
+        ', du arbeitest gerade mit «' + esc(S.data.klasse.name) + '». Trotzdem zusammenführen?',
+        'Zusammenführen', go, 'warn');
+    } else go();
+  }
+
+  /* ---------- Sicht: ganze Klasse oder ein Kind ---------- */
+  function kids() { return S.data ? K.activeKinder(S.data) : []; }
+  function curKid() {
+    if (!S.data || !S.kind) return null;
+    return kids().find(function (k) { return k.id === S.kind; }) || null;
+  }
+  function statusOf(id) {
+    if (!S.data) return 0;
+    return S.kind ? K.getKindStatus(S.data, S.kind, id) : K.getStatus(S.data, id);
+  }
+  function entryOf(id) {
+    if (!S.data) return null;
+    if (S.kind) { const m = S.data.kstatus[S.kind]; return m ? m[id] : null; }
+    return S.data.status[id];
+  }
+  function progressOf(ids) { return S.kind ? K.progressKind(ids, S.data, S.kind) : K.progress(ids, S.data); }
+  function setStatusOf(id, s) {
+    S.data = S.kind ? K.setKindStatus(S.data, S.kind, id, s, nowIso()) : K.setStatus(S.data, id, s, nowIso());
+  }
+  function stateKey(d) { return JSON.stringify([d.status, d.kstatus, d.kinder]); }
+  function countChanges(a, b) {
+    let n = 0;
+    Object.keys(b.status).forEach(function (id) { if (K.getStatus(a, id) !== K.getStatus(b, id)) n++; });
+    Object.keys(b.kstatus || {}).forEach(function (kid) {
+      Object.keys(b.kstatus[kid]).forEach(function (id) { if (K.getKindStatus(a, kid, id) !== K.getKindStatus(b, kid, id)) n++; });
+    });
+    return n;
+  }
+  function setView(kid) {
+    S.kind = kid || null;
+    if (S.filter === 'vorschlag' && S.kind) S.filter = 'alle';
+    const y = window.scrollY; renderPass(); window.scrollTo(0, y);
+  }
+
+  /* ---------- Markieren ---------- */
+  function cycle(id) {
+    if (!S.data) return;
+    const kid = curKid();
+    const prev = statusOf(id);
+    const s = K.nextStatus(prev);
+    setStatusOf(id, s);
+    const undo = { id: id, prev: prev, kind: S.kind };
+    persist();
+    if (!kid && s > 0 && S.sug.has(id)) { S.sug.delete(id); S.sugState[id] = 'applied'; renderKILog(); }
+    replaceRow(id, true);
+    updateProgress();
+    const it = ITEMS[id].item;
+    toast((kid ? kid.name + ', ' : '') + 'Kompetenz ' + it.nr + ': ' + WORD[s] + '.', 'Rückgängig', function () {
+      S.data = undo.kind ? K.setKindStatus(S.data, undo.kind, undo.id, undo.prev, nowIso()) : K.setStatus(S.data, undo.id, undo.prev, nowIso());
+      persist(); replaceRow(undo.id); updateProgress();
+      hideToast();
+    });
+  }
+
+  function setKid(kidId, id, s) {
+    S.data = K.setKindStatus(S.data, kidId, id, s, nowIso());
+    persist(); replaceRow(id); updateProgress();
+  }
+
+  function setAllKids(id, s) {
+    const list = kids();
+    if (!list.length) return;
+    const before = list.map(function (k) { return [k.id, K.getKindStatus(S.data, k.id, id)]; });
+    S.data = K.setKindStatusMany(S.data, list.map(function (k) { return k.id; }), id, s, nowIso());
+    persist(); replaceRow(id); updateProgress();
+    toast('Alle ' + list.length + ' Kinder bei ' + ITEMS[id].item.nr + ': ' + WORD[s] + '.', 'Rückgängig', function () {
+      const now = nowIso();
+      before.forEach(function (b) { S.data = K.setKindStatus(S.data, b[0], id, b[1], now); });
+      persist(); replaceRow(id); updateProgress(); hideToast();
+    });
+  }
+
+  function toggleGrid(id, force) {
+    const open = force === undefined ? !S.grid.has(id) : force;
+    if (open) S.grid.add(id); else S.grid.delete(id);
+    replaceRow(id);
+    if (open) { const g = document.getElementById('kg-' + id); if (g) { const f = g.querySelector('button, [data-act]'); if (f && force === undefined) f.focus(); } }
+  }
+
+  /* ---------- Darstellung ---------- */
+  function miniBar(passId) {
+    if (!S.data) return '';
+    const pr = K.progress(PASS_IDS[passId], S.data);
+    const g = pr.total ? pr.gefestigt / pr.total * 100 : 0, y = pr.total ? pr.bearbeitet / pr.total * 100 : 0;
+    return '<span class="mini" aria-hidden="true"><i class="g" style="width:' + g + '%"></i><i class="y" style="width:' + y + '%"></i></span>';
+  }
+
+  const WORDMARK = '<span class="wm" aria-hidden="true"><b>K</b><small>its</small><b>P</b><small>ass</small><b>AL</b></span><span class="sr">KITS-Pass AL</span>';
+
+  function renderBar() {
+    const bar = $('#bar');
+    let left = '<div class="hl1"><button class="brand" id="home" title="KITS-Pass AL, zur Startseite">' + WORDMARK + '</button>' +
+      (typeof SCHULLOGO === 'string' && SCHULLOGO ? '<img class="schullogo" src="' + SCHULLOGO + '" alt="Logo der Schule">' : '') + '</div>';
+    let row2 = '';
+    if (S.data) {
+      row2 += '<button class="chip" id="klasseBtn" title="Klasse verwalten">Klasse ' + esc(S.data.klasse.name) +
+        (S.data.klasse.schuljahr ? ', ' + esc(S.data.klasse.schuljahr) : '') + '</button>';
+    }
+    if (S.view === 'pass') row2 += passPicker();
+    if (S.locked) row2 += '<span class="chip lockedchip">Klasse ' + esc(S.locked.env.klasse.name) + ', gesperrt</span>';
+    else row2 += '<div class="klasse">' + (S.data ? saveState() : '<span class="save view"><span class="dot"></span>Nur ansehen, ohne Klasse</span>') + '</div>';
+    let right = '';
+    if (S.view === 'pass') right += '<button class="iconbtn" id="printBtn" aria-label="Drucken" title="Drucken">' + PRINTER + '</button>';
+    right += '<details class="menu" id="menu"><summary class="iconbtn" id="menuBtn" aria-label="Menü und App-Einstellungen" title="Menü und App-Einstellungen">' + GEAR + '</summary>' +
+      '<div class="menu-list" role="menu">' +
+      '<p class="mh">Klasse</p>' +
+      '<button data-act="new">Neue Klasse anlegen</button>' +
+      '<button data-act="open">Klassendatei öffnen</button>' +
+      '<button data-act="home">Klasse oder Pass wechseln</button>' +
+      (S.data ? '<p class="mh">Speichern und weitergeben</p>' +
+        (HAS_FS ? '<button data-act="saveas">Klassendatei speichern unter …</button>' : '') +
+        '<button data-act="export">Kopie herunterladen</button>' +
+        '<button data-act="merge">Mit anderer Klassendatei zusammenführen</button>' : '') +
+      '<hr><button data-act="settings">App-Einstellungen …<small>Darstellung, Töne, KI</small></button>' +
+      '</div></details>';
+    bar.innerHTML = '<div class="hl">' + left + '<div class="hl2">' + row2 + '</div></div><div class="hr">' + right + '</div>';
+  }
+
+  function passPicker() {
+    const cur = passById(S.passId);
+    let h = '<div class="passpick" id="passpick"><button class="passcur" id="passcur" aria-haspopup="true" aria-expanded="false" title="Andere Pässe ansehen">' +
+      '<span>' + esc(cur.label) + '</span><small>' + esc(cur.code) + '</small>' + miniBar(cur.id) + CHEV_DOWN + '</button>' +
+      '<div class="passmenu"><div class="pm-box" role="menu" aria-label="Pass wechseln"><p class="pm-h">Was ist in den anderen Zyklen möglich?</p>';
+    PASSES.forEach(function (p) {
+      const n = PASS_IDS[p.id].length;
+      const pr = S.data ? K.progress(PASS_IDS[p.id], S.data) : null;
+      h += '<button class="pm-i' + (p.id === S.passId ? ' cur' : '') + '" role="menuitem" data-pass="' + p.id + '"' + (p.id === S.passId ? ' aria-current="true"' : '') + '>' +
+        '<span class="zz">' + esc(p.code) + '</span><span><span class="pl">' + esc(p.label) + '</span><small>' + n + ' Kompetenzen' +
+        (pr ? ', ' + pr.gefestigt + ' gefestigt' : '') + '</small></span>' + (S.data ? miniBar(p.id) : '<span></span>') + '</button>';
+    });
+    return h + '</div></div></div>';
+  }
+
+  function saveState() {
+    const ent = indexEntry(S.data.id);
+    if (S.file === 'connected') {
+      return '<span class="save" title="Jede Änderung wird automatisch in «' + esc(S.fileName) + '» gespeichert."><span class="dot"></span>Gespeichert' +
+        (S.fileSaved ? ', ' + fmtTime(S.fileSaved) : '') + '</span>';
+    }
+    if (S.file === 'reconnect') {
+      return '<span class="save warn" title="Nach einem Neustart des Browsers braucht KPAL einmal deine Erlaubnis, um in «' + esc(S.fileName) + '» zu speichern.">' +
+        '<span class="dot"></span><button class="linkbtn" id="reconnect">Klassendatei wieder verbinden</button></span>';
+    }
+    if (S.file === 'error') {
+      return '<span class="save err" title="' + esc((S.fileErr || '') + ' Im Browser ist alles gespeichert.') + '"><span class="dot"></span>Datei nicht gespeichert. ' +
+        (HAS_FS ? '<button class="linkbtn" data-act="saveas">Neu speichern</button>' : '<button class="linkbtn" data-act="export">Kopie herunterladen</button>') + '</span>';
+    }
+    const days = daysSince(ent.lastExport);
+    const backup = ent.lastExport ? (days === 0 ? 'Letzte Kopie heute.' : 'Letzte Kopie vor ' + days + (days === 1 ? ' Tag.' : ' Tagen.')) : 'Noch keine Kopie.';
+    return '<span class="save warn" title="Nur in diesem Browser gespeichert. ' + backup + ' Speichere die Klassendatei, damit nichts verloren geht."><span class="dot"></span>Nur im Browser. ' +
+      (HAS_FS ? '<button class="linkbtn" data-act="saveas">Klassendatei speichern</button>' : '<button class="linkbtn" data-act="export">Kopie herunterladen</button>') + '</span>';
+  }
+
+  function renderTabs() { /* Reiterzeile ersetzt durch Pass-Auswahl im Kopf */ }
+
+  function renderStart() {
+    const idx = classIndex();
+    let h = '<div class="start"><h1>KITS-Pass</h1><p class="lead">Die Kompetenzen der fünf KITS-Pässe der Stadt Zürich, mit allen Tipps und Links. ' +
+      'Markiere über das Schuljahr, woran deine Klasse gearbeitet hat, und gib den Stand bei der Übergabe weiter.</p>';
+    h += '<div class="startgrid"><div class="panel"><h2>Klasse</h2>';
+    if (idx.length) {
+      h += '<p>Deine Klassen in diesem Browser.</p>' + classListHtml();
+    } else {
+      h += '<p>Lege deine Klasse an oder öffne die Klassendatei, die du bekommen hast. Ohne Klasse kannst du die Pässe nur ansehen.</p>';
+    }
+    h += '<div class="actions"><button class="btn primary" data-act="new">Neue Klasse anlegen</button><button class="btn" data-act="open">Klassendatei öffnen</button></div></div>';
+    h += '<div class="panel"><h2>Pass wählen</h2><p>' + (S.data ? 'Mit welchem Pass arbeitet die Klasse ' + esc(S.data.klasse.name) + '?' : 'Ohne Klasse öffnet sich der Pass nur zum Ansehen.') + '</p><ul class="passes">' +
+      PASSES.map(function (p) {
+        const n = PASS_IDS[p.id].length;
+        let right = '';
+        if (S.data) {
+          const pr = K.progress(PASS_IDS[p.id], S.data);
+          right = '<span class="ps">' + pr.gefestigt + ' gefestigt<br>' + pr.bearbeitet + ' bearbeitet</span>';
+        }
+        return '<li><button class="passbtn" data-open-pass="' + p.id + '"><span class="zz">' + esc(p.code) + '</span>' +
+          '<span><span class="pl">' + esc(p.label) + '</span><span class="ps">' + n + ' Kompetenzen</span></span>' + right + '</button></li>';
+      }).join('') + '</ul></div></div></div>';
+    $('#main').innerHTML = h;
+  }
+
+  function blocksHtml(blocks) {
+    return blocks.map(function (b) {
+      if (b.type === 'html') return '<div class="html">' + b.html + '</div>';
+      return '<ul class="links">' + b.items.map(function (l) {
+        return '<li><a href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>' +
+          (l.meta ? '<span class="meta">' + esc(l.meta) + '</span>' : '') +
+          (host(l.href) ? '<span class="host">' + esc(host(l.href)) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }).join('');
+  }
+
+  function sinceText(id) {
+    const e = entryOf(id);
+    let t = e && e.s ? WORD[e.s] + ' seit ' + fmtDate(e.t) : '';
+    if (S.kind && S.data) {
+      const c = K.getStatus(S.data, id);
+      t += (t ? '. ' : '') + 'Klasse: ' + WORD[c];
+    }
+    return t;
+  }
+
+  function kidSegs(kidId, kidName, id) {
+    const s = K.getKindStatus(S.data, kidId, id);
+    return '<span class="seg" role="group" aria-label="' + esc(kidName) + '">' + [0, 1, 2].map(function (v) {
+      return '<button type="button" class="sg s' + v + '" data-ks="' + kidId + '" data-c="' + id + '" data-s="' + v + '" aria-pressed="' + (s === v) +
+        '" title="' + esc(kidName) + ': ' + WORD[v] + '" aria-label="' + esc(kidName) + ': ' + WORD[v] + '">' + ICON[v] + '</button>';
+    }).join('') + '</span>';
+  }
+
+  function gridHtml(it) {
+    const list = kids();
+    if (!list.length) {
+      return '<div class="kgrid" id="kg-' + it.id + '"><p>Für diese Klasse sind noch keine Kinder erfasst.</p>' +
+        '<button class="btn small" data-act="kinder">Kinder hinzufügen</button></div>';
+    }
+    const sm = K.kindSummary(S.data, it.id);
+    return '<div class="kgrid" id="kg-' + it.id + '">' +
+      '<div class="kg-head"><b>Kinder bei ' + esc(it.nr) + '</b><span class="kg-sum">' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen</span>' +
+      '<span class="kg-all">Alle Kinder: ' + [0, 1, 2].map(function (v) {
+        return '<button type="button" class="btn small sbtn s' + v + '" data-kall="' + it.id + '" data-s="' + v + '">' + ICON[v] + WORD[v] + '</button>';
+      }).join('') + '</span></div>' +
+      '<div class="kg-list">' + list.map(function (k) {
+        const v = K.getKindStatus(S.data, k.id, it.id);
+        return '<div class="kr s' + v + '"><span class="kn">' + esc(k.name) + '</span>' + kidSegs(k.id, k.name, it.id) + '</div>';
+      }).join('') + '</div></div>';
+  }
+
+  function rowHtml(it) {
+    const s = statusOf(it.id);
+    const hasTip = it.tip && it.tip.length > 0;
+    const open = hasTip && (S.allOpen || S.open.has(it.id));
+    const showKids = !!S.data && !S.kind;
+    const gridOpen = showKids && S.grid.has(it.id);
+    const sug = S.kind ? undefined : S.sug.get(it.id);
+    const sugHtml = sug === undefined ? '' : '<div class="sugnote"><b>Vorschlag der KI.</b> ' + esc(sug || 'Diese Kompetenz passt zu eurer Beschreibung.') +
+      '<div class="sug-act">' + (S.data ? '<button class="btn small sbtn s1" data-sug-set="' + it.id + '" data-s="1">' + ICON[1] + 'Klasse: bearbeitet</button>' +
+        '<button class="btn small sbtn s2" data-sug-set="' + it.id + '" data-s="2">' + ICON[2] + 'Klasse: gefestigt</button>' +
+        '<button class="btn small" data-kids-open="' + it.id + '">Einzelne Kinder</button>' : '') +
+      '<button class="btn small" data-sug-no="' + it.id + '">Passt nicht</button></div></div>';
+    let sum = '';
+    if (showKids && kids().length) {
+      const sm = K.kindSummary(S.data, it.id);
+      if (sm.gefestigt || sm.bearbeitet) sum = '<span class="ksum">Kinder: ' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen</span>';
+    }
+    const who = curKid();
+    let textEl;
+    if (showKids) {
+      textEl = '<button class="ktext" data-open="' + it.id + '" aria-expanded="' + gridOpen + '" aria-controls="kg-' + it.id + '" title="Kinder bei dieser Kompetenz eintragen">' +
+        '<span class="nr">' + esc(it.nr) + '</span>' + esc(it.text) + '</button>';
+    } else if (hasTip) {
+      textEl = '<button class="ktext" data-tip="' + it.id + '" aria-expanded="' + open + '" title="Tipps auf- oder zuklappen"><span class="nr">' + esc(it.nr) + '</span>' + esc(it.text) + '</button>';
+    } else {
+      textEl = '<p><span class="nr">' + esc(it.nr) + '</span>' + esc(it.text) + '</p>';
+    }
+    return '<li class="k s' + s + (sug !== undefined ? ' sug' : '') + '" data-id="' + it.id + '">' +
+      '<button class="stamp s' + s + '" data-cycle="' + it.id + '" aria-label="' + (who ? esc(who.name) + ', ' : '') + 'Kompetenz ' + it.nr + ': ' + WORD[s] + '. Klicken zum Ändern.">' + ICON[s] + '</button>' +
+      '<div class="kt">' + textEl + '<span class="since">' + esc(sinceText(it.id)) + '</span>' + sum + sugHtml + '</div>' +
+      '<div class="kbtns">' +
+      (showKids ? '<button class="person" data-open="' + it.id + '" aria-expanded="' + gridOpen + '" aria-controls="kg-' + it.id + '" aria-label="Einzelne Kinder bei ' + it.nr + '" title="Einzelne Kinder">' + PERSON + '</button>' : '') +
+      '<button class="plus' + (hasTip ? '' : ' none') + '" data-tip="' + it.id + '" aria-expanded="' + open + '" aria-label="Tipps zu ' + it.nr + (open ? ' zuklappen' : ' aufklappen') + '"' + (hasTip ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + PLUS + '</button>' +
+      '</div>' +
+      (hasTip ? '<div class="tip" id="tip-' + it.id + '"' + (open ? '' : ' hidden') + '>' + blocksHtml(it.tip) + '</div>' : '') +
+      (gridOpen ? gridHtml(it) : '') +
+      '</li>';
+  }
+
+  function matches(it) {
+    if (S.filter === 'vorschlag') { if (!S.sug.has(it.id)) return false; }
+    else if (S.data && S.filter !== 'alle') {
+      const s = statusOf(it.id);
+      if (WORD[s] !== S.filter) return false;
+    }
+    if (S.query) {
+      const q = S.query.toLowerCase();
+      const hay = (it.nr + ' ' + it.text + ' ' + JSON.stringify(it.tip).replace(/<[^>]+>/g, ' ')).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+
+  function subAnchor(p, sub, i, j) { return 'b' + p.id + '-' + i + '-' + j; }
+
+  function renderPass() {
+    const p = passById(S.passId);
+    const vo = !S.data;
+    let toc = '<nav class="toc" aria-label="Übersicht"><div class="toc-h"><span>Übersicht</span><button class="tocbtn" id="tocToggle" aria-expanded="' + !S.tocClosed +
+      '" aria-label="' + (S.tocClosed ? 'Übersicht ausklappen' : 'Übersicht einklappen') + '" title="' + (S.tocClosed ? 'Übersicht ausklappen' : 'Übersicht einklappen') + '">' + CHEV_LEFT + '</button></div>';
+    if (S.data) {
+      const list = kids();
+      if (S.kind && !curKid()) S.kind = null;
+      if (list.length) {
+        toc += '<div class="toc-kids"><button class="kv' + (!S.kind ? ' cur' : '') + '" data-kview=""' + (!S.kind ? ' aria-current="true"' : '') + '>Ganze Klasse</button>' +
+          '<details class="toc-kd"' + (S.kidsOpen === false ? '' : ' open') + '><summary>Kinder (' + list.length + ')</summary>' +
+          list.map(function (k) {
+            const pr = K.progressKind(PASS_IDS[p.id], S.data, k.id);
+            return '<button class="kv' + (S.kind === k.id ? ' cur' : '') + '" data-kview="' + k.id + '"' + (S.kind === k.id ? ' aria-current="true"' : '') + '><span>' + esc(k.name) + '</span><span class="n" data-kprog="' + k.id + '">' + pr.gefestigt + '/' + pr.total + '</span></button>';
+          }).join('') + '</details></div>';
+      } else {
+        toc += '<div class="toc-kids"><button class="linkbtn" data-act="kinder">Kinder hinzufügen</button></div>';
+      }
+    }
+    let body = '';
+    let visible = 0;
+    p.sections.forEach(function (sec, i) {
+      if (sec.kind === 'extra') {
+        toc += '<a class="t2" href="#b' + p.id + '-' + i + '">' + esc(sec.title) + '</a>';
+        body += '<section class="bereich extra" id="b' + p.id + '-' + i + '"><h2>' + esc(sec.title) + '</h2>' + blocksHtml(sec.blocks) +
+          sec.groups.map(function (g) { return '<details class="group"><summary>' + esc(g.title) + '</summary><div class="tip-like">' + blocksHtml(g.blocks) + '</div></details>'; }).join('') +
+          '</section>';
+        return;
+      }
+      let secBody = '', secToc = '';
+      sec.subs.forEach(function (sub, j) {
+        const items = sub.items.filter(matches);
+        if (!items.length && (S.query || S.filter !== 'alle')) return;
+        visible += items.length;
+        const ids = sub.items.map(function (x) { return x.id; });
+        const pr = S.data ? progressOf(ids) : null;
+        secToc += '<a class="t3" href="#' + subAnchor(p, sub, i, j) + '"><span>' + esc(sub.title) + '</span>' +
+          (pr ? '<span class="n" data-subprog="' + subAnchor(p, sub, i, j) + '">' + pr.gefestigt + '/' + pr.total + '</span>' : '') + '</a>';
+        secBody += '<div class="sub" id="' + subAnchor(p, sub, i, j) + '" data-ids="' + ids.join(' ') + '"><h3>' + esc(sub.title) + '</h3>' +
+          (sub.blocks.length ? '<div class="tip">' + blocksHtml(sub.blocks) + '</div>' : '') +
+          '<ol class="komp">' + items.map(rowHtml).join('') + '</ol></div>';
+      });
+      if (!secBody) return;
+      toc += '<a class="t2" href="#b' + p.id + '-' + i + '">' + esc(sec.title) + '</a>' + secToc;
+      body += '<section class="bereich" id="b' + p.id + '-' + i + '"><h2>' + esc(sec.title) + '</h2>' + blocksHtml(sec.blocks) + secBody + '</section>';
+    });
+    toc += '</nav>';
+    if (!visible) body = '<div class="empty">Keine Kompetenz passt zu diesem Filter.' + (S.query ? ' Suche: «' + esc(S.query) + '».' : '') + '</div>' + body;
+
+    const kid = curKid();
+    let head = '<div class="printhead">' + (S.data ? 'Klasse ' + esc(S.data.klasse.name) + (S.data.klasse.schuljahr ? ', Schuljahr ' + esc(S.data.klasse.schuljahr) : '') + '. ' : '') +
+      (kid ? 'Kind: ' + esc(kid.name) + '. ' : '') + 'Stand vom ' + fmtDate(nowIso()) + '. Zeichen: Kreuz offen, Welle bearbeitet, Haken gefestigt.</div>';
+    head += '<div class="passhead"><p class="z">' + esc(p.zyklus) + '</p><div class="ph-row"><h1>' + esc(p.title) + '</h1>' +
+      '<button class="morebtn" id="headMore" aria-expanded="' + S.headOpen + '" aria-controls="phMore">' + (S.headOpen ? 'weniger' : 'mehr') + CHEV_DOWN + '</button></div>' +
+      '<div class="ph-more" id="phMore"' + (S.headOpen ? '' : ' hidden') + '>' +
+      '<p class="lead">' + esc(p.lead) + '</p><div class="intro">' + blocksHtml(p.intro) + '</div>' +
+      '<p class="source">Text, Tipps und Links von der Seite der Stadt Zürich, Stand ' + esc(STAND) + '. ' +
+      (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">Originalseite öffnen</a>' : '') + '</p></div></div>';
+    if (kid) {
+      head += '<div class="kidnote"><span><b>Pass von ' + esc(kid.name) + '.</b> Kreuz, Welle und Haken gelten jetzt nur für ' + esc(kid.name) + '.</span>' +
+        '<button class="btn small" data-kview="">Zur ganzen Klasse</button></div>';
+    }
+    if (vo) {
+      head += '<div class="viewnote"><span>Du siehst den Pass ohne Klasse. Um zu markieren, woran ihr gearbeitet habt, lege eine Klasse an oder öffne eine Klassendatei.</span>' +
+        '<span class="actions"><button class="btn primary small" data-act="new">Neue Klasse anlegen</button><button class="btn small" data-act="open">Klassendatei öffnen</button></span></div>';
+    }
+    head += '<div class="overview">' + (vo ? '' : '<div class="bigbar" id="bigbar"></div><div class="counts" id="counts"></div>') +
+      '<div class="tools">' +
+      (vo ? '' : '<div class="filter" role="group" aria-label="Filter">' + ['alle', 'offen', 'bearbeitet', 'gefestigt'].map(function (f) {
+        return '<button data-filter="' + f + '" aria-pressed="' + (S.filter === f) + '">' + f.charAt(0).toUpperCase() + f.slice(1) + '</button>';
+ }).join('') + (S.sug.size && !kid ? '<button class="kif" data-filter="vorschlag" aria-pressed="' + (S.filter === 'vorschlag') + '">KI-Vorschläge (' + S.sug.size + ')</button>' : '') + '</div>') +
+      '<input class="search" id="search" type="search" placeholder="In Kompetenzen und Tipps suchen" value="' + esc(S.query) + '" aria-label="Suchen">' +
+      '<button class="btn small" id="allTips">' + (S.allOpen ? 'Alle Tipps zuklappen' : 'Alle Tipps aufklappen') + '</button>' +
+      '</div></div>';
+
+    $('#main').innerHTML = '<div class="layout' + (vo ? ' view-only' : '') + (kid ? ' kid-view' : '') + (S.tocClosed ? ' toc-closed' : '') + '">' + toc + '<div>' + head + body + '</div></div>';
+    updateProgress();
+  }
+
+  function updateRow(id, pressed) { replaceRow(id, pressed); }
+
+  function replaceRow(id, pressed) {
+    const li = document.querySelector('.k[data-id="' + id + '"]');
+    if (!li) return;
+    let sel = null;
+    const a = document.activeElement;
+    if (a && li.contains(a)) {
+      if (a.dataset.ks) sel = '[data-ks="' + a.dataset.ks + '"][data-s="' + a.dataset.s + '"]';
+      else if (a.dataset.kall) sel = '[data-kall="' + a.dataset.kall + '"][data-s="' + a.dataset.s + '"]';
+      else sel = '.' + a.className.split(' ')[0];
+    }
+    const tmp = document.createElement('ol');
+    tmp.innerHTML = rowHtml(ITEMS[id].item);
+    const neu = tmp.firstChild;
+    li.replaceWith(neu);
+    if (pressed) neu.querySelector('.stamp').classList.add('press');
+    if (sel) { const f = neu.querySelector(sel); if (f) f.focus(); }
+  }
+
+  function updateProgress() {
+    if (!S.data) return;
+    if (S.view === 'pass') {
+      const pr = progressOf(PASS_IDS[S.passId]);
+      const bb = $('#bigbar');
+      const kid = curKid();
+      if (bb) {
+        bb.innerHTML = '<i class="g" style="width:' + (pr.gefestigt / pr.total * 100) + '%"></i><i class="y" style="width:' + (pr.bearbeitet / pr.total * 100) + '%"></i>';
+        $('#counts').innerHTML = '<span class="cwho">' + (kid ? esc(kid.name) : 'Ganze Klasse') + '</span>' +
+          '<span><b>' + pr.gefestigt + '</b> gefestigt</span><span><b>' + pr.bearbeitet + '</b> bearbeitet</span><span><b>' + pr.offen + '</b> offen</span><span>von ' + pr.total + ' Kompetenzen</span>';
+      }
+      document.querySelectorAll('[data-subprog]').forEach(function (el) {
+        const sub = document.getElementById(el.getAttribute('data-subprog'));
+        if (!sub) return;
+        const ids = sub.getAttribute('data-ids').split(' ');
+        const p2 = progressOf(ids);
+        el.textContent = p2.gefestigt + '/' + p2.total;
+      });
+      const t = document.querySelector('#passcur .mini');
+      if (t) t.outerHTML = miniBar(S.passId);
+      document.querySelectorAll('[data-kprog]').forEach(function (el) {
+        const pk = K.progressKind(PASS_IDS[S.passId], S.data, el.getAttribute('data-kprog'));
+        el.textContent = pk.gefestigt + '/' + pk.total;
+      });
+    }
+  }
+
+  function refreshAll() {
+    renderBar();
+    if (S.view === 'locked') { renderLocked(); return; }
+    if (S.view === 'pass') { const y = window.scrollY; renderPass(); window.scrollTo(0, y); }
+    else if (S.view === 'klasse') { const y = window.scrollY; renderKlasse(); window.scrollTo(0, y); }
+    else renderStart();
+  }
+
+  function setBodyView() {
+    document.body.classList.toggle('view-klasse', S.view === 'klasse' || S.view === 'locked');
+    if ((S.view === 'klasse' || S.view === 'locked') && S.kiOpen) toggleKI(false);
+  }
+
+  function showLocked() {
+    S.view = 'locked';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    setBodyView(); renderBar(); renderLocked();
+    window.scrollTo(0, 0);
+    const i = $('#unlockPw'); if (i) i.focus();
+  }
+
+  function renderLocked() {
+    const e = S.locked.env;
+    $('#main').innerHTML = '<div class="manage lockpage"><h1>Klasse «' + esc(e.klasse.name) + '» ist gesperrt</h1>' +
+      '<div class="panel lockpanel"><p>Die Daten dieser Klasse sind verschlüsselt. Gib das Passwort der Klasse ein, um weiterzuarbeiten.</p>' +
+      '<label for="unlockPw">Passwort</label><input type="password" id="unlockPw" autocomplete="current-password">' +
+      '<div class="err" id="unlockErr" hidden></div>' +
+      '<div class="actions"><button class="btn primary" id="unlockBtn">Entsperren</button><button class="btn" data-act="home">Andere Klasse wählen</button></div>' +
+      '<h3>Passwort vergessen?</h3><p class="small">Das Passwort lässt sich nicht zurücksetzen. Ohne Passwort kann niemand die Daten öffnen, auch die Schule nicht. ' +
+      'Du kannst die Klasse aus diesem Browser entfernen und neu beginnen.</p>' +
+      '<div class="actions"><button class="btn danger" id="lockedDel">Klasse aus diesem Browser entfernen</button></div></div></div>';
+  }
+
+  async function tryUnlock() {
+    const inp = $('#unlockPw'), btn = $('#unlockBtn'), err = $('#unlockErr');
+    if (!inp.value) { inp.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Prüfe …';
+    try { await unlockCurrent(inp.value); toast('Klasse entsperrt.'); }
+    catch (e) {
+      err.textContent = 'Das Passwort stimmt nicht.'; err.hidden = false; tone('warn');
+      btn.disabled = false; btn.textContent = 'Entsperren'; inp.select();
+    }
+  }
+
+  function showStart() {
+    S.view = 'start'; S.locked = null;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    setBodyView(); renderBar(); renderStart();
+    window.scrollTo(0, 0);
+  }
+
+  function showPass(id) {
+    if (S.locked) { showLocked(); return; }
+    S.view = 'pass'; S.passId = id;
+    lsSet('kpal.lastPass', id);
+    if (S.data && S.data.activePass !== id) { S.data = Object.assign({}, S.data, { activePass: id }); saveLocal(); }
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    setBodyView(); renderBar(); renderPass();
+    window.scrollTo(0, 0);
+    if (S.kiOpen) renderKILog();
+  }
+
+  function showKlasse() {
+    if (S.locked) { showLocked(); return; }
+    S.view = 'klasse';
+    if (location.hash !== '#klasse') history.replaceState(null, '', '#klasse');
+    setBodyView(); renderBar(); renderKlasse();
+    window.scrollTo(0, 0);
+  }
+
+  function classListHtml() {
+    const idx = classIndex();
+    if (!idx.length) return '';
+    return '<ul class="classes">' + idx.map(function (c) {
+      const cur = S.data && S.data.id === c.id;
+      return '<li class="' + (cur ? 'cur' : '') + '"><div class="grow"><div class="cn">' + esc(c.name) + (c.schuljahr ? ', ' + esc(c.schuljahr) : '') + '</div>' +
+        '<div class="cm">' + (c.enc ? 'verschlüsselt, ' : '') + (c.fileName ? 'Datei «' + esc(c.fileName) + '»' : 'nur im Browser') + ', geändert am ' + fmtDate(c.updated) + '</div></div>' +
+        (cur ? '<span class="cm">ausgewählt</span>' : '<button class="btn small" data-load="' + esc(c.id) + '">' + (c.enc ? 'Entsperren' : 'Auswählen') + '</button>') + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderKlasse() {
+    const d = S.data;
+    const back = d && d.activePass && passById(d.activePass)
+      ? '<p class="back"><button class="linkbtn" data-open-pass="' + d.activePass + '">Zurück zum Pass «' + esc(passById(d.activePass).label) + '»</button></p>' : '';
+    let h = '<div class="manage">' + back + '<h1>Klasse verwalten</h1>';
+    if (!d) {
+      h += '<div class="panel"><h2>Keine Klasse ausgewählt</h2><p>Lege eine Klasse an oder öffne eine Klassendatei.</p>' + classListHtml() +
+        '<div class="actions"><button class="btn primary" data-act="new">Neue Klasse anlegen</button><button class="btn" data-act="open">Klassendatei öffnen</button></div></div></div>';
+      $('#main').innerHTML = h; return;
+    }
+    const list = kids();
+    const opts = PASSES.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === d.activePass ? ' selected' : '') + '>' + esc(p.label) + ' (' + esc(p.code) + ')</option>';
+    }).join('');
+    h += '<div class="mgrid">';
+    /* Klasse */
+    h += '<section class="panel" aria-labelledby="mk-h"><h2 id="mk-h">Klasse</h2>' +
+      '<div class="form"><label for="kl-name">Name der Klasse</label><input id="kl-name" maxlength="40" value="' + esc(d.klasse.name) + '">' +
+      '<label for="kl-jahr">Schuljahr</label><input id="kl-jahr" maxlength="20" value="' + esc(d.klasse.schuljahr) + '">' +
+      '<label for="kl-pass">Mit welchem Pass arbeitet die Klasse?</label><select id="kl-pass">' + opts + '</select>' +
+      '<div class="err" id="kl-err" hidden></div>' +
+      '<div class="actions"><button class="btn primary" id="klSave">Änderungen speichern</button></div></div>' +
+      '<h3>Klassendatei</h3><p class="small">' + (S.file === 'connected' ? 'Jede Änderung wird automatisch in «' + esc(S.fileName) + '» gespeichert.'
+        : S.fileName ? 'Verbunden mit «' + esc(S.fileName) + '».' : 'Noch keine Klassendatei, nur in diesem Browser gespeichert.') + '</p>' +
+      '<div class="actions">' + (HAS_FS ? '<button class="btn" data-act="saveas">Klassendatei speichern unter …</button>' : '') +
+      '<button class="btn" data-act="export">Kopie herunterladen</button><button class="btn" data-act="merge">Mit anderer Klassendatei zusammenführen</button></div>' +
+      '<h3>Verschlüsselung</h3>' + (S.key
+        ? '<p class="small encinfo">Die Daten dieser Klasse sind mit einem Passwort verschlüsselt, im Browser und in der Klassendatei.</p>' +
+          '<div class="actions"><button class="btn" id="lockBtn">Jetzt sperren</button><button class="btn" id="pwChange">Passwort ändern</button></div>'
+        : '<p class="small encinfo">Noch nicht verschlüsselt. Sobald du das erste Kind erfasst, setzt du ein Passwort, und KPAL verschlüsselt alle Daten der Klasse.</p>' +
+          '<div class="actions"><button class="btn" id="encNow">Jetzt verschlüsseln</button></div>') +
+      '<h3>Andere Klasse</h3><div class="actions"><button class="btn" data-act="new">Neue Klasse anlegen</button><button class="btn" data-act="open">Klassendatei öffnen</button><button class="btn" data-act="home">Klasse wechseln</button></div>' +
+      '<h3>Aus diesem Browser entfernen</h3><p class="small">Die Klasse verschwindet aus diesem Browser. ' +
+      (S.fileName ? 'Die Klassendatei bleibt erhalten.' : 'Es gibt keine Klassendatei. Lade vorher eine Kopie herunter, sonst ist der Stand weg.') + '</p>' +
+      '<div class="actions"><button class="btn danger" id="klDel">Klasse entfernen</button></div></section>';
+    /* Kinder */
+    h += '<section class="panel" aria-labelledby="mc-h"><h2 id="mc-h">Kinder (' + list.length + ')</h2>' +
+      '<p class="small">Die Namen bleiben in der Klassendatei und in diesem Browser. Sie gehen nie an eine KI. Der Stand neben dem Namen zählt alle Pässe zusammen.</p>';
+    if (list.length) {
+      h += '<ul class="kidrows">' + list.map(function (k) {
+        const pr = K.progressKind(ALL_IDS, d, k.id);
+        const stand = pr.gefestigt + ' gefestigt, ' + pr.bearbeitet + ' bearbeitet';
+        return '<li><input value="' + esc(k.name) + '" data-kren="' + k.id + '" aria-label="Name ändern: ' + esc(k.name) + '" maxlength="60">' +
+          '<span class="kstand" title="Stand in allen Pässen zusammen">' + stand + '</span>' +
+          '<button class="btn small" data-kexp="' + k.id + '" title="Für einen Klassenwechsel oder wenn ein Kind eine Klasse überspringt">Exportieren</button>' +
+          '<button class="btn small danger" data-kdel="' + k.id + '">Entfernen</button></li>';
+      }).join('') + '</ul>';
+    } else h += '<p>Noch keine Kinder erfasst.</p>';
+    h += '<label for="kadd">Kinder hinzufügen</label><textarea id="kadd" rows="3" placeholder="Ein Name pro Zeile. Du kannst auch eine ganze Liste einfügen."></textarea>' +
+      '<div class="actions"><button class="btn" id="kaddBtn">Hinzufügen</button></div>' +
+      '<h3>Kind aus einer anderen Klasse</h3><p class="small">Kommt ein Kind aus einer anderen Klasse, übernimmst du seine Datei hier. Der Stand im KITS-Pass kommt mit.</p>' +
+      '<div class="actions"><button class="btn" id="kImport">Kind aus Datei übernehmen …</button></div></section>';
+    h += '</div></div>';
+    $('#main').innerHTML = h;
+  }
+
+  function saveKlasseForm() {
+    const name = $('#kl-name').value.trim();
+    if (!name) { const er = $('#kl-err'); er.textContent = 'Gib der Klasse einen Namen.'; er.hidden = false; return; }
+    S.data = Object.assign({}, S.data, { klasse: { name: name, schuljahr: $('#kl-jahr').value.trim() }, activePass: $('#kl-pass').value, updated: nowIso() });
+    persist(); refreshAll();
+    toast('Klasse gespeichert.');
+  }
+
+  function removeClass(id, name, hasFile) {
+    const d0 = id ? { id: id, klasse: { name: name } } : S.data;
+    const fileName = id ? indexEntry(id).fileName : S.fileName;
+    confirmDlg('Klasse aus diesem Browser entfernen?',
+      'Die Klasse «' + esc(d0.klasse.name) + '» verschwindet aus diesem Browser. ' +
+      (fileName ? 'Die Klassendatei «' + esc(fileName) + '» bleibt erhalten.' : 'Es gibt keine Klassendatei. Lade vorher eine Kopie herunter, sonst ist der Stand weg.'),
+      'Entfernen', async function () {
+        try { LS.removeItem('kpal.class.' + d0.id); } catch (er) { /* */ }
+        lsSet('kpal.classes', classIndex().filter(function (c) { return c.id !== d0.id; }));
+        try { LS.removeItem('kpal.current'); } catch (er) { /* */ }
+        await idbDel(d0.id);
+        S.data = null; S.handle = null; S.file = 'none'; S.fileName = ''; S.key = null; S.salt = null; S.iter = null; S.locked = null;
+        resetView();
+        showStart();
+        toast('Klasse entfernt.');
+      }, 'warn');
+  }
+
+  async function addKidsFromBox() {
+    const box = $('#kadd');
+    const names = box.value.split(/\r?\n|;/).filter(function (n) { return n.trim(); });
+    if (!names.length) { box.focus(); return; }
+    if (!S.key && !(await ensureEncrypted())) { warnToast('Ohne Passwort wurden keine Kinder gespeichert.'); return; }
+    const r = K.addKinder(S.data, names, nowIso());
+    S.data = r.data; persist(); renderKlasse();
+    toast(r.added.length + (r.added.length === 1 ? ' Kind' : ' Kinder') + ' hinzugefügt.');
+    $('#kadd').focus();
+  }
+
+  function removeKid(btn) {
+    if (btn.dataset.sure !== '1') {
+      btn.dataset.sure = '1'; btn.textContent = 'Wirklich entfernen?';
+      setTimeout(function () { if (btn.isConnected) { btn.dataset.sure = ''; btn.textContent = 'Entfernen'; } }, 4000);
+      return;
+    }
+    const k = kids().find(function (x) { return x.id === btn.dataset.kdel; });
+    S.data = K.removeKind(S.data, btn.dataset.kdel, nowIso());
+    if (S.kind === btn.dataset.kdel) S.kind = null;
+    persist(); renderKlasse();
+    toast((k ? k.name : 'Das Kind') + ' ist entfernt, mit seinem Stand.');
+  }
+
+  /* Ein Kind exportieren: nur mit deutlicher Warnung */
+  function exportKidDlg(kidId) {
+    const k = kids().find(function (x) { return x.id === kidId; });
+    if (!k) return;
+    openDlg('<h2 class="warnh">Achtung: sensible Daten</h2>' +
+      sensibelHtml('Diese Datei enthält den Namen von «' + esc(k.name) + '» und den Stand im KITS-Pass aus der Klasse «' + esc(S.data.klasse.name) + '».') +
+      '<p>Die Datei wird mit einem eigenen Passwort verschlüsselt. Die neue Lehrperson braucht dieses Passwort. Gib es ihr auf einem anderen Weg, nicht zusammen mit der Datei. ' +
+      'Auch dieses Passwort lässt sich nicht zurücksetzen.</p>' +
+      '<label for="kx-1">Passwort für diese Datei (mindestens 8 Zeichen)</label><input type="password" id="kx-1" autocomplete="new-password">' +
+      '<label for="kx-2">Passwort wiederholen</label><input type="password" id="kx-2" autocomplete="new-password">' +
+      '<label class="opt"><input type="checkbox" id="kxOk"><span>Ich habe das gelesen und gebe Datei und Passwort verantwortungsvoll weiter.</span></label>' +
+      '<div class="err" id="kx-err" hidden></div>' +
+      '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="kxGo" disabled>Datei erstellen</button></div>',
+      function (d) {
+        const cb = $('#kxOk', d), go = $('#kxGo', d), p1 = $('#kx-1', d), p2 = $('#kx-2', d), err = $('#kx-err', d);
+        cb.addEventListener('change', function () { go.disabled = !cb.checked; });
+        go.onclick = async function (e) {
+          e.preventDefault();
+          if (!cb.checked) return;
+          let msg = '';
+          if (p1.value.length < 8) msg = 'Das Passwort braucht mindestens 8 Zeichen.';
+          else if (p1.value !== p2.value) msg = 'Die beiden Passwörter sind nicht gleich.';
+          if (msg) { err.textContent = msg; err.hidden = false; return; }
+          go.disabled = true; go.textContent = 'Verschlüssle …';
+          const env = await K.encryptKind(K.exportKind(S.data, kidId, nowIso()), p1.value);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([K.encodeKind(env)], { type: 'application/zip' }));
+          a.download = 'KITS-Pass Kind aus ' + safeName(S.data.klasse.name) + ' ' + today() + '.kpalk';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+          closeDlg();
+          toast('Verschlüsselte Datei für ' + k.name + ' erstellt. Lösche sie, sobald die neue Lehrperson sie übernommen hat.');
+        };
+      }, 'warn');
+  }
+
+  function importKid() {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.kpalk';
+    inp.onchange = async function () {
+      const f = inp.files[0];
+      if (!f) return;
+      let ex;
+      try { ex = await K.decodeKind(new Uint8Array(await f.arrayBuffer())); } catch (e) { warnToast(e.message); return; }
+      if (K.isEncrypted(ex)) {
+        ex = await passwordPrompt({
+          title: 'Datei eines Kindes öffnen', ok: 'Öffnen',
+          text: 'Diese Datei ist verschlüsselt. Gib das Passwort ein, das dir die abgebende Lehrperson genannt hat.',
+          check: function (pw) { return K.decryptKind(ex, pw); }
+        });
+        if (!ex) return;
+      }
+      const n = Object.keys(ex.kstatus).filter(function (id) { return ex.kstatus[id].s > 0; }).length;
+      const exists = kids().some(function (k) { return k.id === ex.kind.id; });
+      confirmDlg('Kind übernehmen?',
+        '«' + esc(ex.kind.name) + '» aus der Klasse «' + esc(ex.herkunft.klasse) + '»' + (ex.herkunft.schuljahr ? ' (' + esc(ex.herkunft.schuljahr) + ')' : '') +
+        ', ' + n + (n === 1 ? ' Markierung' : ' Markierungen') + ' im KITS-Pass. ' +
+        (exists ? 'Das Kind ist schon in dieser Klasse. Der Stand wird ergänzt, die höhere Stufe gilt.' : 'Das Kind kommt neu in die Klasse «' + esc(S.data.klasse.name) + '».'),
+        'Übernehmen', async function () {
+          if (!S.key && !(await ensureEncrypted())) { warnToast('Ohne Passwort wurde das Kind nicht übernommen.'); return; }
+          const r = K.importKind(S.data, ex, nowIso());
+          S.data = r.data; persist(); renderKlasse();
+          toast(ex.kind.name + (r.mode === 'neu' ? ' ist jetzt in der Klasse.' : ': Stand ergänzt.') + ' Lösche die Datei, wenn du sie nicht mehr brauchst.');
+        });
+    };
+    inp.click();
+  }
+
+  /* ---------- Töne ---------- */
+  let audioCtx = null;
+  /* kind: 'warn' für Warnungen (zwei fallende Töne), 'info' für Rückfragen (zwei leise steigende Töne) */
+  function tone(kind, force) {
+    if (!kind || (!force && !lsGet('kpal.sound', true))) return;
+    if (Array.isArray(window.__kpalTones)) window.__kpalTones.push(kind);
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const vol = Math.max(0, Math.min(100, lsGet('kpal.volume', 60))) / 100;
+      const notes = kind === 'warn' ? [[880, 0, 0.14], [622, 0.18, 0.22]] : [[660, 0, 0.12], [880, 0.11, 0.18]];
+      notes.forEach(function (n) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = kind === 'warn' ? 'triangle' : 'sine';
+        o.frequency.value = n[0];
+        const t0 = audioCtx.currentTime + n[1];
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.3 * vol), t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[2]);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + n[2] + 0.03);
+      });
+    } catch (e) { /* ohne Ton weiter */ }
+  }
+
+  /* ---------- Hinweise und Dialoge ---------- */
+  let toastTimer = null;
+  function warnToast(msg) { toast(msg); tone('warn'); }
+  function toast(msg, actLabel, act) {
+    const t = $('#toast');
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (actLabel ? '<button id="toastAct">' + esc(actLabel) + '</button>' : '');
+    t.hidden = false;
+    if (act) $('#toastAct').onclick = act;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actLabel ? 7000 : 4500);
+  }
+  function hideToast() { $('#toast').hidden = true; }
+
+  function openDlg(html, onReady, sound) {
+    const d = $('#dlg');
+    d.innerHTML = '<form method="dialog" class="dlg">' + html + '</form>';
+    d.firstChild.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      const b = d.querySelector('.row .btn.primary'); if (b && !b.disabled) b.click();
+    });
+    d.showModal();
+    tone(sound);
+    if (onReady) onReady(d);
+  }
+  function closeDlg() { const d = $('#dlg'); if (d.open) d.close(); }
+
+  function confirmDlg(title, textHtml, okLabel, onOk, sound) {
+    openDlg('<h2' + (sound === 'warn' ? ' class="warnh"' : '') + '>' + esc(title) + '</h2><p>' + textHtml + '</p><div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="okBtn" value="ok">' + esc(okLabel) + '</button></div>',
+      function (d) { $('#okBtn', d).onclick = function (e) { e.preventDefault(); closeDlg(); onOk(); }; }, sound || 'info');
+  }
+
+  function newClassDlg() {
+    const opts = PASSES.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === (S.passId || lsGet('kpal.lastPass', '')) ? ' selected' : '') + '>' + esc(p.label) + ' (' + esc(p.code) + ')</option>';
+    }).join('');
+    openDlg('<h2>Neue Klasse anlegen</h2><p>Für jede Klasse gibt es eine eigene Klassendatei. Sie begleitet die Klasse vom Kindergarten bis zur Sekundarschule.</p>' +
+      '<label for="nk-name">Name der Klasse</label><input id="nk-name" required maxlength="40" placeholder="z. B. 3b oder Kindergarten Sonnenblume">' +
+      '<label for="nk-jahr">Schuljahr</label><input id="nk-jahr" value="' + esc(schoolYear()) + '" maxlength="20">' +
+      '<label for="nk-pass">Mit welchem Pass arbeitet die Klasse?</label><select id="nk-pass">' + opts + '</select>' +
+      '<label for="nk-kids">Kinder (freiwillig)</label><textarea id="nk-kids" rows="4" placeholder="Ein Name pro Zeile. Danach setzt du ein Passwort, weil die Namen verschlüsselt werden."></textarea>' +
+      '<div class="err" id="nk-err" hidden></div>' +
+      '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="nk-ok">Klasse anlegen</button></div>',
+      function (d) {
+        $('#nk-name', d).focus();
+        $('#nk-ok', d).onclick = async function (e) {
+          e.preventDefault();
+          const name = $('#nk-name', d).value.trim();
+          if (!name) { const er = $('#nk-err', d); er.textContent = 'Gib der Klasse einen Namen.'; er.hidden = false; return; }
+          const pass = $('#nk-pass', d).value;
+          const names = $('#nk-kids', d).value.split(/\r?\n|;/).filter(function (n) { return n.trim(); });
+          S.data = K.newClass({ name: name, schuljahr: $('#nk-jahr', d).value, activePass: pass }, nowIso());
+          resetView(); S.locked = null; S.key = null; S.salt = null; S.iter = null;
+          S.handle = null; S.file = 'local'; S.fileName = ''; S.fileSaved = null; S.fileMod = 0;
+          saveLocal();
+          closeDlg();
+          if (S.view === 'klasse') showKlasse(); else showPass(pass);
+          if (names.length) {
+            if (await ensureEncrypted()) {
+              S.data = K.addKinder(S.data, names, nowIso()).data;
+              persist(); refreshAll();
+            } else warnToast('Ohne Passwort wurden keine Kinder gespeichert. Du kannst sie später eintragen.');
+          }
+          if (HAS_FS) saveFileDlg(); else toast('Klasse angelegt. Lade ab und zu eine Kopie herunter, damit nichts verloren geht.');
+        };
+      });
+  }
+
+  function saveFileDlg() {
+    openDlg('<h2>Wo soll die Klassendatei liegen?</h2><p>Speichere sie am besten im OneDrive oder in einem Teams-Ordner. ' +
+      'KPAL speichert danach jede Änderung automatisch in diese Datei. Arbeitet ihr zu zweit an der Klasse, legt die Datei in einen gemeinsamen Ordner.</p>' +
+      '<div class="row"><button class="btn" value="cancel">Später</button><button class="btn primary" id="sf-ok">Klassendatei speichern …</button></div>',
+      function (d) { $('#sf-ok', d).onclick = async function (e) { e.preventDefault(); closeDlg(); await pickSaveFile(); }; }, 'info');
+  }
+
+  /* ---------- Einstellungen: Darstellung ---------- */
+  const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    const t = lsGet('kpal.theme', 'light');
+    const c = lsGet('kpal.contrast', 'normal');
+    const dark = t === 'dark' || (t === 'auto' && darkQuery && darkQuery.matches);
+    document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-contrast', c);
+  }
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
+
+  function settingsDlg(tab) {
+    const t = lsGet('kpal.theme', 'light');
+    const c = lsGet('kpal.contrast', 'normal');
+    const snd = lsGet('kpal.sound', true);
+    const vol = lsGet('kpal.volume', 60);
+    const cur = tab === 'toene' || tab === 'ki' ? tab : 'darstellung';
+    function opt(name, value, label, hint, checked, type) {
+      return '<label class="opt"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + '>' +
+        '<span>' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span></label>';
+    }
+    function tabBtn(id, label) {
+      return '<button type="button" class="tabb" role="tab" id="tab-' + id + '" aria-controls="pan-' + id + '" aria-selected="' + (cur === id) + '"' + (cur === id ? '' : ' tabindex="-1"') + '>' + label + '</button>';
+    }
+    openDlg('<h2>App-Einstellungen</h2><p class="small">Darstellung und Töne gelten für diesen Browser.</p>' +
+      '<div class="tabs" role="tablist" aria-label="App-Einstellungen">' + tabBtn('darstellung', 'Darstellung') + tabBtn('toene', 'Töne') + tabBtn('ki', 'KI') + '</div>' +
+      '<div class="tabpan" role="tabpanel" id="pan-darstellung" aria-labelledby="tab-darstellung"' + (cur === 'darstellung' ? '' : ' hidden') + '>' +
+      '<fieldset><legend>Farben</legend>' +
+      opt('theme', 'light', 'Hell', '', t === 'light') +
+      opt('theme', 'dark', 'Dunkel', 'Heller Text auf dunklem Grund, angenehm bei wenig Licht.', t === 'dark') +
+      opt('theme', 'auto', 'Wie das Betriebssystem', 'Hell oder dunkel, je nach Einstellung des Computers.', t === 'auto') +
+      '<hr class="sep">' +
+      opt('contrast', 'high', 'Hoher Kontrast', 'Kräftige Farben, schwarze Linien und dickere Rahmen. Hilft, wenn man schlecht sieht.', c === 'high', 'checkbox') +
+      '</fieldset></div>' +
+      '<div class="tabpan" role="tabpanel" id="pan-toene" aria-labelledby="tab-toene"' + (cur === 'toene' ? '' : ' hidden') + '>' +
+      '<fieldset><legend>Töne</legend>' +
+      opt('sound', 'on', 'Töne abspielen', 'Ein kurzer Ton, wenn ein Fenster mit einer Warnung oder einer Rückfrage erscheint.', snd, 'checkbox') +
+      '<label for="vol" class="vlab">Lautstärke</label><input type="range" id="vol" min="10" max="100" step="10" value="' + esc(vol) + '"' + (snd ? '' : ' disabled') + '>' +
+      '<div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn small" id="tWarn">Warnton anhören</button>' +
+      '<button type="button" class="btn small" id="tInfo">Hinweiston anhören</button></div>' +
+      '</fieldset></div>' +
+      '<div class="tabpan" role="tabpanel" id="pan-ki" aria-labelledby="tab-ki"' + (cur === 'ki' ? '' : ' hidden') + '>' +
+      (KI_URL
+        ? '<fieldset><legend>Schulcode für die KI</legend><p class="kistate" id="kiState">' + kiCodeWhere() + '</p>' +
+          '<div class="row" style="justify-content:flex-start;margin-top:4px"><button type="button" class="btn small" id="kcSet">' + (S.kiCode ? 'Anderen Schulcode eingeben' : 'Schulcode eingeben') + '</button>' +
+          (S.kiCode ? '<button type="button" class="btn small" id="kcDel">Schulcode entfernen</button>' : '') + '</div></fieldset>' +
+          '<p class="small">Die KI-Hilfe läuft über den KI-Zugang der Schule (Cloudflare) bei 1min.ai mit dem Modell Claude Sonnet. Höchstens 2 Fragen pro Minute. ' +
+          'Namen von Kindern gehen nie an die KI.</p>'
+        : '<p>In dieser Version ist die direkte Verbindung zur KI nicht eingerichtet. Nimm in der KI-Hilfe «Auftrag als Datei» oder «Auftrag kopieren».</p>') +
+      '</div>' +
+      '<div class="row"><button class="btn primary" value="ok">Fertig</button></div>',
+      function (d) {
+        d.querySelectorAll('input[name="theme"]').forEach(function (r) {
+          r.addEventListener('change', function () { lsSet('kpal.theme', r.value); applyTheme(); });
+        });
+        $('input[name="contrast"]', d).addEventListener('change', function (e) {
+          lsSet('kpal.contrast', e.target.checked ? 'high' : 'normal'); applyTheme();
+        });
+        $('input[name="sound"]', d).addEventListener('change', function (e) {
+          lsSet('kpal.sound', e.target.checked); $('#vol', d).disabled = !e.target.checked;
+        });
+        $('#vol', d).addEventListener('change', function (e) { lsSet('kpal.volume', Number(e.target.value)); tone('info', true); });
+        $('#tWarn', d).onclick = function (e) { e.preventDefault(); tone('warn', true); };
+        const kcSet = $('#kcSet', d), kcDel = $('#kcDel', d);
+        if (kcSet) kcSet.onclick = function (e) { e.preventDefault(); closeDlg(); kiCodeDlg().then(function () { settingsDlg('ki'); }); };
+        if (kcDel) kcDel.onclick = function (e) {
+          e.preventDefault();
+          setKiCode(null);
+          if (S.kiOpen) renderKILog();
+          settingsDlg('ki');
+          toast('Schulcode entfernt. Beim nächsten Senden fragt KPAL wieder danach.');
+        };
+        $('#tInfo', d).onclick = function (e) { e.preventDefault(); tone('info', true); };
+        const tabs = Array.prototype.slice.call(d.querySelectorAll('.tabb'));
+        function select(btn) {
+          tabs.forEach(function (b) {
+            const on = b === btn;
+            b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+            $('#' + b.getAttribute('aria-controls'), d).hidden = !on;
+          });
+          btn.focus();
+        }
+        tabs.forEach(function (b, i) {
+          b.addEventListener('click', function (e) { e.preventDefault(); select(b); });
+          b.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]); }
+          });
+        });
+      });
+  }
+
+  /* ---------- KI-Hilfe ---------- */
+  function scopePasses() {
+    const all = $('#kiAll') && $('#kiAll').checked;
+    if (all || S.view !== 'pass' || !S.passId) return PASSES;
+    return [passById(S.passId)];
+  }
+
+  function renderKI() {
+    const panel = $('#kipanel');
+    panel.innerHTML =
+      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
+      '<div class="ki-log" id="kiLog" aria-live="polite"></div>' +
+      '<div class="ki-foot">' +
+      '<div class="ki-credit" id="kiCredit" hidden></div>' +
+      '<label class="sr" for="kiText">Woran habt ihr gearbeitet?</label>' +
+      '<textarea id="kiText" rows="3" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
+      '<p class="ki-note">Keine Namen von Kindern oder anderen Personen, keine Orte.</p>' +
+      '<label class="ki-check"><input type="checkbox" id="kiAll"><span>Auch in den anderen Stufenpässen suchen <small>(andere Zyklen, vom Kindergarten bis zur Sekundarschule)</small></span></label>' +
+      '<div class="ki-actions"><button class="btn small primary" id="kiSend">An die KI senden</button>' +
+      '<button class="btn small" id="kiMd" title="Für eine eigene KI, zum Beispiel wenn kein Guthaben mehr da ist">Auftrag als Datei</button>' +
+      '<button class="btn small" id="kiCopy">Auftrag kopieren</button></div>' +
+      '<details class="ki-paste" id="kiPasteBox"><summary>Antwort einer eigenen KI einfügen</summary>' +
+      '<label class="sr" for="kiAnswer">Antwort der KI</label>' +
+      '<textarea id="kiAnswer" rows="4" placeholder="Die ganze Antwort der KI hier einfügen. Sie beginnt mit KPAL-ANTWORT."></textarea>' +
+      '<button class="btn small" id="kiParse">Vorschläge anzeigen</button></details>' +
+      '</div>';
+    renderKILog();
+    renderCredit();
+    kiTick();
+  }
+
+  function sugCard(x) {
+    const info = ITEMS[x.id];
+    const it = info.item;
+    const otherPass = S.view !== 'pass' || info.pass.id !== S.passId;
+    const s = S.data ? K.getStatus(S.data, x.id) : 0;
+    const st = S.sugState[x.id];
+    void s;
+    let actions;
+    if (st === 'applied') actions = '<p class="sc-state">Ganze Klasse: ' + WORD[K.getStatus(S.data, x.id)] + '. <button class="linkbtn" data-kids-open="' + x.id + '">Einzelne Kinder eintragen</button></p>';
+    else if (st === 'dismissed') actions = '<p class="sc-state">Passt nicht, verworfen.</p>';
+    else actions = '<div class="sc-act">' +
+      (S.data ? '<button class="btn small sbtn s1" data-sug-set="' + x.id + '" data-s="1">' + ICON[1] + 'Klasse: bearbeitet</button><button class="btn small sbtn s2" data-sug-set="' + x.id + '" data-s="2">' + ICON[2] + 'Klasse: gefestigt</button>' +
+        '<button class="btn small" data-kids-open="' + x.id + '" title="Für einzelne Kinder eintragen">' + PERSON + ' Kinder</button>' : '') +
+      '<button class="btn small" data-sug-show="' + x.id + '">Zeigen</button><button class="btn small" data-sug-no="' + x.id + '">Passt nicht</button></div>' +
+      (S.data && s > 0 ? '<p class="sc-state">Ganze Klasse bisher: ' + WORD[s] + '.</p>' : '');
+    return '<div class="sugcard"><span class="nr">' + esc(it.nr) + '</span>' + (otherPass ? '<span class="sc-pass">' + esc(info.pass.label) + '</span>' : '') +
+      '<p class="sc-text">' + esc(it.text) + '</p>' + (x.reason ? '<p class="sc-why">' + esc(x.reason) + '</p>' : '') + actions + '</div>';
+  }
+
+  function renderKILog() {
+    const log = $('#kiLog');
+    if (!log) return;
+    const scope = S.view === 'pass' && S.passId ? '«' + esc(passById(S.passId).label) + '»' : 'allen Pässen';
+    let h = '<p class="ki-intro">Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Die KI sucht passende Kompetenzen in ' + scope +
+      '. Markieren tust du selbst.' + (S.data ? '' : ' Um zu markieren, lege zuerst eine Klasse an.') +
+      (KI_URL && !S.kiCode ? ' Beim ersten Senden fragt KPAL nach dem Schulcode für die KI.' : '') + '</p>';
+    S.chat.forEach(function (m) {
+      if (m.role === 'du') h += '<div class="msg du"><span class="who">Du</span>' + esc(m.text) + '</div>';
+      else if (m.role === 'info') h += '<div class="msg info">' + m.html + '</div>';
+      else if (m.role === 'wait') h += '<div class="msg wait" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Die KI sucht passende Kompetenzen … <span class="secs" id="kiSecs"></span></div>';
+      else {
+        h += '<div class="msg ki"><span class="who">KI</span>';
+        if (m.hinweis) h += '<p>' + esc(m.hinweis) + '</p>';
+        if (!m.items.length) h += '<p>Keine Kompetenz passt.</p>';
+        else h += '<p>' + m.items.length + (m.items.length === 1 ? ' Kompetenz passt' : ' Kompetenzen passen') + ':</p>' + m.items.map(sugCard).join('');
+        h += '</div>';
+      }
+    });
+    log.innerHTML = h;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function toggleKI(open) {
+    S.kiOpen = open === undefined ? !S.kiOpen : open;
+    const panel = $('#kipanel');
+    if (S.kiOpen && !panel.innerHTML) renderKI();
+    panel.hidden = !S.kiOpen;
+    $('#fab').setAttribute('aria-expanded', String(S.kiOpen));
+    $('#fab').setAttribute('aria-label', S.kiOpen ? 'KI-Hilfe schliessen' : 'KI-Hilfe zum KITS-Pass öffnen');
+    if (S.kiOpen) { renderKILog(); renderCredit(); kiTick(); $('#kiText').focus(); }
+  }
+
+  function kiText() {
+    const t = ($('#kiText').value || '').trim();
+    if (!t) { toast('Beschreibe zuerst, woran ihr gearbeitet habt.'); $('#kiText').focus(); return null; }
+    return t;
+  }
+
+  /* Namen der Kinder dürfen nie an eine KI gehen */
+  function blockNames(text) {
+    const found = S.data ? K.namesInText(text, S.data.kinder) : [];
+    if (!found.length) return false;
+    openDlg('<h2 class="warnh">Im Text steht ein Name aus der Klasse</h2>' +
+      '<p>Gefunden: ' + found.map(function (n) { return '«' + esc(n) + '»'; }).join(', ') + '. Namen von Kindern gehen nie an eine KI, auch nicht in den Auftrag. ' +
+      'Schreibe stattdessen zum Beispiel «ein Kind», «eine Gruppe» oder «die Klasse».</p>' +
+      '<p class="small">Ist das Wort hier kein Name, schreibe es bitte anders.</p>' +
+      '<div class="row"><button class="btn primary" value="cancel">Text ändern</button></div>', null, 'warn');
+    return true;
+  }
+
+  function privacyDlg(kind, text, onOk) {
+    if (blockNames(text)) return;
+    const send = kind === 'send';
+    openDlg('<h2 class="warnh">' + (send ? 'Bevor du an die KI sendest' : 'Bevor du den Auftrag weitergibst') + '</h2>' +
+      '<p>' + (send ? 'Dein Text geht über den KI-Zugang der Schule (Cloudflare) an eine KI (1min.ai, Modell Claude) und wird dort gespeichert.'
+        : 'Der Auftrag enthält deinen Text. Wenn du ihn bei einer KI hochlädst oder einfügst, wird er dort verarbeitet und meist auch gespeichert.') +
+      ' Achte darauf, dass keine Personendaten darin stehen: keine Namen von Kindern oder anderen Personen, keine Orte, nichts, was auf eine bestimmte Person schliessen lässt.</p>' +
+      '<blockquote>' + esc(text) + '</blockquote>' +
+      '<div class="row"><button class="btn" value="cancel">Text ändern</button><button class="btn primary" id="pvOk">' +
+      (send ? 'Senden' : kind === 'file' ? 'Datei erstellen' : 'Kopieren') + '</button></div>',
+      function (d) { $('#pvOk', d).onclick = function (e) { e.preventDefault(); closeDlg(); onOk(); }; }, 'warn');
+  }
+
+  function auftrag(text) {
+    return KI.buildAuftrag({ passes: scopePasses(), text: text, klasse: S.data ? S.data.klasse.name : '', datum: fmtDate(nowIso()) });
+  }
+
+  /* ---------- Direkte Verbindung zur KI der Schule ---------- */
+  function geraetId() {
+    let g = lsGet('kpal.geraet', null);
+    if (typeof g !== 'string' || !/^[a-f0-9]{24}$/.test(g)) {
+      const b = window.crypto.getRandomValues(new Uint8Array(12));
+      g = Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+      lsSet('kpal.geraet', g);
+    }
+    return g;
+  }
+
+  async function kiPost(path, body, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, ms || 20000);
+    try {
+      const res = await fetch(KI_URL + path, {
+        method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal
+      });
+      let data = {};
+      try { data = await res.json(); } catch (e) { data = {}; }
+      return { status: res.status, ok: res.ok, data: data || {} };
+    } catch (e) {
+      return { status: 0, ok: false, data: { fehler: e && e.name === 'AbortError' ? 'zeit' : 'netz' } };
+    } finally { clearTimeout(timer); }
+  }
+
+  function setKiCode(code) {
+    S.kiCode = code || null;
+    if (S.data && S.key) persist();
+  }
+
+  function kiCodeWhere() {
+    if (!S.kiCode) return 'Noch nicht eingegeben.';
+    if (S.data && S.key) return 'Eingegeben. KPAL merkt ihn verschlüsselt in der Klassendatei «' + esc(S.data.klasse.name) + '».';
+    return 'Eingegeben. KPAL merkt ihn, bis du die App schliesst. Dauerhaft merkt es ihn, sobald die Klasse mit einem Passwort geschützt ist.';
+  }
+
+  /* Fragt nach dem Schulcode und prüft ihn beim KI-Zugang der Schule. */
+  function kiCodeDlg() {
+    return new Promise(function (resolve) {
+      let done = false;
+      const merkt = !!(S.data && S.key);
+      openDlg('<h2>Schulcode für die KI</h2>' +
+        '<p>Die KI der Schule lässt sich nur mit dem Schulcode benutzen. Du bekommst ihn von der KITS-Verantwortung deines Schulhauses. Gib ihn nicht ausserhalb der Schule weiter.</p>' +
+        '<label for="kc-code">Schulcode</label><input type="password" id="kc-code" autocomplete="off" spellcheck="false" maxlength="200">' +
+        '<p class="small">' + (merkt ? 'KPAL merkt sich den Code verschlüsselt in der Klassendatei «' + esc(S.data.klasse.name) + '». Du gibst ihn nur einmal ein.'
+          : 'KPAL merkt sich den Code, bis du die App schliesst. Dauerhaft merkt es ihn verschlüsselt in der Klassendatei, sobald die Klasse mit einem Passwort geschützt ist (Klasse verwalten > Verschlüsselung).') + '</p>' +
+        '<div class="err" id="kc-err" hidden></div>' +
+        '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="kc-ok">Prüfen</button></div>',
+        function (d) {
+          const inp = $('#kc-code', d), err = $('#kc-err', d), btn = $('#kc-ok', d);
+          inp.focus();
+          d.addEventListener('close', function onClose() {
+            if (d.open) return;
+            d.removeEventListener('close', onClose);
+            if (!done) { done = true; resolve(false); }
+          });
+          function fail(msg) { err.textContent = msg; err.hidden = false; btn.disabled = false; btn.textContent = 'Prüfen'; inp.select(); tone('warn'); }
+          btn.onclick = async function (e) {
+            e.preventDefault();
+            const code = inp.value.trim();
+            if (!code) { inp.focus(); return; }
+            btn.disabled = true; btn.textContent = 'Prüfe …';
+            const r = await kiPost('/pruefen', { code: code }, 20000);
+            if (r.ok) { done = true; setKiCode(code); closeDlg(); toast('Schulcode stimmt. Die KI ist bereit.'); resolve(true); return; }
+            const f = r.data.fehler;
+            if (r.status === 401) fail('Dieser Schulcode stimmt nicht.');
+            else if (f === 'zu-viele-versuche') fail('Zu viele falsche Versuche. Warte ' + Math.ceil((r.data.warten || 600) / 60) + ' Minuten und versuche es dann nochmals.');
+            else if (f === 'einrichtung') fail('Der KI-Zugang der Schule ist noch nicht fertig eingerichtet. Melde das der KITS-Verantwortung.');
+            else fail('Der KI-Zugang der Schule ist gerade nicht erreichbar. Bist du mit dem Internet verbunden?');
+          };
+        }, 'info');
+    });
+  }
+
+  /* Abklingzeit: höchstens 2 Fragen pro Minute */
+  const KI_PRO_MINUTE = 2;
+  function kiTimes() {
+    const now = Date.now();
+    const t = (lsGet('kpal.kiZeiten', []) || []).filter(function (x) { return typeof x === 'number' && x > now - 60000 && x <= now + 1000; });
+    return t;
+  }
+  function kiWait() {
+    const now = Date.now();
+    let ms = Math.max(0, S.kiUntil - now);
+    const t = kiTimes();
+    if (t.length >= KI_PRO_MINUTE) ms = Math.max(ms, t[t.length - KI_PRO_MINUTE] + 60000 - now);
+    return Math.ceil(ms / 1000);
+  }
+  function kiStamp() { const t = kiTimes(); t.push(Date.now()); lsSet('kpal.kiZeiten', t); }
+  function kiUnstamp() { const t = kiTimes(); t.pop(); lsSet('kpal.kiZeiten', t); }
+
+  function kiTick() {
+    clearTimeout(S.kiTimer);
+    const b = $('#kiSend');
+    if (!b) return;
+    const w = KI_URL ? kiWait() : 0;
+    if (S.kiBusy) { b.disabled = true; b.textContent = 'KI arbeitet …'; }
+    else if (w > 0) { b.disabled = true; b.textContent = 'Wieder möglich in ' + w + ' s'; }
+    else { b.disabled = false; b.textContent = 'An die KI senden'; }
+    const secs = $('#kiSecs');
+    if (secs && S.kiBusy && S.kiStart) secs.textContent = Math.floor((Date.now() - S.kiStart) / 1000) + ' s';
+    if ((S.kiBusy || w > 0) && S.kiOpen) S.kiTimer = setTimeout(kiTick, 1000);
+  }
+
+  function renderCredit() {
+    const el = $('#kiCredit');
+    if (!el) return;
+    const c = lsGet('kpal.kiGuthaben', null);
+    if (!KI_URL || !c || typeof c.limit !== 'number' || typeof c.used !== 'number' || c.limit <= 0 || c.limit >= 2e9) { el.hidden = true; return; }
+    const rest = Math.max(0, c.limit - c.used);
+    const pct = Math.round(rest / c.limit * 100);
+    el.hidden = false;
+    el.className = 'ki-credit' + (pct < 15 ? ' low' : '');
+    el.innerHTML = '<span>Guthaben der Schule bei 1min.ai</span><span class="kc-bar" role="img" aria-label="' + pct + ' Prozent übrig"><i style="width:' + pct + '%"></i></span><span>' + pct + ' %</span>';
+    el.title = 'Noch ' + rest.toLocaleString('de-CH') + ' von ' + c.limit.toLocaleString('de-CH') + ' Credits, Stand ' + fmtDate(c.t) + ' ' + fmtTime(new Date(c.t));
+  }
+
+  function kiSend() {
+    const text = kiText(); if (!text) return;
+    if (!KI_URL) {
+      privacyDlg('send', text, function () {
+        S.chat.push({ role: 'du', text: text });
+        S.chat.push({ role: 'info', html: 'Die direkte Verbindung zur KI ist in dieser Version nicht eingerichtet. Erstelle den Auftrag als Datei oder kopiere ihn, ' +
+          'gib ihn einer KI deiner Wahl und füge ihre Antwort unten unter «Antwort einer eigenen KI einfügen» ein.' });
+        $('#kiPasteBox').open = true;
+        renderKILog();
+      });
+      return;
+    }
+    if (S.kiBusy) return;
+    const w = kiWait();
+    if (w > 0) { toast('Höchstens 2 Fragen pro Minute. In ' + w + ' Sekunden geht es wieder.'); kiTick(); return; }
+    privacyDlg('send', text, async function () {
+      if (!S.kiCode && !(await kiCodeDlg())) return;
+      kiAsk(text);
+    });
+  }
+
+  async function kiAsk(text) {
+    if (S.kiBusy) return;
+    const a = auftrag(text);
+    S.chat.push({ role: 'du', text: text });
+    const wait = { role: 'wait' };
+    S.chat.push(wait);
+    S.kiBusy = true; S.kiStart = Date.now();
+    kiStamp();
+    renderKILog(); kiTick();
+    const r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), system: a.system, user: a.user }, 120000);
+    S.kiBusy = false; S.kiStart = 0;
+    S.chat.splice(S.chat.indexOf(wait), 1);
+    if (r.ok && typeof r.data.text === 'string') {
+      if (r.data.credits && typeof r.data.credits.limit === 'number') lsSet('kpal.kiGuthaben', { limit: r.data.credits.limit, used: r.data.credits.used, t: nowIso() });
+      const ta = $('#kiText'); if (ta && ta.value.trim() === text) ta.value = '';
+      showAnswer(r.data.text, 'direkt');
+      renderCredit(); kiTick();
+      return;
+    }
+    const f = r.data.fehler;
+    let msg;
+    if (r.status === 401) {
+      kiUnstamp();
+      setKiCode(null);
+      S.chat.push({ role: 'info', html: 'Der Schulcode gilt nicht mehr. Gib den aktuellen Schulcode ein, dann sende ich deine Frage nochmals.' });
+      renderKILog(); kiTick();
+      if (await kiCodeDlg()) kiAsk(text);
+      return;
+    }
+    if (f === 'limit') { S.kiUntil = Date.now() + (r.data.warten || 60) * 1000; kiUnstamp(); msg = 'Höchstens 2 Fragen pro Minute. Dein Text ist noch im Feld; sende ihn nochmals, sobald der Knopf wieder bereit ist.'; }
+    else if (f === 'zu-viele-versuche') { kiUnstamp(); msg = 'Zu viele falsche Schulcodes von diesem Anschluss. Warte einige Minuten.'; }
+    else if (f === 'einrichtung') { kiUnstamp(); msg = 'Der KI-Zugang der Schule ist noch nicht fertig eingerichtet. Nimm vorerst «Auftrag als Datei».'; }
+    else if (f === 'zu-gross') { kiUnstamp(); msg = 'Der Auftrag ist zu gross. Suche nur im aktuellen Pass (Häkchen bei den anderen Stufenpässen weg).'; }
+    else if (f === 'ki-schluessel') msg = 'Die Schule kommt gerade nicht an die KI (Zugang zu 1min.ai ungültig oder kein Guthaben mehr). Melde das der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».';
+    else if (f === 'ki-ausgelastet') msg = 'Die KI ist gerade ausgelastet. Versuche es in einer Minute nochmals.';
+    else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Keine Verbindung zum KI-Zugang der Schule. Bist du mit dem Internet verbunden? Sonst nimm «Auftrag als Datei».'; }
+    else msg = 'Die KI hat nicht geantwortet. Versuche es später nochmals oder nimm «Auftrag als Datei».';
+    S.chat.push({ role: 'info', html: esc(msg) });
+    tone('warn');
+    renderKILog(); kiTick();
+  }
+
+  function kiFile() {
+    const text = kiText(); if (!text) return;
+    privacyDlg('file', text, function () {
+      const a = auftrag(text);
+      const d = new Date();
+      const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const name = 'KPAL-Auftrag ' + stamp + '.md';
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([a.markdown], { type: 'text/markdown;charset=utf-8' }));
+      link.download = name;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
+      S.chat.push({ role: 'info', html: 'Auftrag als Datei «' + esc(name) + '» erstellt. Lade sie bei einer KI hoch und füge die Antwort unten ein.' });
+      $('#kiPasteBox').open = true;
+      renderKILog();
+    });
+  }
+
+  function kiCopy() {
+    const text = kiText(); if (!text) return;
+    privacyDlg('copy', text, async function () {
+      const md = auftrag(text).markdown;
+      let ok = false;
+      try { await navigator.clipboard.writeText(md); ok = true; } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = md; document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        ta.remove();
+      }
+      if (ok) {
+        S.chat.push({ role: 'info', html: 'Auftrag kopiert. Füge ihn bei einer KI ein und kopiere ihre ganze Antwort unten hinein.' });
+        $('#kiPasteBox').open = true;
+        renderKILog();
+      } else warnToast('Kopieren hat nicht geklappt. Nimm «Auftrag als Datei».');
+    });
+  }
+
+  function kiParse() {
+    const raw = $('#kiAnswer').value;
+    if (!raw.trim()) { toast('Füge zuerst die Antwort der KI ein.'); return; }
+    if (showAnswer(raw, 'eingefuegt')) { $('#kiAnswer').value = ''; $('#kiPasteBox').open = false; }
+  }
+
+  /* Zeigt die Vorschläge einer KI-Antwort. Gibt false zurück, wenn nichts Brauchbares darin steht. */
+  function showAnswer(raw, quelle) {
+    const r = KI.parseAntwort(raw, VALID);
+    if (!r.items.length && !r.hinweis && !r.keine) {
+      S.chat.push({ role: 'info', html: quelle === 'direkt'
+        ? 'Die KI hat nicht im verlangten Format geantwortet. Versuche es mit einer anderen Beschreibung nochmals.' +
+          '<details class="raw"><summary>Antwort der KI ansehen</summary><pre>' + esc(String(raw).slice(0, 3000)) + '</pre></details>'
+        : 'In dieser Antwort habe ich keine Nummern aus dem KITS-Pass gefunden. Die Antwort beginnt mit KPAL-ANTWORT und enthält Nummern wie Z2.1-1.1-3.' });
+      renderKILog(); return false;
+    }
+    r.items.forEach(function (x) { S.sug.set(x.id, x.reason); delete S.sugState[x.id]; });
+    S.chat.push({ role: 'ki', hinweis: r.hinweis, items: r.items });
+    if (r.unknown.length) S.chat.push({ role: 'info', html: 'Diese Nummern gibt es im KITS-Pass nicht, ich habe sie weggelassen: ' + esc(r.unknown.join(', ')) + '.' });
+    renderKILog();
+    if (S.view === 'pass') { const y = window.scrollY; renderPass(); window.scrollTo(0, y); }
+    return true;
+  }
+
+  function sugSet(id, s) {
+    if (!S.data) { warnToast('Lege zuerst eine Klasse an, dann kannst du markieren.'); return; }
+    S.data = K.setStatus(S.data, id, s, nowIso());
+    S.sug.delete(id); S.sugState[id] = 'applied';
+    persist();
+    if (S.view === 'pass') { replaceRow(id); updateProgress(); if (S.filter === 'vorschlag' || !S.sug.size) { const y = window.scrollY; renderPass(); window.scrollTo(0, y); } }
+    renderKILog();
+    toast('Ganze Klasse, Kompetenz ' + ITEMS[id].item.nr + ': ' + WORD[s] + '. Einzelne Kinder trägst du mit dem Menschen-Knopf ein.');
+  }
+
+  function sugNo(id) {
+    S.sug.delete(id); S.sugState[id] = 'dismissed';
+    if (S.view === 'pass') { replaceRow(id); if (S.filter === 'vorschlag' || !S.sug.size) { const y = window.scrollY; renderPass(); window.scrollTo(0, y); } }
+    renderKILog();
+  }
+
+  function openKidsFor(id) {
+    if (!S.data) { warnToast('Lege zuerst eine Klasse an.'); return; }
+    if (S.kiOpen && window.innerWidth < 1200) toggleKI(false);
+    if (S.kind) { S.kind = null; if (S.view === 'pass') renderPass(); }
+    S.grid.add(id);
+    goTo(id);
+    replaceRow(id);
+    const g = document.getElementById('kg-' + id);
+    if (g) { const f = g.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  function goTo(id) {
+    const info = ITEMS[id];
+    if (S.view !== 'pass' || S.passId !== info.pass.id) showPass(info.pass.id);
+    let li = document.querySelector('.k[data-id="' + id + '"]');
+    if (!li) { S.filter = 'alle'; S.query = ''; renderPass(); li = document.querySelector('.k[data-id="' + id + '"]'); }
+    if (!li) return;
+    if (window.innerWidth < 920) toggleKI(false);
+    li.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
+  }
+
+
+  /* ---------- Hilfe-Modus (für Lehrpersonen) ---------- */
+  const HELP = [
+    ['#helpBtn', 'Schaltet die Hilfe ein und aus. Solange sie an ist, erklärt KPAL jedes Element, auf das du zeigst oder klickst, statt es auszulösen.'],
+    ['#home', 'KITS-Pass AL. Führt zur Startseite mit den Klassen in diesem Browser und allen fünf Pässen.'],
+    ['#klasseBtn', 'Die Klasse, mit der du gerade arbeitest. Ein Klick öffnet «Klasse verwalten»: Name, Schuljahr, Pass, Kinder, Klassendatei und Export einzelner Kinder.'],
+    ['.passpick', 'Der Pass, den du gerade siehst. Fährst du mit der Maus darüber, erscheinen die Pässe der anderen Stufen, damit du nachschauen kannst, was dort vorgesehen ist. Der Balken zeigt den Stand der Klasse: grün gefestigt, gelb bearbeitet.'],
+    ['.save', 'Zeigt, wo der Stand liegt. Mit einer verbundenen Klassendatei speichert KPAL jede Änderung automatisch dorthin. «Nur im Browser» heisst: Die Daten liegen nur in diesem Browser auf diesem Gerät. Speichere dann eine Klassendatei, zum Beispiel im OneDrive.'],
+    ['#printBtn', 'Druckt den aktuellen Pass als Übersicht mit Stand und Datum, ohne Tipps. In der Ansicht eines Kindes wird der Pass dieses Kindes gedruckt, zum Beispiel für ein Elterngespräch.'],
+    ['#menuBtn', 'Menü: Klasse anlegen, Klassendatei öffnen, Klasse oder Pass wechseln, speichern und weitergeben. Ganz unten die App-Einstellungen mit Darstellung und Tönen.'],
+    ['[data-act="settings"]', 'Darstellung (hell, dunkel, hoher Kontrast) und Töne. Gilt nur für diesen Browser.'],
+    ['#tocToggle', 'Klappt die Übersicht links ein oder aus. Eingeklappt bleibt mehr Platz für die Kompetenzen.'],
+    ['.kv[data-kview=""]', 'Ansicht der ganzen Klasse. Kreuz, Welle und Haken zeigen, wie intensiv ihr eine Kompetenz im Unterricht behandelt habt.'],
+    ['.toc-kd .kv', 'Zeigt den ganzen Pass dieses Kindes. Kreuz, Welle und Haken gelten dann nur für dieses Kind. Die Zahl: gefestigte Kompetenzen von allen im Pass.'],
+    ['.toc-kd summary', 'Die Kinder der Klasse. Klick auf einen Namen zeigt den Pass dieses Kindes.'],
+    ['.toc a', 'Springt zu diesem Bereich. Die Zahl rechts: gefestigte von allen Kompetenzen im Unterkapitel.'],
+    ['#headMore', 'Zeigt die Einleitung der Stadt Zürich zum Pass, den Link zum PDF und zur Originalseite. Der Text ist wörtlich übernommen.'],
+    ['.kidnote', 'Du siehst den Pass eines einzelnen Kindes. Mit «Zur ganzen Klasse» kommst du zurück.'],
+    ['#bigbar', 'Stand im ganzen Pass: grün gefestigt, gelb bearbeitet, rot schraffiert offen.'],
+    ['#counts', 'Wie viele Kompetenzen dieses Passes gefestigt, bearbeitet und offen sind, für die ganze Klasse oder das gewählte Kind.'],
+    ['.filter', 'Zeigt nur Kompetenzen mit diesem Stand. «KI-Vorschläge» erscheint, sobald eine KI Kompetenzen vorgeschlagen hat.'],
+    ['#search', 'Sucht in den Kompetenzen und in den Tipps der Stadt, zum Beispiel nach «Tastatur» oder «Foto».'],
+    ['#allTips', 'Klappt die Tipps aller Kompetenzen auf einmal auf oder zu.'],
+    ['.stamp', 'Stand dieser Kompetenz. Jeder Klick schaltet weiter: Kreuz offen, Welle bearbeitet (ihr habt daran gearbeitet), Haken gefestigt (sitzt). In der Ansicht der Klasse gilt er für die Klasse, in der Ansicht eines Kindes nur für dieses Kind. Nach jedem Klick kannst du unten rückgängig machen.'],
+    ['.ktext[data-open]', 'Ein Klick auf den Text öffnet das Raster mit allen Kindern. Dort hältst du fest, wo jedes einzelne Kind bei dieser Kompetenz steht.'],
+    ['.ktext[data-tip]', 'Ein Klick auf den Text klappt die Tipps der Stadt auf.'],
+    ['.since', 'Seit wann die Kompetenz diesen Stand hat. Das Datum setzt KPAL automatisch.'],
+    ['.ksum', 'Zusammenfassung der einzelnen Kinder bei dieser Kompetenz.'],
+    ['.person', 'Öffnet das Raster mit allen Kindern der Klasse für diese Kompetenz.'],
+    ['.plus', 'Klappt Tipps, Unterrichtsideen und Links der Stadt Zürich zu dieser Kompetenz auf.'],
+    ['.tip', 'Tipps und Links der Stadt Zürich, wörtlich übernommen. Links öffnen sich in einem neuen Tab.'],
+    ['.kg-all', 'Setzt alle Kinder auf einmal auf denselben Stand. Mit «Rückgängig» im Hinweis unten nimmst du es zurück.'],
+    ['.sg', 'Stand dieses Kindes bei dieser Kompetenz: Kreuz offen, Welle bearbeitet, Haken gefestigt.'],
+    ['.sugnote', 'Eine KI hat diese Kompetenz vorgeschlagen. Du entscheidest: für die ganze Klasse markieren, einzelne Kinder eintragen oder verwerfen.'],
+    ['#fab', 'KI-Hilfe: Du beschreibst eine Unterrichtssituation, die KI schlägt passende Kompetenzen vor. Du entscheidest, was markiert wird. Namen von Kindern gehen nie an die KI.'],
+    ['#kiText', 'Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Steht ein Name aus der Klasse darin, sendet KPAL nichts.'],
+    ['.ki-check', 'Lässt die KI auch in den Pässen der anderen Stufen suchen. Das braucht deutlich mehr Guthaben.'],
+    ['#kiSend', 'Schickt die Beschreibung an die KI der Schule (1min.ai, Claude Sonnet). Vorher erscheint ein Hinweis zum Datenschutz. Beim ersten Mal fragt KPAL nach dem Schulcode. Höchstens 2 Fragen pro Minute, danach zeigt der Knopf, wie lange es noch dauert.'],
+    ['#kiCredit', 'Zeigt, wie viel Guthaben die Schule bei 1min.ai noch hat. Der Stand kommt mit jeder Antwort der KI.'],
+    ['#kiMd', 'Erstellt den Auftrag als Textdatei (.md) für eine eigene KI, zum Beispiel wenn das Guthaben aufgebraucht ist. Darin stehen Auftrag, Regeln, Antwortformat und alle Kompetenzen.'],
+    ['#kiCopy', 'Kopiert denselben Auftrag in die Zwischenablage, zum Einfügen in das Chatfenster einer KI.'],
+    ['.ki-paste', 'Hier fügst du die Antwort einer eigenen KI ein. KPAL liest die Nummern heraus und zeigt die Vorschläge an.'],
+    ['.sugcard', 'Vorschlag der KI mit Begründung. «Klasse» markiert für die ganze Klasse, «Kinder» öffnet das Raster, «Zeigen» springt zur Kompetenz.'],
+    ['#kiClose', 'Schliesst die KI-Hilfe. Der Verlauf bleibt, bis du die Seite neu lädst.'],
+    ['.passbtn', 'Öffnet diesen Pass. Ohne Klasse nur zum Ansehen.'],
+    ['.classes li', 'Klassen, die in diesem Browser gespeichert sind. «Auswählen» wechselt zu dieser Klasse.'],
+    ['[data-act="new"]', 'Legt eine neue Klasse an, auf Wunsch gleich mit den Namen der Kinder.'],
+    ['[data-act="open"]', 'Öffnet eine Klassendatei (.kpal), zum Beispiel aus dem OneDrive oder von der vorherigen Lehrperson.'],
+    ['[data-act="home"]', 'Zur Startseite, um eine andere Klasse oder einen anderen Pass zu wählen.'],
+    ['[data-act="saveas"]', 'Speichert die Klasse in eine Datei, am besten im OneDrive. Danach speichert KPAL jede Änderung automatisch dorthin.'],
+    ['[data-act="export"]', 'Lädt eine Kopie der Klassendatei herunter, als Sicherung oder für die Übergabe an die nächste Lehrperson. Mit Kindern ist sie mit dem Passwort der Klasse verschlüsselt.'],
+    ['[data-act="merge"]', 'Führt eine zweite Klassendatei mit dieser zusammen, zum Beispiel wenn zwei Lehrpersonen getrennt gearbeitet haben. Pro Kompetenz gilt die höhere Stufe.'],
+    ['#kl-name, #kl-jahr, #kl-pass, #klSave', 'Name, Schuljahr und Pass der Klasse. Übernehmen mit «Änderungen speichern».'],
+    ['#klDel', 'Entfernt die Klasse aus diesem Browser. Eine verbundene Klassendatei bleibt bestehen.'],
+    ['.kidrows input', 'Name des Kindes. Zum Ändern überschreiben, gespeichert wird beim Verlassen des Feldes.'],
+    ['.kstand', 'Stand des Kindes über alle Pässe zusammen.'],
+    ['[data-kexp]', 'Erstellt eine verschlüsselte Datei nur mit diesem Kind und seinem Stand, für einen Klassenwechsel oder wenn ein Kind eine Klasse überspringt. Du setzt dafür ein eigenes Passwort.'],
+    ['[data-kdel]', 'Entfernt das Kind samt Stand aus der Klasse. Zum Bestätigen zweimal klicken.'],
+    ['#kadd, #kaddBtn', 'Neue Kinder eintragen, ein Name pro Zeile. Eine kopierte Liste funktioniert auch.'],
+    ['#kImport', 'Übernimmt ein Kind aus der Datei einer anderen Klasse (.kpalk), mit seinem Stand. Ist es schon in der Klasse, gilt pro Kompetenz die höhere Stufe.'],
+    ['.back', 'Zurück zum Pass, mit dem die Klasse arbeitet.'],
+    ['#unlockPw, #unlockBtn', 'Die Daten dieser Klasse sind verschlüsselt. Mit dem Passwort der Klasse entsperrst du sie für diese Sitzung.'],
+    ['#lockedDel', 'Entfernt die gesperrte Klasse aus diesem Browser, zum Beispiel wenn das Passwort verloren ist. Eine Klassendatei bleibt bestehen.'],
+    ['.lockedchip', 'Diese Klasse ist gesperrt. Zum Weiterarbeiten das Passwort eingeben.'],
+    ['#lockBtn', 'Sperrt die Klasse sofort. Die Daten bleiben verschlüsselt gespeichert, zum Weiterarbeiten braucht es das Passwort. Sinnvoll, wenn du den Computer kurz verlässt.'],
+    ['#pwChange', 'Setzt ein neues Passwort für die Klasse. Wer die Klassendatei mit dir teilt, braucht danach das neue Passwort.'],
+    ['#encNow', 'Verschlüsselt die Klasse schon jetzt, auch ohne Kinder.'],
+    ['.encinfo', 'Mit Kindern ist eine Klasse immer verschlüsselt. Das Passwort lässt sich nicht zurücksetzen.']
+  ];
+  const helpState = { on: false, pinned: false, el: null };
+
+  function helpText(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      for (let i = 0; i < HELP.length; i++) {
+        try { if (n.matches(HELP[i][0])) return { el: n, text: HELP[i][1] }; } catch (e) { /* */ }
+      }
+    }
+    return null;
+  }
+
+  function hideHelpBubble() {
+    const b = $('#helpBubble'); if (b) b.hidden = true;
+    if (helpState.el) helpState.el.classList.remove('help-target');
+    helpState.el = null; helpState.pinned = false;
+  }
+
+  function showHelpBubble(h, pinned) {
+    const b = $('#helpBubble');
+    if (helpState.el && helpState.el !== h.el) helpState.el.classList.remove('help-target');
+    helpState.el = h.el; helpState.pinned = !!pinned;
+    h.el.classList.add('help-target');
+    b.textContent = h.text;
+    b.hidden = false;
+    const r = h.el.getBoundingClientRect();
+    const bw = b.offsetWidth, bh = b.offsetHeight;
+    let top = r.bottom + 10;
+    if (top + bh > window.innerHeight - 8) top = Math.max(8, r.top - bh - 10);
+    let left = Math.min(Math.max(8, r.left), window.innerWidth - bw - 8);
+    b.style.top = top + 'px'; b.style.left = left + 'px';
+  }
+
+  function setHelp(on) {
+    helpState.on = on;
+    document.body.classList.toggle('help-on', on);
+    const btn = $('#helpBtn');
+    btn.setAttribute('aria-pressed', String(on));
+    $('#helpNote').hidden = !on;
+    if (!on) hideHelpBubble();
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!helpState.on) return;
+    if (e.target.closest('#helpBtn')) return;
+    if (e.target.closest('dialog')) return;
+    e.preventDefault(); e.stopPropagation();
+    const h = helpText(e.target);
+    if (h) showHelpBubble(h, true); else hideHelpBubble();
+  }, true);
+  document.addEventListener('mouseover', function (e) {
+    if (!helpState.on) return;
+    if (e.target.closest('#helpBubble')) return;
+    const h = helpText(e.target);
+    if (h) { if (h.el !== helpState.el) showHelpBubble(h, false); }
+    else if (!helpState.pinned) hideHelpBubble();
+  });
+  document.addEventListener('focusin', function (e) {
+    if (!helpState.on) return;
+    const h = helpText(e.target);
+    if (h) showHelpBubble(h, true);
+  });
+  window.addEventListener('scroll', function () { if (helpState.on && helpState.el) hideHelpBubble(); }, { passive: true });
+
+  /* ---------- Ereignisse ---------- */
+  function act(name) {
+    const m = $('#menu'); if (m) m.open = false;
+    if (name === 'new') newClassDlg();
+    else if (name === 'open') openClassFile();
+    else if (name === 'saveas') pickSaveFile();
+    else if (name === 'export') exportClassCopy();
+    else if (name === 'merge') mergeFile();
+    else if (name === 'klasse' || name === 'kinder' || name === 'verwalten') { closeDlg(); showKlasse(); }
+    else if (name === 'home') showStart();
+    else if (name === 'settings') settingsDlg();
+  }
+
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest('button, a');
+    const ppx = $('#passpick'); if (ppx && !e.target.closest('#passpick')) ppx.classList.remove('open');
+    if (!t) {
+      const m = $('#menu'); if (m && m.open && !e.target.closest('#menu')) m.open = false;
+      return;
+    }
+    if (t.dataset.act) { e.preventDefault(); act(t.dataset.act); return; }
+    if (t.dataset.sugSet) { sugSet(t.dataset.sugSet, Number(t.dataset.s)); return; }
+    if (t.dataset.sugNo) { sugNo(t.dataset.sugNo); return; }
+    if (t.dataset.sugShow) { goTo(t.dataset.sugShow); return; }
+    if (t.id === 'helpBtn') { setHelp(!helpState.on); return; }
+    if (t.id === 'fab' || t.id === 'kiClose') { toggleKI(t.id === 'kiClose' ? false : undefined); return; }
+    if (t.id === 'kiSend') { kiSend(); return; }
+    if (t.id === 'kiMd') { kiFile(); return; }
+    if (t.id === 'kiCopy') { kiCopy(); return; }
+    if (t.id === 'kiParse') { kiParse(); return; }
+    if (t.id === 'tocToggle') {
+      S.tocClosed = !S.tocClosed; lsSet('kpal.tocClosed', S.tocClosed);
+      const lay = document.querySelector('.layout'); if (lay) lay.classList.toggle('toc-closed', S.tocClosed);
+      t.setAttribute('aria-expanded', String(!S.tocClosed));
+      const lab = S.tocClosed ? 'Übersicht ausklappen' : 'Übersicht einklappen';
+      t.setAttribute('aria-label', lab); t.title = lab;
+      return;
+    }
+    if (t.id === 'passcur') {
+      const pp = $('#passpick'); const open = !pp.classList.contains('open');
+      pp.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    if (t.dataset.cycle) { cycle(t.dataset.cycle); return; }
+    if (t.dataset.tip) {
+      const id = t.dataset.tip, tip = document.getElementById('tip-' + id);
+      if (!tip) return;
+      const open = tip.hidden;
+      tip.hidden = !open;
+      if (open) S.open.add(id); else S.open.delete(id);
+      document.querySelectorAll('[data-tip="' + id + '"]').forEach(function (b) { b.setAttribute('aria-expanded', String(open)); });
+      const plus = document.querySelector('.plus[data-tip="' + id + '"]');
+      if (plus) plus.setAttribute('aria-label', 'Tipps zu ' + ITEMS[id].item.nr + (open ? ' zuklappen' : ' aufklappen'));
+      return;
+    }
+    if (t.dataset.open) { toggleGrid(t.dataset.open); return; }
+    if (t.dataset.ks) { setKid(t.dataset.ks, t.dataset.c, Number(t.dataset.s)); return; }
+    if (t.dataset.kall) { setAllKids(t.dataset.kall, Number(t.dataset.s)); return; }
+    if (t.dataset.kview !== undefined) { setView(t.dataset.kview); return; }
+    if (t.dataset.kidsOpen) { openKidsFor(t.dataset.kidsOpen); return; }
+    if (t.id === 'headMore') {
+      S.headOpen = !S.headOpen; lsSet('kpal.headOpen', S.headOpen);
+      $('#phMore').hidden = !S.headOpen;
+      t.setAttribute('aria-expanded', String(S.headOpen));
+      t.innerHTML = (S.headOpen ? 'weniger' : 'mehr') + CHEV_DOWN;
+      return;
+    }
+    if (t.dataset.pass) { if (t.dataset.pass !== S.passId) { S.query = ''; showPass(t.dataset.pass); } return; }
+    if (t.dataset.openPass) { showPass(t.dataset.openPass); return; }
+    if (t.dataset.load) { loadClass(t.dataset.load, { keepView: true }).then(function () { refreshAll(); }); return; }
+    if (t.dataset.filter) { S.filter = t.dataset.filter; renderPass(); return; }
+    if (t.id === 'home') { showStart(); return; }
+    if (t.id === 'klasseBtn') { showKlasse(); return; }
+    if (t.id === 'klSave') { saveKlasseForm(); return; }
+    if (t.id === 'klDel') { removeClass(); return; }
+    if (t.id === 'unlockBtn') { tryUnlock(); return; }
+    if (t.id === 'lockedDel') { removeClass(S.locked.id, S.locked.env.klasse.name); return; }
+    if (t.id === 'lockBtn') { lockNow(); return; }
+    if (t.id === 'pwChange') { changePassword(); return; }
+    if (t.id === 'encNow') { ensureEncrypted().then(function (ok) { if (ok) { persist(); if (S.handle && S.file === 'connected') saveToFile({ overwrite: true }); refreshAll(); } }); return; }
+    if (t.id === 'kaddBtn') { addKidsFromBox(); return; }
+    if (t.id === 'kImport') { importKid(); return; }
+    if (t.dataset.kexp) { exportKidDlg(t.dataset.kexp); return; }
+    if (t.dataset.kdel && S.view === 'klasse') { removeKid(t); return; }
+    if (t.id === 'reconnect') { reconnect(); return; }
+    if (t.id === 'printBtn') { window.print(); return; }
+    if (t.id === 'allTips') { S.allOpen = !S.allOpen; if (!S.allOpen) S.open.clear(); const y = window.scrollY; renderPass(); window.scrollTo(0, y); return; }
+    const m = $('#menu'); if (m && m.open && !t.closest('#menu')) m.open = false;
+  });
+
+  document.addEventListener('change', function (e) {
+    const id = e.target.dataset && e.target.dataset.kren;
+    if (!id || S.view !== 'klasse' || !S.data) return;
+    const v = e.target.value.replace(/\s+/g, ' ').trim();
+    const k = kids().find(function (x) { return x.id === id; });
+    if (!v) { e.target.value = k ? k.name : ''; return; }
+    if (k && k.name === v) return;
+    S.data = K.renameKind(S.data, id, v, nowIso()); persist();
+    toast('Name gespeichert.');
+  });
+
+  document.addEventListener('toggle', function (e) {
+    if (e.target.classList && e.target.classList.contains('toc-kd')) S.kidsOpen = e.target.open;
+  }, true);
+
+  let searchTimer = null;
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'search') return;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      S.query = e.target.value.trim();
+      renderPass();
+      const s = $('#search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+    }, 200);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (helpState.on) { setHelp(false); return; }
+      const m = $('#menu'); if (m && m.open) m.open = false;
+      const pp = $('#passpick'); if (pp && pp.contains(document.activeElement)) { pp.classList.remove('open'); document.activeElement.blur(); }
+      if (S.kiOpen && $('#kipanel').contains(document.activeElement) && !$('#dlg').open) { toggleKI(false); $('#fab').focus(); }
+    }
+    if ((e.key === 'Enter') && e.target.id === 'kiText' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); kiSend(); }
+    if (e.key === 'Enter' && e.target.id === 'unlockPw') { e.preventDefault(); tryUnlock(); }
+  });
+  window.addEventListener('focus', syncFromFile);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncFromFile(); });
+  setInterval(syncFromFile, 60000);
+  window.addEventListener('hashchange', function () {
+    const id = location.hash.slice(1);
+    if (id === 'klasse') { if (S.view !== 'klasse') showKlasse(); return; }
+    if (passById(id) && (id !== S.passId || S.view !== 'pass')) showPass(id);
+  });
+  window.addEventListener('beforeprint', function () {
+    if (S.view === 'pass' && (S.query || S.filter !== 'alle')) { S.query = ''; S.filter = 'alle'; renderPass(); }
+  });
+
+  /* ---------- Start ---------- */
+  (async function init() {
+    applyTheme();
+    S.tocClosed = lsGet('kpal.tocClosed', false);
+    S.headOpen = lsGet('kpal.headOpen', false);
+    const cur = lsGet('kpal.current', null);
+    const hashPass = location.hash.slice(1);
+    if (cur && await loadClass(cur, { keepView: true })) {
+      if (S.locked) return;
+      if (hashPass === 'klasse') { showKlasse(); return; }
+      const p = passById(hashPass) ? hashPass : S.data.activePass;
+      if (p && passById(p)) showPass(p); else showStart();
+    } else if (passById(hashPass)) showPass(hashPass);
+    else showStart();
+  })();
+})();

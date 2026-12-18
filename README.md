@@ -1,0 +1,54 @@
+# KPAL – KITS-Pass AL
+
+Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarten bis Sekundarschule) wörtlich, mit Tipps und Links. Lehrpersonen markieren, woran die Klasse und einzelne Kinder gearbeitet haben, speichern das als Klassendatei und lassen sich von einer KI passende Kompetenzen vorschlagen.
+
+- **App:** https://schule-al.github.io/KPAL/dist/KPAL.html
+- **Infoseite:** https://schule-al.github.io/KPAL/
+- Eine einzige Datei (`dist/KPAL.html`), läuft in Edge oder Chrome, auch heruntergeladen per Doppelklick.
+
+## Daten und Sicherheit
+
+- Alles bleibt im Browser und in der Klassendatei (`.kpal`, zum Beispiel in OneDrive). GitHub liefert nur die leere App aus.
+- Sobald Kinder erfasst sind, ist die Klasse verschlüsselt (Web Crypto: PBKDF2-SHA256 mit 600 000 Durchgängen, AES-GCM 256). Das Passwort lässt sich nicht zurücksetzen.
+- Die Seite hat eine strenge Content-Security-Policy: Sie darf nur mit dem KI-Zugang der Schule (Adresse in `ki.json`) Verbindung aufnehmen.
+- Namen von Kindern gehen nie an eine KI. KPAL prüft jeden Text vor dem Senden, Kopieren oder Speichern als Auftrag.
+- Der **Schulcode** für die KI steht nirgends auf GitHub. Lehrpersonen geben ihn einmal ein; KPAL speichert ihn nur verschlüsselt in der Klassendatei (bei einer Klasse ohne Passwort nur, solange die App offen ist). Heruntergeladene Kopien enthalten ihn nicht.
+
+## KI-Zugang der Schule
+
+`worker/kpal-ki.js` ist ein kleiner Cloudflare Worker zwischen der App und 1min.ai (Modell `claude-sonnet-5-5`). Er prüft den Schulcode, lässt nur die Schul-Webseite (und die heruntergeladene Datei) zu, begrenzt auf 2 Fragen pro Minute und Gerät und speichert nichts. Der 1min.ai-Schlüssel und der Schulcode liegen nur in Cloudflare als Secrets. Einrichtung: [worker/README.md](worker/README.md).
+
+## Aufbau
+
+| Ordner / Datei | Inhalt |
+|---|---|
+| `app/index.html` | Gerüst und Gestaltung (CSS) |
+| `app/core.js` | Daten, Zusammenführen, Klassendatei (ZIP), Kinder, Verschlüsselung |
+| `app/ki.js` | KI-Auftrag bauen und Antwort auslesen |
+| `app/ui.js` | Oberfläche |
+| `app/fonts/` | Schrift Atkinson Hyperlegible Next (SIL Open Font License) |
+| `data/passes.json` | Inhalt der fünf Pässe, aus `src/` erzeugt |
+| `src/` | gespeicherte Seiten der Stadt Zürich (Quelle) |
+| `ki.json` | Adresse des KI-Zugangs (nicht geheim) |
+| `worker/` | KI-Zugang (Cloudflare Worker) |
+| `tools/` | Bauen, Inhalt prüfen, Browser-Tests, Bildschirmfotos |
+| `tests/` | Tests für Kern, KI-Auftrag und Worker |
+| `dist/KPAL.html` | die fertige App |
+
+## Bauen und prüfen
+
+```bash
+python3 tools/extract.py        # nur wenn sich die Seiten in src/ geändert haben
+python3 tools/check_text.py     # jeder Text und jeder Link der Quelle ist drin
+python3 tools/build.py          # baut dist/KPAL.html
+node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs
+python3 tools/ui_test.py        # ... bis ui_test7.py, Browser-Tests (Playwright, Chrome)
+```
+
+Neue Version: Eintrag in `CHANGELOG.md`, bauen, alle Tests, dann `dist/KPAL.html` und `CHANGELOG.md` auch in den Ordner `KPAL/` des Repositorys `schule-al/schule-al.github.io` kopieren (dort wird die App ausgeliefert).
+
+## Lizenzen
+
+- Programmcode: CC BY-NC 4.0, wie die anderen Apps des Schulhauses Altstetterstrasse. Name und Logo des Schulhauses sind ausgenommen.
+- Texte, Tipps und Links der KITS-Pässe: Stadt Zürich (KITS-Pass, stadt-zuerich.ch). Sie fallen nicht unter die Lizenz oben.
+- Schrift: Atkinson Hyperlegible Next, SIL Open Font License 1.1 (`app/fonts/OFL-LICENSE.txt`).
