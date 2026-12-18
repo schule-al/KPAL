@@ -6,7 +6,8 @@ html = open('app/index.html', encoding='utf-8').read()
 core = open('app/core.js', encoding='utf-8').read()
 ui = open('app/ui.js', encoding='utf-8').read()
 ki = open('app/ki.js', encoding='utf-8').read()
-for chunk in (core, ui, ki):
+pdf = open('app/pdf.js', encoding='utf-8').read()
+for chunk in (core, ui, ki, pdf):
     assert '</script' not in chunk.lower()
 import base64, os, re
 fonts = ''
@@ -38,7 +39,7 @@ if ki_url:
     KI_ORIGIN = 'https://' + u.netloc
 assert ui.count('/*__KI_URL__*/null') == 1
 ui = ui.replace('/*__KI_URL__*/null', json.dumps(KI_ORIGIN) if KI_ORIGIN else 'null')
-html = html.replace('/*__CORE__*/', core).replace('/*__KI__*/', ki).replace('/*__DATA__*/', js_data).replace('/*__APP__*/', ui)
+html = html.replace('/*__CORE__*/', core).replace('/*__KI__*/', ki).replace('/*__PDF__*/', pdf).replace('/*__DATA__*/', js_data).replace('/*__APP__*/', ui)
 import os
 # Sicherheitsregel für den Browser: Die Seite darf keine Verbindung nach aussen aufbauen,
 # ausser zum KI-Zugang der Schule (genau diese eine Adresse aus ki.json).

@@ -3,14 +3,17 @@
   'use strict';
   const K = window.KPAL;
   const KI = window.KPALKI;
+  const PDF = window.KPALPDF;
   const KI_URL = /*__KI_URL__*/null; /* Adresse des KI-Zugangs der Schule (Cloudflare Worker), kommt beim Bauen aus ki.json */
   const PASSES = KITS.passes;
   const STAND = KITS.stand;
   const LS = window.localStorage;
   const HAS_FS = 'showSaveFilePicker' in window && 'showOpenFilePicker' in window;
   const FILE_TYPES = [{ description: 'KPAL-Klassendatei', accept: { 'application/zip': ['.kpal'] } }];
-  const WORD = ['offen', 'bearbeitet', 'gefestigt'];
+  /* Stufen: -1 nicht markiert (leerer Stempel), 0 Kreuz, 1 Welle, 2 Haken */
+  const WORD = { '-1': 'nicht markiert', 0: 'offen', 1: 'bearbeitet', 2: 'gefestigt' };
   const ICON = {
+    '-1': '',
     0: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     1: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13c2.2-4.5 4.4-4.5 6.6 0s4.4 4.5 6.6 0 4.4-4.5 6.6 0"/></svg>',
     2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>'
@@ -50,7 +53,7 @@
     filter: 'alle', query: '', open: new Set(), allOpen: false,
     tocClosed: false, sug: new Map(), sugState: {}, chat: [], kiOpen: false,
     kind: null, grid: new Set(), headOpen: false,
-    key: null, salt: null, iter: null, locked: null, lsChain: Promise.resolve(),
+    key: null, keys: null, locked: null, lsChain: Promise.resolve(),
     undo: null, saveTimer: null, saving: Promise.resolve(),
     kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null, kiRecherche: []
   };
@@ -96,9 +99,9 @@
     lsSet('kpal.classes', idx);
     lsSet('kpal.current', d.id);
     if (S.key) {
-      const key = S.key, salt = S.salt, iter = S.iter, snap = d;
+      const keys = S.keys, snap = d;
       S.lsChain = S.lsChain.then(function () {
-        return K.encryptClass(withKi(snap), key, salt, iter).then(function (env) { lsSet('kpal.class.' + snap.id, env); });
+        return K.encryptClass(withKi(snap), keys).then(function (env) { lsSet('kpal.class.' + snap.id, env); });
       }).catch(function () { /* nächster Versuch beim nächsten Speichern */ });
     } else {
       lsSet('kpal.class.' + d.id, stripKi(d));
@@ -153,24 +156,37 @@
     if (d && d.ki && typeof d.ki.code === 'string' && d.ki.code) S.kiCode = d.ki.code;
     return stripKi(d);
   }
+  /* Schlüssel der offenen Klasse: S.keys (Klassenschlüssel, eingepackt mit Passwort und Notfallschlüssel), S.key nur als Kurzform */
+  function setKeys(k) { S.keys = k || null; S.key = k ? k.key : null; }
+  function keysFit(env, keys) {
+    keys = keys || S.keys;
+    if (!keys || !env || !K.isEncrypted(env)) return false;
+    const id = K.keyIdOf(env);
+    return id === keys.kid || !!(keys.alt && keys.alt.kid === id);
+  }
   function sealData(data, mitKi) {
     if (!S.key) return Promise.resolve(stripKi(data));
-    return K.encryptClass(mitKi === false ? stripKi(data) : withKi(data), S.key, S.salt, S.iter);
+    return K.encryptClass(mitKi === false ? stripKi(data) : withKi(data), S.keys);
   }
   async function openWithKey(obj) {
     if (!obj || !K.isEncrypted(obj)) return obj;
-    if (S.key && eqBytes(K.saltOf(obj), S.salt)) return K.decryptClass(obj, S.key).then(stripKi);
+    if (keysFit(obj)) return K.decryptClass(obj, S.keys).then(stripKi);
     const e = new Error('Die Klassendatei hat ein anderes Passwort. Öffne sie neu: Zahnrad > Klassendatei öffnen.');
     e.needPassword = true; throw e;
   }
 
-  /* Fragt nach einem Passwort, bis check() klappt oder abgebrochen wird. */
+  /* Fragt nach einem Passwort, bis check() klappt oder abgebrochen wird.
+     Mit o.env: zeigt die Merkhilfe und bietet den Notfallschlüssel an (Ergebnis dann mit viaNotfall). */
   function passwordPrompt(o) {
     return new Promise(function (resolve) {
-      let done = false;
+      let done = false, mode = 'pw';
+      const mh = o.env ? K.merkhilfeOf(o.env) : '';
+      const nf = o.env ? K.hasNotfall(o.env) : false;
       openDlg('<h2>' + esc(o.title) + '</h2><p>' + o.text + '</p>' +
-        '<label for="pp-pw">Passwort</label><input type="password" id="pp-pw" autocomplete="current-password">' +
+        (mh ? '<p class="merk"><b>Merkhilfe:</b> ' + esc(mh) + '</p>' : '') +
+        '<label for="pp-pw" id="pp-lab">Passwort</label><input type="password" id="pp-pw" autocomplete="current-password" spellcheck="false">' +
         '<div class="err" id="pp-err" hidden></div>' +
+        (nf ? '<p class="small"><button type="button" class="linkbtn" id="pp-nf">Passwort vergessen? Mit dem Notfallschlüssel öffnen</button></p>' : '') +
         '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="pp-ok">' + esc(o.ok || 'Öffnen') + '</button></div>',
         function (d) {
           const inp = $('#pp-pw', d), err = $('#pp-err', d), btn = $('#pp-ok', d);
@@ -181,13 +197,25 @@
             d.removeEventListener('close', onClose);
             if (!done) { done = true; resolve(null); }
           });
+          const nfb = $('#pp-nf', d);
+          if (nfb) nfb.onclick = function (e) {
+            e.preventDefault();
+            mode = 'nf';
+            $('#pp-lab', d).textContent = 'Notfallschlüssel (vom Notfallblatt)';
+            inp.type = 'text'; inp.value = ''; inp.placeholder = 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX'; inp.autocomplete = 'off';
+            nfb.parentNode.hidden = true; err.hidden = true; inp.focus();
+          };
           btn.onclick = async function (e) {
             e.preventDefault();
             if (!inp.value) { inp.focus(); return; }
             btn.disabled = true; btn.textContent = 'Prüfe …';
-            try { const r = await o.check(inp.value); done = true; closeDlg(); resolve(r); }
-            catch (ex) {
-              err.textContent = 'Das Passwort stimmt nicht.'; err.hidden = false;
+            try {
+              const r = mode === 'nf'
+                ? Object.assign(await K.unlockWithNotfall(o.env, inp.value), { viaNotfall: true })
+                : await o.check(inp.value);
+              done = true; closeDlg(); resolve(r);
+            } catch (ex) {
+              err.textContent = mode === 'nf' ? (ex.message || 'Der Notfallschlüssel passt nicht.') : 'Das Passwort stimmt nicht.'; err.hidden = false;
               btn.disabled = false; btn.textContent = o.ok || 'Öffnen'; inp.select(); tone('warn');
             }
           };
@@ -195,22 +223,36 @@
     });
   }
 
-  const NO_RESET = '<div class="warnbox"><b>Wichtig:</b> Es gibt keine Möglichkeit, das Passwort zurückzusetzen oder wiederherzustellen. ' +
-    'Wer es verliert, kann die Daten der Klasse nicht mehr öffnen, auch die Schule nicht. Bewahre es sicher auf, zum Beispiel in einem Passwortmanager. ' +
+  const NO_RESET = '<div class="warnbox"><b>Wichtig:</b> Vergisst du das Passwort, öffnest du die Klasse nur noch mit dem Notfallschlüssel. ' +
+    'KPAL erstellt ihn gleich als PDF zum Ausdrucken. Ohne Passwort und ohne Notfallschlüssel kann niemand die Daten der Klasse öffnen, auch die Schule nicht. ' +
     'Arbeitet ihr zu zweit an der Klasse, braucht ihr beide dasselbe Passwort.</div>';
 
-  /* Setzt ein neues Passwort für die aktuelle Klasse (neuer Schlüssel, neues Salz). */
+  /* Die Merkhilfe ist für alle lesbar, die die Datei haben */
+  function merkhilfeFehler(mh, pw, namen) {
+    if (!mh) return '';
+    if (pw && mh.toLowerCase().indexOf(pw.toLowerCase()) >= 0) return 'Die Merkhilfe darf das Passwort nicht enthalten.';
+    const kinder = ((S.data && S.data.kinder) || []).concat((namen || []).map(function (n) { return { name: n }; }));
+    if (K.namesInText(mh, kinder).length) return 'In der Merkhilfe steht ein Name aus der Klasse. Die Merkhilfe ist für alle lesbar, die die Datei haben.';
+    return '';
+  }
+  const MERK_HINT = 'Freiwillig. Ein Hinweis, der dir beim Erinnern hilft, zum Beispiel «Name meines ersten Velos». Sie ist ohne Passwort lesbar: nie das Passwort selbst und keine Namen von Kindern.';
+
+  /* Passwort setzen. o.mode: 'neu' (neue Schlüssel und Notfallschlüssel), 'aendern' oder 'reset' (nur das Passwort neu, Notfallschlüssel bleibt). */
   function setPasswordDlg(o) {
+    const mode = o.mode || (S.keys ? 'aendern' : 'neu');
+    const okLabel = o.ok || (mode === 'neu' ? 'Passwort setzen und verschlüsseln' : 'Passwort speichern');
     return new Promise(function (resolve) {
       let done = false;
-      openDlg('<h2 class="warnh">' + esc(o.title) + '</h2>' + (o.intro || '') + NO_RESET +
+      openDlg('<h2 class="warnh">' + esc(o.title) + '</h2>' + (o.intro || '') + (mode === 'neu' ? NO_RESET : '') +
         '<label for="sp-1">Neues Passwort (mindestens 8 Zeichen)</label><input type="password" id="sp-1" autocomplete="new-password">' +
         '<label for="sp-2">Passwort wiederholen</label><input type="password" id="sp-2" autocomplete="new-password">' +
-        '<label class="opt"><input type="checkbox" id="sp-ok"><span>Ich habe verstanden, dass das Passwort nicht zurückgesetzt werden kann.</span></label>' +
+        '<label for="sp-mh">Merkhilfe zum Passwort</label><input type="text" id="sp-mh" maxlength="' + K.MERKHILFE_MAX + '" autocomplete="off" value="' + esc(S.keys ? S.keys.merkhilfe || '' : '') + '">' +
+        '<p class="small">' + esc(MERK_HINT) + '</p>' +
+        (mode === 'neu' ? '<label class="opt"><input type="checkbox" id="sp-ok"><span>Ich habe verstanden: Ohne Passwort und ohne Notfallschlüssel lässt sich die Klasse nicht mehr öffnen.</span></label>' : '') +
         '<div class="err" id="sp-err" hidden></div>' +
-        '<div class="row"><button class="btn" value="cancel">' + esc(o.cancel || 'Abbrechen') + '</button><button class="btn primary" id="sp-go">' + esc(o.ok || 'Passwort setzen und verschlüsseln') + '</button></div>',
+        '<div class="row"><button class="btn" value="cancel">' + esc(o.cancel || 'Abbrechen') + '</button><button class="btn primary" id="sp-go">' + esc(okLabel) + '</button></div>',
         function (d) {
-          const p1 = $('#sp-1', d), p2 = $('#sp-2', d), cb = $('#sp-ok', d), err = $('#sp-err', d), go = $('#sp-go', d);
+          const p1 = $('#sp-1', d), p2 = $('#sp-2', d), mhIn = $('#sp-mh', d), cb = $('#sp-ok', d), err = $('#sp-err', d), go = $('#sp-go', d);
           p1.focus();
           d.addEventListener('close', function onClose() {
             if (d.open) return;
@@ -219,29 +261,147 @@
           });
           go.onclick = async function (e) {
             e.preventDefault();
+            const mh = mhIn.value.replace(/\s+/g, ' ').trim();
             let msg = '';
             if (p1.value.length < 8) msg = 'Das Passwort braucht mindestens 8 Zeichen.';
             else if (p1.value !== p2.value) msg = 'Die beiden Passwörter sind nicht gleich.';
-            else if (!cb.checked) msg = 'Bitte bestätige, dass das Passwort nicht zurückgesetzt werden kann.';
+            else if (merkhilfeFehler(mh, p1.value, o.namen)) msg = merkhilfeFehler(mh, p1.value, o.namen);
+            else if (cb && !cb.checked) msg = 'Bitte bestätige den Hinweis zum Passwort und zum Notfallschlüssel.';
             if (msg) { err.textContent = msg; err.hidden = false; return; }
-            go.disabled = true; go.textContent = 'Verschlüssle …';
+            go.disabled = true; go.textContent = mode === 'neu' ? 'Verschlüssle …' : 'Speichere …';
             try {
-              const salt = K.newSalt();
-              const key = await K.deriveKey(p1.value, salt, K.KDF_ITER);
-              S.key = key; S.salt = salt; S.iter = K.KDF_ITER;
-              done = true; closeDlg(); resolve(true);
+              if (mode === 'neu') {
+                const r = await K.addNotfall(await K.createKeys(p1.value, { merkhilfe: mh }), nowIso());
+                setKeys(r.keys);
+                done = true; closeDlg();
+                await notfallDlg(r.code, true);
+                resolve(true);
+              } else {
+                setKeys(K.setMerkhilfe(await K.setPassword(S.keys, p1.value), mh));
+                done = true; closeDlg(); resolve(true);
+              }
             } catch (ex) {
               err.textContent = ex.message || 'Verschlüsseln hat nicht geklappt.'; err.hidden = false;
-              go.disabled = false; go.textContent = o.ok || 'Passwort setzen und verschlüsseln';
+              go.disabled = false; go.textContent = okLabel;
             }
           };
         }, 'warn');
     });
   }
 
-  async function ensureEncrypted() {
+  /* Notfallblatt als PDF: zum Drucken öffnen oder speichern */
+  function notfallPdf(code) {
+    const d = S.data;
+    const bytes = PDF.notfallblatt({ klasse: d.klasse.name, schuljahr: d.klasse.schuljahr || '', code: code, datum: fmtDate(nowIso()) });
+    return { url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), name: 'KPAL Notfallschlüssel ' + safeName(d.klasse.name) + ' ' + today() + '.pdf' };
+  }
+
+  /* Zeigt den Notfallschlüssel einmal an. Das Fenster schliesst erst, wenn das Aufbewahren bestätigt ist. */
+  function notfallDlg(code, nachPasswort) {
+    return new Promise(function (resolve) {
+      openDlg('<h2>Dein Notfallschlüssel für die Klasse «' + esc(S.data.klasse.name) + '»</h2>' +
+        '<p>' + (nachPasswort ? 'Das Passwort ist gesetzt. ' : '') + 'Mit diesem Schlüssel öffnest du die Klasse, falls du das Passwort vergisst. ' +
+        'Drucke das Notfallblatt aus und bewahre es getrennt vom Computer auf, zum Beispiel im Ordner im Schulzimmer oder bei der Schulleitung.</p>' +
+        '<div class="nfcode" aria-label="Notfallschlüssel">' + esc(code) + '</div>' +
+        '<div class="row" style="justify-content:flex-start"><button type="button" class="btn primary" id="nf-print">Notfallblatt öffnen und drucken</button>' +
+        '<button type="button" class="btn" id="nf-save">Als PDF speichern</button></div>' +
+        '<p class="small">KPAL zeigt diesen Schlüssel nur jetzt. Später kannst du unter «Klasse verwalten» einen neuen erstellen; dann gilt dieser nicht mehr.</p>' +
+        '<label class="opt"><input type="checkbox" id="nf-ok"><span>Ich habe das Notfallblatt ausgedruckt oder sicher gespeichert.</span></label>' +
+        '<div class="err" id="nf-err" hidden></div>' +
+        '<div class="row"><button class="btn" id="nf-done">Fertig</button></div>',
+        function (d) {
+          let done = false;
+          const pdf = notfallPdf(code);
+          d.addEventListener('close', function onClose() {
+            if (d.open) return;
+            d.removeEventListener('close', onClose);
+            setTimeout(function () { URL.revokeObjectURL(pdf.url); }, 60000);
+            if (!done) { done = true; resolve(); }
+          });
+          d.addEventListener('cancel', function (e) { if (!$('#nf-ok', d).checked) { e.preventDefault(); $('#nf-err', d).textContent = 'Bitte zuerst das Notfallblatt ausdrucken oder speichern und das Häkchen setzen.'; $('#nf-err', d).hidden = false; } });
+          $('#nf-print', d).onclick = function (e) {
+            e.preventDefault();
+            const w = window.open(pdf.url, '_blank');
+            if (!w) $('#nf-save', d).click();
+          };
+          $('#nf-save', d).onclick = function (e) {
+            e.preventDefault();
+            const a = document.createElement('a'); a.href = pdf.url; a.download = pdf.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            toast('Notfallblatt gespeichert. Drucke es aus oder lege es an einen sicheren Ort.');
+          };
+          $('#nf-done', d).onclick = function (e) {
+            e.preventDefault();
+            if (!$('#nf-ok', d).checked) { $('#nf-err', d).textContent = 'Bitte zuerst das Notfallblatt ausdrucken oder speichern und das Häkchen setzen.'; $('#nf-err', d).hidden = false; tone('warn'); return; }
+            done = true; closeDlg(); resolve();
+          };
+        }, 'info');
+    });
+  }
+
+  /* Neuer Notfallschlüssel für die offene Klasse */
+  async function createNotfall() {
+    if (!S.keys) return;
+    const r = await K.addNotfall(S.keys, nowIso());
+    setKeys(r.keys);
+    persist();
+    if (S.handle && S.file === 'connected') saveToFile({ overwrite: true });
+    await notfallDlg(r.code, false);
+    if (S.view === 'klasse') renderKlasse();
+  }
+
+  /* Klassen aus älteren KPAL-Versionen: einmal anbieten */
+  function offerNotfall() {
+    if (!S.keys || S.keys.nf || !S.data) return;
+    confirmDlg('Neu: der Notfallschlüssel',
+      'Vergisst du das Passwort der Klasse «' + esc(S.data.klasse.name) + '», öffnest du sie mit dem Notfallschlüssel wieder. KPAL erstellt ihn jetzt als PDF zum Ausdrucken.',
+      'Jetzt erstellen', function () { createNotfall(); }, 'info');
+  }
+  function afterMigration() {
+    persist();
+    if (S.handle && S.file === 'connected') saveToFile({ overwrite: true });
+    setTimeout(offerNotfall, 300);
+  }
+
+  /* Nach dem Öffnen mit dem Notfallschlüssel: neues Passwort setzen */
+  async function resetPasswordAfterNotfall() {
+    const ok = await setPasswordDlg({ mode: 'reset', title: 'Neues Passwort für die Klasse «' + S.data.klasse.name + '»', cancel: 'Später',
+      intro: '<p>Du hast die Klasse mit dem Notfallschlüssel geöffnet. Setze jetzt ein neues Passwort. Der Notfallschlüssel gilt weiterhin.</p>' });
+    if (ok) {
+      persist();
+      if (S.handle && S.file === 'connected') await saveToFile({ overwrite: true });
+      refreshAll();
+      toast('Neues Passwort gespeichert.');
+    } else warnToast('Das alte Passwort gilt weiter. Ein neues setzt du unter «Klasse verwalten».');
+  }
+
+  /* Merkhilfe ändern (ohne Passwort) */
+  function merkhilfeDlg() {
+    openDlg('<h2>Merkhilfe zum Passwort</h2><p class="small">' + esc(MERK_HINT) + '</p>' +
+      '<label for="mh-in">Merkhilfe</label><input type="text" id="mh-in" maxlength="' + K.MERKHILFE_MAX + '" autocomplete="off" value="' + esc(S.keys.merkhilfe || '') + '">' +
+      '<div class="err" id="mh-err" hidden></div>' +
+      '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="mh-ok">Speichern</button></div>',
+      function (d) {
+        const inp = $('#mh-in', d); inp.focus(); inp.select();
+        $('#mh-ok', d).onclick = function (e) {
+          e.preventDefault();
+          const mh = inp.value.replace(/\s+/g, ' ').trim();
+          const f = merkhilfeFehler(mh, '');
+          if (f) { $('#mh-err', d).textContent = f; $('#mh-err', d).hidden = false; return; }
+          setKeys(K.setMerkhilfe(S.keys, mh));
+          persist();
+          if (S.handle && S.file === 'connected') saveToFile({ overwrite: true });
+          closeDlg();
+          if (S.view === 'klasse') renderKlasse();
+          toast(mh ? 'Merkhilfe gespeichert.' : 'Merkhilfe entfernt.');
+        };
+      }, 'info');
+  }
+
+  /* namen: Kinder, die gleich dazukommen (für die Prüfung der Merkhilfe) */
+  async function ensureEncrypted(namen) {
     if (S.key) return true;
-    const ok = await setPasswordDlg({
+    const ok = await setPasswordDlg({ namen: namen || [],
       title: 'Passwort für die Klasse «' + S.data.klasse.name + '»',
       intro: '<p>Sobald Kinder in der Klasse erfasst sind, verschlüsselt KPAL alle Daten der Klasse: im Browser und in der Klassendatei. ' +
         'Ohne Passwort kann niemand die Namen und den Stand der Kinder lesen.</p>'
@@ -379,7 +539,7 @@
     return '<p>' + was + ' Das sind Personendaten von Kindern. Geh damit verantwortungsvoll um:</p><ul class="warnlist">' +
       '<li>Gib die Datei nur an Lehrpersonen weiter, die sie für ihren Unterricht brauchen.</li>' +
       '<li>Verschicke sie nur über die Kanäle der Schule (zum Beispiel Teams oder OneDrive der Schule), nicht über private Mail, WhatsApp oder einen USB-Stick.</li>' +
-      '<li>Gib das Passwort nie zusammen mit der Datei weiter, sondern auf einem anderen Weg, zum Beispiel mündlich.</li>' +
+      '<li>Gib das Passwort und den Notfallschlüssel nie zusammen mit der Datei weiter, sondern auf einem anderen Weg, zum Beispiel mündlich.</li>' +
       '<li>Lege sie nicht in öffentliche oder private Ordner und nicht auf private Geräte.</li>' +
       '<li>Lösche die Datei, sobald sie nicht mehr gebraucht wird.</li>' +
       '<li>Halte dich an die Datenschutzregeln der Schule und der Stadt Zürich.</li></ul>';
@@ -424,11 +584,11 @@
 
   /* Entschlüsselt eine fremde Klassendatei: zuerst mit dem aktuellen Schlüssel, sonst mit Passwort-Abfrage. */
   async function unlockOther(env, title) {
-    if (S.key && eqBytes(K.saltOf(env), S.salt)) {
-      try { return { data: await K.decryptClass(env, S.key), key: S.key, salt: S.salt, iter: S.iter }; } catch (e) { /* weiter mit Abfrage */ }
+    if (keysFit(env)) {
+      try { return { data: await K.decryptClass(env, S.keys), keys: S.keys }; } catch (e) { /* weiter mit Abfrage */ }
     }
     return passwordPrompt({
-      title: title, ok: 'Entsperren',
+      title: title, ok: 'Entsperren', env: env,
       text: 'Die Klassendatei «' + esc(env.klasse.name) + '» ist verschlüsselt. Gib das Passwort der Klasse ein.',
       check: function (pw) { return K.unlockClass(env, pw); }
     });
@@ -443,14 +603,14 @@
     try { K.validate(raw); } catch (e) { return false; }
     if (K.isEncrypted(raw) && !(S.key && S.data && S.data.id === id)) {
       resetView();
-      S.data = null; S.key = null; S.salt = null; S.iter = null; S.handle = null; S.file = 'none'; S.fileName = '';
+      S.data = null; setKeys(null); S.handle = null; S.file = 'none'; S.fileName = '';
       S.locked = { id: id, env: raw, opts: opts || {} };
       S.kiCode = null;
       lsSet('kpal.current', id);
       showLocked();
       return true;
     }
-    if (!K.isEncrypted(raw)) { S.key = null; S.salt = null; S.iter = null; }
+    if (!K.isEncrypted(raw)) setKeys(null);
     return finishLoad(K.isEncrypted(raw) ? S.data : raw, opts);
   }
 
@@ -491,8 +651,16 @@
 
   async function unlockCurrent(pw) {
     const r = await K.unlockClass(S.locked.env, pw);
-    S.key = r.key; S.salt = r.salt; S.iter = r.iter;
+    setKeys(r.keys);
     await finishLoad(r.data, {});
+    if (r.migriert) afterMigration();
+  }
+
+  async function unlockCurrentNotfall(code) {
+    const r = await K.unlockWithNotfall(S.locked.env, code);
+    setKeys(r.keys);
+    await finishLoad(r.data, {});
+    setTimeout(resetPasswordAfterNotfall, 200);
   }
 
   async function lockNow() {
@@ -502,7 +670,7 @@
     await saveLocalNow();
     const id = S.data.id;
     S.locked = { id: id, env: lsGet('kpal.class.' + id, null), opts: {} };
-    S.data = null; S.key = null; S.salt = null; S.iter = null; S.handle = null; S.file = 'none'; S.fileName = '';
+    S.data = null; setKeys(null); S.handle = null; S.file = 'none'; S.fileName = '';
     S.kiCode = null;
     resetView(); S.chat = [];
     if (S.kiOpen) toggleKI(false);
@@ -513,9 +681,9 @@
 
   async function changePassword() {
     const ok = await setPasswordDlg({
-      title: 'Passwort ändern', ok: 'Passwort ändern',
-      intro: '<p>Die Klasse wird mit dem neuen Passwort verschlüsselt, im Browser und in der verbundenen Klassendatei. ' +
-        'Wer die Klassendatei mit dir teilt, braucht danach das neue Passwort. Früher heruntergeladene Kopien bleiben mit dem alten Passwort verschlüsselt.</p>'
+      title: 'Passwort ändern', ok: 'Passwort ändern', mode: 'aendern',
+      intro: '<p>Das neue Passwort gilt im Browser und in der verbundenen Klassendatei. ' +
+        'Wer die Klassendatei mit dir teilt, braucht danach das neue Passwort. Früher heruntergeladene Kopien öffnen weiter mit dem alten Passwort. Der Notfallschlüssel bleibt gleich.</p>'
     });
     if (!ok) return;
     S.data = Object.assign({}, S.data, { updated: nowIso() });
@@ -529,19 +697,19 @@
     let r;
     try { r = await chooseFile(true); } catch (e) { warnToast(e.message || 'Die Datei konnte nicht gelesen werden.'); return; }
     if (!r || !r.data) return;
-    let fileData = r.data, key = null, salt = null, iter = null;
+    let fileData = r.data, keys = null, viaNotfall = false, migriert = false;
     if (K.isEncrypted(r.data)) {
       const u = await unlockOther(r.data, 'Klassendatei öffnen');
       if (!u) return;
-      fileData = u.data; key = u.key; salt = u.salt; iter = u.iter;
+      fileData = u.data; keys = u.keys; viaNotfall = !!u.viaNotfall; migriert = !!u.migriert;
     }
     fileData = takeKi(fileData);
     let local = lsGet('kpal.class.' + fileData.id, null);
     if (local && K.isEncrypted(local)) {
-      try { local = key && eqBytes(K.saltOf(local), salt) ? takeKi(await K.decryptClass(local, key)) : null; } catch (e) { local = null; }
+      try { local = keysFit(local, keys) ? takeKi(await K.decryptClass(local, keys)) : null; } catch (e) { local = null; }
     }
     resetView();
-    S.locked = null; S.key = key; S.salt = salt; S.iter = iter;
+    S.locked = null; setKeys(keys);
     S.data = local ? K.mergeNewest(local, fileData) : fileData;
     S.handle = null; S.file = 'local'; S.fileName = ''; S.fileSaved = null;
     if (r.handle) {
@@ -556,6 +724,8 @@
     if (kids().length && !S.key) {
       if (await ensureEncrypted()) { persist(); if (S.handle && S.file === 'connected') saveToFile({ overwrite: true }); }
     }
+    if (viaNotfall) setTimeout(resetPasswordAfterNotfall, 200);
+    else if (migriert) afterMigration();
   }
 
   async function mergeFile() {
@@ -572,7 +742,7 @@
     const go = async function () {
       const before = S.data;
       const merged = K.mergeHigher(S.data, other);
-      if (K.activeKinder(merged).length && !S.key && !(await ensureEncrypted())) {
+      if (K.activeKinder(merged).length && !S.key && !(await ensureEncrypted(K.activeKinder(merged).map(function (k) { return k.name; })))) {
         warnToast('Ohne Passwort wurde nichts zusammengeführt.'); return;
       }
       S.data = Object.assign({}, merged, { updated: nowIso() });
@@ -597,7 +767,7 @@
     return kids().find(function (k) { return k.id === S.kind; }) || null;
   }
   function statusOf(id) {
-    if (!S.data) return 0;
+    if (!S.data) return K.NEUTRAL;
     return S.kind ? K.getKindStatus(S.data, S.kind, id) : K.getStatus(S.data, id);
   }
   function entryOf(id) {
@@ -799,7 +969,7 @@
 
   function sinceText(id) {
     const e = entryOf(id);
-    let t = e && e.s ? WORD[e.s] + ' seit ' + fmtDate(e.t) : '';
+    let t = e && e.s > 0 ? WORD[e.s] + ' seit ' + fmtDate(e.t) : '';
     if (S.kind && S.data) {
       const c = K.getStatus(S.data, id);
       t += (t ? '. ' : '') + 'Klasse: ' + WORD[c];
@@ -811,7 +981,7 @@
     const s = K.getKindStatus(S.data, kidId, id);
     return '<span class="seg" role="group" aria-label="' + esc(kidName) + '">' + [0, 1, 2].map(function (v) {
       return '<button type="button" class="sg s' + v + '" data-ks="' + kidId + '" data-c="' + id + '" data-s="' + v + '" aria-pressed="' + (s === v) +
-        '" title="' + esc(kidName) + ': ' + WORD[v] + '" aria-label="' + esc(kidName) + ': ' + WORD[v] + '">' + ICON[v] + '</button>';
+        '" title="' + esc(kidName) + ': ' + WORD[v] + (s === v ? '. Nochmals klicken: nicht markiert' : '') + '" aria-label="' + esc(kidName) + ': ' + WORD[v] + '">' + ICON[v] + '</button>';
     }).join('') + '</span>';
   }
 
@@ -823,7 +993,7 @@
     }
     const sm = K.kindSummary(S.data, it.id);
     return '<div class="kgrid" id="kg-' + it.id + '">' +
-      '<div class="kg-head"><b>Kinder bei ' + esc(it.nr) + '</b><span class="kg-sum">' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen</span>' +
+      '<div class="kg-head"><b>Kinder bei ' + esc(it.nr) + '</b><span class="kg-sum">' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen' + (sm.neutral ? ', ' + sm.neutral + ' nicht markiert' : '') + '</span>' +
       '<span class="kg-all">Alle Kinder: ' + [0, 1, 2].map(function (v) {
         return '<button type="button" class="btn small sbtn s' + v + '" data-kall="' + it.id + '" data-s="' + v + '">' + ICON[v] + WORD[v] + '</button>';
       }).join('') + '</span></div>' +
@@ -848,7 +1018,7 @@
     let sum = '';
     if (showKids && kids().length) {
       const sm = K.kindSummary(S.data, it.id);
-      if (sm.gefestigt || sm.bearbeitet) sum = '<span class="ksum">Kinder: ' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen</span>';
+      if (sm.gefestigt || sm.bearbeitet || sm.offen) sum = '<span class="ksum">Kinder: ' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen' + (sm.neutral ? ', ' + sm.neutral + ' nicht markiert' : '') + '</span>';
     }
     const who = curKid();
     let textEl;
@@ -939,11 +1109,11 @@
 
     const kid = curKid();
     let head = '<div class="printhead">' + (S.data ? 'Klasse ' + esc(S.data.klasse.name) + (S.data.klasse.schuljahr ? ', Schuljahr ' + esc(S.data.klasse.schuljahr) : '') + '. ' : '') +
-      (kid ? 'Kind: ' + esc(kid.name) + '. ' : '') + 'Stand vom ' + fmtDate(nowIso()) + '. Zeichen: Kreuz offen, Welle bearbeitet, Haken gefestigt.</div>';
+      (kid ? 'Kind: ' + esc(kid.name) + '. ' : '') + 'Stand vom ' + fmtDate(nowIso()) + '. Zeichen: leerer Kreis nicht markiert, Kreuz offen, Welle bearbeitet, Haken gefestigt.</div>';
     head += '<div class="passhead"><p class="z">' + esc(p.zyklus) + '</p><div class="ph-row"><h1>' + esc(p.title) + '</h1>' +
-      '<button class="morebtn" id="headMore" aria-expanded="' + S.headOpen + '" aria-controls="phMore">' + (S.headOpen ? 'weniger' : 'mehr') + CHEV_DOWN + '</button></div>' +
+      '<button class="morebtn" id="headMore" aria-expanded="' + S.headOpen + '" aria-controls="phMore" aria-label="' + (S.headOpen ? 'Einleitung ausblenden' : 'Einleitung zeigen') + '">' + CHEV_DOWN + '</button></div>' +
       '<div class="ph-more" id="phMore"' + (S.headOpen ? '' : ' hidden') + '>' +
-      '<p class="lead">' + esc(p.lead) + '</p><div class="intro">' + blocksHtml(p.intro) + '</div>' +
+      '<div class="intro">' + blocksHtml(p.intro) + '</div>' +
       '<p class="source">Text, Tipps und Links von der Seite der Stadt Zürich, Stand ' + esc(STAND) + '. ' +
       (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">Originalseite öffnen</a>' : '') + '</p></div></div>';
     if (kid) {
@@ -956,7 +1126,7 @@
     }
     head += '<div class="overview">' + (vo ? '' : '<div class="bigbar" id="bigbar"></div><div class="counts" id="counts"></div>') +
       '<div class="tools">' +
-      (vo ? '' : '<div class="filter" role="group" aria-label="Filter">' + ['alle', 'offen', 'bearbeitet', 'gefestigt'].map(function (f) {
+      (vo ? '' : '<div class="filter" role="group" aria-label="Filter">' + ['alle', 'nicht markiert', 'offen', 'bearbeitet', 'gefestigt'].map(function (f) {
         return '<button data-filter="' + f + '" aria-pressed="' + (S.filter === f) + '">' + f.charAt(0).toUpperCase() + f.slice(1) + '</button>';
  }).join('') + (S.sug.size && !kid ? '<button class="kif" data-filter="vorschlag" aria-pressed="' + (S.filter === 'vorschlag') + '">KI-Vorschläge (' + S.sug.size + ')</button>' : '') + '</div>') +
       '<input class="search" id="search" type="search" placeholder="In Kompetenzen und Tipps suchen" value="' + esc(S.query) + '" aria-label="Suchen">' +
@@ -994,9 +1164,11 @@
       const bb = $('#bigbar');
       const kid = curKid();
       if (bb) {
-        bb.innerHTML = '<i class="g" style="width:' + (pr.gefestigt / pr.total * 100) + '%"></i><i class="y" style="width:' + (pr.bearbeitet / pr.total * 100) + '%"></i>';
+        bb.innerHTML = '<i class="g" style="width:' + (pr.gefestigt / pr.total * 100) + '%"></i><i class="y" style="width:' + (pr.bearbeitet / pr.total * 100) + '%"></i>' +
+          '<i class="o" style="width:' + (pr.offen / pr.total * 100) + '%"></i>';
         $('#counts').innerHTML = '<span class="cwho">' + (kid ? esc(kid.name) : 'Ganze Klasse') + '</span>' +
-          '<span><b>' + pr.gefestigt + '</b> gefestigt</span><span><b>' + pr.bearbeitet + '</b> bearbeitet</span><span><b>' + pr.offen + '</b> offen</span><span>von ' + pr.total + ' Kompetenzen</span>';
+          '<span><b>' + pr.gefestigt + '</b> gefestigt</span><span><b>' + pr.bearbeitet + '</b> bearbeitet</span><span><b>' + pr.offen + '</b> offen</span>' +
+          '<span><b>' + pr.neutral + '</b> nicht markiert</span><span>von ' + pr.total + ' Kompetenzen</span>';
       }
       document.querySelectorAll('[data-subprog]').forEach(function (el) {
         const sub = document.getElementById(el.getAttribute('data-subprog'));
@@ -1039,12 +1211,30 @@
     const e = S.locked.env;
     $('#main').innerHTML = '<div class="manage lockpage"><h1>Klasse «' + esc(e.klasse.name) + '» ist gesperrt</h1>' +
       '<div class="panel lockpanel"><p>Die Daten dieser Klasse sind verschlüsselt. Gib das Passwort der Klasse ein, um weiterzuarbeiten.</p>' +
+      (K.merkhilfeOf(e) ? '<p class="merk"><b>Merkhilfe:</b> ' + esc(K.merkhilfeOf(e)) + '</p>' : '') +
       '<label for="unlockPw">Passwort</label><input type="password" id="unlockPw" autocomplete="current-password">' +
       '<div class="err" id="unlockErr" hidden></div>' +
       '<div class="actions"><button class="btn primary" id="unlockBtn">Entsperren</button><button class="btn" data-act="home">Andere Klasse wählen</button></div>' +
-      '<h3>Passwort vergessen?</h3><p class="small">Das Passwort lässt sich nicht zurücksetzen. Ohne Passwort kann niemand die Daten öffnen, auch die Schule nicht. ' +
-      'Du kannst die Klasse aus diesem Browser entfernen und neu beginnen.</p>' +
+      '<h3>Passwort vergessen?</h3>' +
+      (K.hasNotfall(e)
+        ? '<p class="small">Gib den Notfallschlüssel vom Notfallblatt ein. Danach setzt du ein neues Passwort.</p>' +
+          '<label for="nfCode">Notfallschlüssel</label><input type="text" id="nfCode" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">' +
+          '<div class="err" id="nfErr" hidden></div>' +
+          '<div class="actions"><button class="btn" id="nfBtn">Mit Notfallschlüssel öffnen</button></div>'
+        : '<p class="small">Für diese Klasse gibt es noch keinen Notfallschlüssel. Ohne Passwort kann niemand die Daten öffnen, auch die Schule nicht.</p>') +
+      '<p class="small">Du kannst die Klasse auch aus diesem Browser entfernen und neu beginnen.</p>' +
       '<div class="actions"><button class="btn danger" id="lockedDel">Klasse aus diesem Browser entfernen</button></div></div></div>';
+  }
+
+  async function tryNotfall() {
+    const inp = $('#nfCode'), btn = $('#nfBtn'), err = $('#nfErr');
+    if (!inp.value.trim()) { inp.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Prüfe …';
+    try { await unlockCurrentNotfall(inp.value); }
+    catch (e) {
+      err.textContent = e.message || 'Der Notfallschlüssel passt nicht.'; err.hidden = false; tone('warn');
+      btn.disabled = false; btn.textContent = 'Mit Notfallschlüssel öffnen'; inp.select();
+    }
   }
 
   async function tryUnlock() {
@@ -1123,7 +1313,11 @@
       '<button class="btn" data-act="export">Kopie herunterladen</button><button class="btn" data-act="merge">Mit anderer Klassendatei zusammenführen</button></div>' +
       '<h3>Verschlüsselung</h3>' + (S.key
         ? '<p class="small encinfo">Die Daten dieser Klasse sind mit einem Passwort verschlüsselt, im Browser und in der Klassendatei.</p>' +
-          '<div class="actions"><button class="btn" id="lockBtn">Jetzt sperren</button><button class="btn" id="pwChange">Passwort ändern</button></div>'
+          '<dl class="encdl"><dt>Merkhilfe</dt><dd>' + (S.keys.merkhilfe ? esc(S.keys.merkhilfe) : 'keine') + '</dd>' +
+          '<dt>Notfallschlüssel</dt><dd>' + (S.keys.nf ? 'erstellt am ' + esc(fmtDate(S.keys.nf.erstellt)) : '<b>noch keiner</b>') + '</dd></dl>' +
+          '<div class="actions"><button class="btn" id="lockBtn">Jetzt sperren</button><button class="btn" id="pwChange">Passwort ändern</button>' +
+          '<button class="btn" id="mhEdit">Merkhilfe ändern</button>' +
+          '<button class="btn' + (S.keys.nf ? '' : ' primary') + '" id="nfNew">' + (S.keys.nf ? 'Neuen Notfallschlüssel erstellen' : 'Notfallschlüssel erstellen') + '</button></div>'
         : '<p class="small encinfo">Noch nicht verschlüsselt. Sobald du das erste Kind erfasst, setzt du ein Passwort, und KPAL verschlüsselt alle Daten der Klasse.</p>' +
           '<div class="actions"><button class="btn" id="encNow">Jetzt verschlüsseln</button></div>') +
       '<h3>Andere Klasse</h3><div class="actions"><button class="btn" data-act="new">Neue Klasse anlegen</button><button class="btn" data-act="open">Klassendatei öffnen</button><button class="btn" data-act="home">Klasse wechseln</button></div>' +
@@ -1170,7 +1364,7 @@
         lsSet('kpal.classes', classIndex().filter(function (c) { return c.id !== d0.id; }));
         try { LS.removeItem('kpal.current'); } catch (er) { /* */ }
         await idbDel(d0.id);
-        S.data = null; S.handle = null; S.file = 'none'; S.fileName = ''; S.key = null; S.salt = null; S.iter = null; S.locked = null;
+        S.data = null; S.handle = null; S.file = 'none'; S.fileName = ''; setKeys(null); S.locked = null;
         resetView();
         showStart();
         toast('Klasse entfernt.');
@@ -1181,7 +1375,7 @@
     const box = $('#kadd');
     const names = box.value.split(/\r?\n|;/).filter(function (n) { return n.trim(); });
     if (!names.length) { box.focus(); return; }
-    if (!S.key && !(await ensureEncrypted())) { warnToast('Ohne Passwort wurden keine Kinder gespeichert.'); return; }
+    if (!S.key && !(await ensureEncrypted(names))) { warnToast('Ohne Passwort wurden keine Kinder gespeichert.'); return; }
     const r = K.addKinder(S.data, names, nowIso());
     S.data = r.data; persist(); renderKlasse();
     toast(r.added.length + (r.added.length === 1 ? ' Kind' : ' Kinder') + ' hinzugefügt.');
@@ -1208,7 +1402,7 @@
     openDlg('<h2 class="warnh">Achtung: sensible Daten</h2>' +
       sensibelHtml('Diese Datei enthält den Namen von «' + esc(k.name) + '» und den Stand im KITS-Pass aus der Klasse «' + esc(S.data.klasse.name) + '».') +
       '<p>Die Datei wird mit einem eigenen Passwort verschlüsselt. Die neue Lehrperson braucht dieses Passwort. Gib es ihr auf einem anderen Weg, nicht zusammen mit der Datei. ' +
-      'Auch dieses Passwort lässt sich nicht zurücksetzen.</p>' +
+      'Für dieses Passwort gibt es keinen Notfallschlüssel: Geht es verloren, lässt sich die Datei nicht mehr öffnen.</p>' +
       '<label for="kx-1">Passwort für diese Datei (mindestens 8 Zeichen)</label><input type="password" id="kx-1" autocomplete="new-password">' +
       '<label for="kx-2">Passwort wiederholen</label><input type="password" id="kx-2" autocomplete="new-password">' +
       '<label class="opt"><input type="checkbox" id="kxOk"><span>Ich habe das gelesen und gebe Datei und Passwort verantwortungsvoll weiter.</span></label>' +
@@ -1260,7 +1454,7 @@
         ', ' + n + (n === 1 ? ' Markierung' : ' Markierungen') + ' im KITS-Pass. ' +
         (exists ? 'Das Kind ist schon in dieser Klasse. Der Stand wird ergänzt, die höhere Stufe gilt.' : 'Das Kind kommt neu in die Klasse «' + esc(S.data.klasse.name) + '».'),
         'Übernehmen', async function () {
-          if (!S.key && !(await ensureEncrypted())) { warnToast('Ohne Passwort wurde das Kind nicht übernommen.'); return; }
+          if (!S.key && !(await ensureEncrypted([ex.kind.name]))) { warnToast('Ohne Passwort wurde das Kind nicht übernommen.'); return; }
           const r = K.importKind(S.data, ex, nowIso());
           S.data = r.data; persist(); renderKlasse();
           toast(ex.kind.name + (r.mode === 'neu' ? ' ist jetzt in der Klasse.' : ': Stand ergänzt.') + ' Lösche die Datei, wenn du sie nicht mehr brauchst.');
@@ -1348,13 +1542,13 @@
           const pass = $('#nk-pass', d).value;
           const names = $('#nk-kids', d).value.split(/\r?\n|;/).filter(function (n) { return n.trim(); });
           S.data = K.newClass({ name: name, schuljahr: $('#nk-jahr', d).value, activePass: pass }, nowIso());
-          resetView(); S.locked = null; S.key = null; S.salt = null; S.iter = null;
+          resetView(); S.locked = null; setKeys(null);
           S.handle = null; S.file = 'local'; S.fileName = ''; S.fileSaved = null; S.fileMod = 0;
           saveLocal();
           closeDlg();
           if (S.view === 'klasse') showKlasse(); else showPass(pass);
           if (names.length) {
-            if (await ensureEncrypted()) {
+            if (await ensureEncrypted(names)) {
               S.data = K.addKinder(S.data, names, nowIso()).data;
               persist(); refreshAll();
             } else warnToast('Ohne Passwort wurden keine Kinder gespeichert. Du kannst sie später eintragen.');
@@ -1960,7 +2154,7 @@
     ['.filter', 'Zeigt nur Kompetenzen mit diesem Stand. «KI-Vorschläge» erscheint, sobald eine KI Kompetenzen vorgeschlagen hat.'],
     ['#search', 'Sucht in den Kompetenzen und in den Tipps der Stadt, zum Beispiel nach «Tastatur» oder «Foto».'],
     ['#allTips', 'Klappt die Tipps aller Kompetenzen auf einmal auf oder zu.'],
-    ['.stamp', 'Stand dieser Kompetenz. Jeder Klick schaltet weiter: Kreuz offen, Welle bearbeitet (ihr habt daran gearbeitet), Haken gefestigt (sitzt). In der Ansicht der Klasse gilt er für die Klasse, in der Ansicht eines Kindes nur für dieses Kind. Nach jedem Klick kannst du unten rückgängig machen.'],
+    ['.stamp', 'Stand dieser Kompetenz. Ein leerer Kreis heisst: noch nicht markiert. Jeder Klick schaltet weiter: Kreuz offen, Welle bearbeitet (ihr habt daran gearbeitet), Haken gefestigt (sitzt), dann wieder leer. In der Ansicht der Klasse gilt er für die Klasse, in der Ansicht eines Kindes nur für dieses Kind. Nach jedem Klick kannst du unten rückgängig machen.'],
     ['.ktext[data-open]', 'Ein Klick auf den Text öffnet das Raster mit allen Kindern. Dort hältst du fest, wo jedes einzelne Kind bei dieser Kompetenz steht.'],
     ['.ktext[data-tip]', 'Ein Klick auf den Text klappt die Tipps der Stadt auf.'],
     ['.since', 'Seit wann die Kompetenz diesen Stand hat. Das Datum setzt KPAL automatisch.'],
@@ -1969,7 +2163,7 @@
     ['.plus', 'Klappt Tipps, Unterrichtsideen und Links der Stadt Zürich zu dieser Kompetenz auf.'],
     ['.tip', 'Tipps und Links der Stadt Zürich, wörtlich übernommen. Links öffnen sich in einem neuen Tab.'],
     ['.kg-all', 'Setzt alle Kinder auf einmal auf denselben Stand. Mit «Rückgängig» im Hinweis unten nimmst du es zurück.'],
-    ['.sg', 'Stand dieses Kindes bei dieser Kompetenz: Kreuz offen, Welle bearbeitet, Haken gefestigt.'],
+    ['.sg', 'Stand dieses Kindes bei dieser Kompetenz: Kreuz offen, Welle bearbeitet, Haken gefestigt. Ist keiner gedrückt, ist das Kind noch nicht markiert. Klickst du den gedrückten nochmals, ist es wieder nicht markiert.'],
     ['.sugnote', 'Eine KI hat diese Kompetenz vorgeschlagen. Du entscheidest: für die ganze Klasse markieren, einzelne Kinder eintragen oder verwerfen.'],
     ['#fab', 'KI-Hilfe: Du beschreibst eine Unterrichtssituation, die KI schlägt passende Kompetenzen vor. Du entscheidest, was markiert wird. Namen von Kindern gehen nie an die KI.'],
     ['#kiText', 'Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Steht ein Name aus der Klasse darin, sendet KPAL nichts.'],
@@ -2000,12 +2194,15 @@
     ['#kImport', 'Übernimmt ein Kind aus der Datei einer anderen Klasse (.kpalk), mit seinem Stand. Ist es schon in der Klasse, gilt pro Kompetenz die höhere Stufe.'],
     ['.back', 'Zurück zum Pass, mit dem die Klasse arbeitet.'],
     ['#unlockPw, #unlockBtn', 'Die Daten dieser Klasse sind verschlüsselt. Mit dem Passwort der Klasse entsperrst du sie für diese Sitzung.'],
+    ['#nfCode, #nfBtn', 'Passwort vergessen? Mit dem Notfallschlüssel vom ausgedruckten Notfallblatt öffnest du die Klasse und setzt ein neues Passwort.'],
+    ['#mhEdit', 'Ein Hinweis zum Passwort, der beim Entsperren angezeigt wird. Er ist ohne Passwort lesbar.'],
+    ['#nfNew', 'Erstellt einen Notfallschlüssel als PDF zum Ausdrucken. Ein neuer ersetzt den alten.'],
     ['#lockedDel', 'Entfernt die gesperrte Klasse aus diesem Browser, zum Beispiel wenn das Passwort verloren ist. Eine Klassendatei bleibt bestehen.'],
     ['.lockedchip', 'Diese Klasse ist gesperrt. Zum Weiterarbeiten das Passwort eingeben.'],
     ['#lockBtn', 'Sperrt die Klasse sofort. Die Daten bleiben verschlüsselt gespeichert, zum Weiterarbeiten braucht es das Passwort. Sinnvoll, wenn du den Computer kurz verlässt.'],
     ['#pwChange', 'Setzt ein neues Passwort für die Klasse. Wer die Klassendatei mit dir teilt, braucht danach das neue Passwort.'],
     ['#encNow', 'Verschlüsselt die Klasse schon jetzt, auch ohne Kinder.'],
-    ['.encinfo', 'Mit Kindern ist eine Klasse immer verschlüsselt. Das Passwort lässt sich nicht zurücksetzen.']
+    ['.encinfo', 'Mit Kindern ist eine Klasse immer verschlüsselt. Hast du das Passwort vergessen, öffnest du die Klasse mit dem Notfallschlüssel und setzt ein neues Passwort.']
   ];
   const helpState = { on: false, pinned: false, el: null };
 
@@ -2127,7 +2324,11 @@
       return;
     }
     if (t.dataset.open) { toggleGrid(t.dataset.open); return; }
-    if (t.dataset.ks) { setKid(t.dataset.ks, t.dataset.c, Number(t.dataset.s)); return; }
+    if (t.dataset.ks) {
+      const v = Number(t.dataset.s);
+      setKid(t.dataset.ks, t.dataset.c, K.getKindStatus(S.data, t.dataset.ks, t.dataset.c) === v ? K.NEUTRAL : v);
+      return;
+    }
     if (t.dataset.kall) { setAllKids(t.dataset.kall, Number(t.dataset.s)); return; }
     if (t.dataset.kview !== undefined) { setView(t.dataset.kview); return; }
     if (t.dataset.kidsOpen) { openKidsFor(t.dataset.kidsOpen); return; }
@@ -2135,7 +2336,7 @@
       S.headOpen = !S.headOpen; lsSet('kpal.headOpen', S.headOpen);
       $('#phMore').hidden = !S.headOpen;
       t.setAttribute('aria-expanded', String(S.headOpen));
-      t.innerHTML = (S.headOpen ? 'weniger' : 'mehr') + CHEV_DOWN;
+      t.setAttribute('aria-label', S.headOpen ? 'Einleitung ausblenden' : 'Einleitung zeigen');
       return;
     }
     if (t.dataset.pass) { if (t.dataset.pass !== S.passId) { S.query = ''; showPass(t.dataset.pass); } return; }
@@ -2147,6 +2348,13 @@
     if (t.id === 'klSave') { saveKlasseForm(); return; }
     if (t.id === 'klDel') { removeClass(); return; }
     if (t.id === 'unlockBtn') { tryUnlock(); return; }
+    if (t.id === 'nfBtn') { tryNotfall(); return; }
+    if (t.id === 'mhEdit') { merkhilfeDlg(); return; }
+    if (t.id === 'nfNew') {
+      if (S.keys && S.keys.nf) confirmDlg('Neuen Notfallschlüssel erstellen?', 'Der bisherige Notfallschlüssel gilt danach nicht mehr. Vernichte das alte Notfallblatt.', 'Neuen erstellen', createNotfall, 'warn');
+      else createNotfall();
+      return;
+    }
     if (t.id === 'lockedDel') { removeClass(S.locked.id, S.locked.env.klasse.name); return; }
     if (t.id === 'lockBtn') { lockNow(); return; }
     if (t.id === 'pwChange') { changePassword(); return; }
@@ -2196,6 +2404,7 @@
     }
     if ((e.key === 'Enter') && e.target.id === 'kiText' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); kiSend(); }
     if (e.key === 'Enter' && e.target.id === 'unlockPw') { e.preventDefault(); tryUnlock(); }
+    if (e.key === 'Enter' && e.target.id === 'nfCode') { e.preventDefault(); tryNotfall(); }
   });
   window.addEventListener('focus', syncFromFile);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) syncFromFile(); });

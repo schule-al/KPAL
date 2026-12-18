@@ -1,5 +1,16 @@
 # Änderungen
 
+## Alpha 0.7 – 18.12.2026
+**Neu**
+- **Notfallschlüssel:** Beim Setzen des Passworts erstellt KPAL einen Notfallschlüssel (24 Zeichen, zum Beispiel 7F3K-9QX2-M4TD-8WRA-J6PN-Q0Z1) und gibt ihn als PDF zum Ausdrucken aus. Hat man das Passwort vergessen, öffnet der Schlüssel die Klasse im Sperrbildschirm («Passwort vergessen?») oder beim Öffnen einer Klassendatei. Danach setzt man ein neues Passwort. KPAL zeigt den Schlüssel nur einmal und speichert ihn nirgends. Unter «Klasse verwalten» lässt sich ein neuer erstellen; der alte gilt dann nicht mehr.
+- **Merkhilfe zum Passwort (freiwillig):** Sie steht im Sperrbildschirm und beim Öffnen einer Datei. Sie ist ohne Passwort lesbar, darum lehnt KPAL eine Merkhilfe ab, die das Passwort oder einen Namen aus der Klasse enthält.
+- **Noch nicht markiert:** Kompetenzen, an denen noch niemand etwas eingetragen hat, zeigen einen leeren Kreis statt eines Kreuzes. Klicken schaltet: leer, Kreuz, Welle, Haken, wieder leer. Bei den Kindern hebt ein zweiter Klick auf den gedrückten Knopf die Markierung auf. Zähler, Balken und Filter kennen «nicht markiert».
+
+**Geändert**
+- Klassen aus älteren Versionen öffnen wie bisher mit dem Passwort. Beim ersten Entsperren stellt KPAL sie auf die neue Verschlüsselung um und bietet den Notfallschlüssel an.
+- Bisher gesetzte Kreuze bleiben Kreuze. Was nie markiert wurde, ist jetzt «nicht markiert».
+- Unter dem Titel des Passes steht der Satz «Im KITS-Pass können die Schüler*innen …» nicht mehr, auch nicht aufgeklappt. Der Knopf zum Aufklappen ist nur noch ein Pfeil.
+
 ## Alpha 0.6 – 18.12.2026
 **Neu**
 - Das Schulhaus Altstetterstrasse steht als kleines Logo links vor dem K. Es passt sich hell, dunkel und hohem Kontrast an.

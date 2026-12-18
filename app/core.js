@@ -2,11 +2,13 @@
 (function (root) {
   'use strict';
 
-  const OFFEN = 0, BEARBEITET = 1, GEFESTIGT = 2;
+  /* NEUTRAL: noch nicht markiert (kein Eintrag, oder bewusst zurückgestellt). OFFEN ist das Kreuz. */
+  const NEUTRAL = -1, OFFEN = 0, BEARBEITET = 1, GEFESTIGT = 2;
   const FORMAT = 'kpal';
   const VERSION = 1;
 
-  function nextStatus(s) { return (s + 1) % 3; }
+  /* Klicken: nicht markiert > Kreuz > Welle > Haken > nicht markiert */
+  function nextStatus(s) { return s >= GEFESTIGT ? NEUTRAL : s + 1; }
 
   function uuid() {
     if (root.crypto && root.crypto.randomUUID) return root.crypto.randomUUID();
@@ -24,7 +26,7 @@
 
   function getStatus(data, id) {
     const e = data && data.status && data.status[id];
-    return e ? e.s : OFFEN;
+    return e ? e.s : NEUTRAL;
   }
 
   function setStatus(data, id, s, now) {
@@ -118,7 +120,7 @@
   function getKindStatus(data, kid, id) {
     const m = data && data.kstatus && data.kstatus[kid];
     const e = m && m[id];
-    return e ? e.s : OFFEN;
+    return e ? e.s : NEUTRAL;
   }
 
   function setKindStatusMany(data, kids, id, s, now) {
@@ -134,9 +136,9 @@
   function setKindStatus(data, kid, id, s, now) { return setKindStatusMany(data, [kid], id, s, now); }
 
   function count(values) {
-    const r = { offen: 0, bearbeitet: 0, gefestigt: 0, total: values.length };
+    const r = { neutral: 0, offen: 0, bearbeitet: 0, gefestigt: 0, total: values.length };
     values.forEach(function (s) {
-      if (s === GEFESTIGT) r.gefestigt++; else if (s === BEARBEITET) r.bearbeitet++; else r.offen++;
+      if (s === GEFESTIGT) r.gefestigt++; else if (s === BEARBEITET) r.bearbeitet++; else if (s === OFFEN) r.offen++; else r.neutral++;
     });
     return r;
   }
@@ -168,12 +170,7 @@
   }
 
   function progress(ids, data) {
-    const r = { offen: 0, bearbeitet: 0, gefestigt: 0, total: ids.length };
-    ids.forEach(function (id) {
-      const s = getStatus(data, id);
-      if (s === GEFESTIGT) r.gefestigt++; else if (s === BEARBEITET) r.bearbeitet++; else r.offen++;
-    });
-    return r;
+    return count(ids.map(function (id) { return getStatus(data, id); }));
   }
 
   /* ---------- ZIP ---------- */
@@ -284,7 +281,7 @@
     const enc = new TextEncoder();
     const hatKinder = (data.kinder || []).some(function (k) { return !k.deleted; });
     const info = data.enc ? LIESMICH + '\nDiese Datei ist verschlüsselt. Ohne das Passwort der Klasse kann sie niemand öffnen. ' +
-      'Das Passwort lässt sich nicht zurücksetzen.\n' : LIESMICH + (hatKinder ? SENSIBEL : '');
+      'Wer das Passwort vergessen hat, öffnet sie mit dem Notfallschlüssel der Klasse.\n' : LIESMICH + (hatKinder ? SENSIBEL : '');
     return zipStore([
       { name: 'kpal.json', data: enc.encode(JSON.stringify(data, null, 1)) },
       { name: 'LIESMICH.txt', data: enc.encode(info) }
@@ -357,7 +354,8 @@
 
   function validate(d) {
     if (d && d.format === FORMAT && d.id && d.klasse && d.enc) {
-      if (!d.enc.ct || !d.enc.iv || !d.enc.salt) throw new Error('Die Klassendatei ist beschädigt.');
+      if (!d.enc.ct || !d.enc.iv) throw new Error('Die Klassendatei ist beschädigt.');
+      if (d.enc.v === 2 ? !(d.enc.kid && d.enc.pw && d.enc.pw.ct && d.enc.pw.salt) : !d.enc.salt) throw new Error('Die Klassendatei ist beschädigt.');
       return d;
     }
     if (!d || d.format !== FORMAT || typeof d.status !== 'object' || !d.klasse || !d.id) {
@@ -413,8 +411,88 @@
   function isEncrypted(o) { return !!(o && o.enc && o.enc.ct); }
   function saltOf(env) { return unb64(env.enc.salt); }
 
-  /* Nur Kennung, Klassenname und Daten bleiben lesbar, alles andere (Kinder, Stand) ist verschlüsselt. */
-  async function encryptClass(data, key, salt, iter) {
+  /* ---------- Klassen: Klassenschlüssel, doppelt eingepackt ----------
+     Version 2: Die Klasse ist mit einem zufälligen Klassenschlüssel verschlüsselt (AES-GCM 256).
+     Dieser Klassenschlüssel liegt in der Datei zweimal eingepackt: mit dem Passwort (pw) und mit dem
+     Notfallschlüssel (nf). Beide werden mit PBKDF2-SHA256 (600 000 Runden) zu einem Schlüssel.
+     Version 1 (bis Alpha 0.6): direkt mit dem Passwort verschlüsselt; öffnet weiter und wird beim Entsperren umgestellt. */
+  const NF_ZEICHEN = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; /* Crockford Base32: ohne I, L, O, U */
+  const NF_LAENGE = 24; /* 24 Zeichen zu 5 Bit = 120 Bit */
+  const MERKHILFE_MAX = 80;
+
+  function newNotfallCode() {
+    const bytes = root.crypto.getRandomValues(new Uint8Array(NF_LAENGE));
+    let s = '';
+    for (let i = 0; i < NF_LAENGE; i++) s += NF_ZEICHEN[bytes[i] & 31];
+    return s.match(/.{4}/g).join('-');
+  }
+  /* Tippfehler verzeihen: klein, Leerzeichen, Striche, O statt 0, I oder L statt 1 */
+  function normNotfall(code) {
+    const s = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+    return s.length === NF_LAENGE ? s : '';
+  }
+
+  async function importDek(dek) {
+    return subtle().importKey('raw', dek, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+  async function wrapDek(dek, secret, kid, art, iter) {
+    const salt = newSalt();
+    const kek = await deriveKey(secret, salt, iter || KDF_ITER);
+    const iv = root.crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode('kpal-' + art + ':' + kid) }, kek, dek));
+    return { kdf: 'PBKDF2-SHA256', iter: iter || KDF_ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+  async function unwrapDek(w, secret, kid, art, fehler) {
+    const kek = await deriveKey(secret, unb64(w.salt), w.iter);
+    try {
+      return new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(w.iv), additionalData: new TextEncoder().encode('kpal-' + art + ':' + kid) }, kek, unb64(w.ct)));
+    } catch (e) { throw new Error(fehler); }
+  }
+
+  function cleanMerkhilfe(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, MERKHILFE_MAX); }
+
+  /* Neue Schlüssel für eine Klasse: Klassenschlüssel, mit dem Passwort eingepackt */
+  async function createKeys(password, opts) {
+    opts = opts || {};
+    const dek = root.crypto.getRandomValues(new Uint8Array(32));
+    const kid = b64(root.crypto.getRandomValues(new Uint8Array(12)));
+    return { v: 2, kid: kid, dek: dek, key: await importDek(dek), iter: opts.iter || KDF_ITER,
+      pw: await wrapDek(dek, password, kid, 'pw', opts.iter), nf: null, merkhilfe: cleanMerkhilfe(opts.merkhilfe) };
+  }
+  /* Neuer Notfallschlüssel: der alte wird damit ungültig */
+  async function addNotfall(keys, datum) {
+    const code = newNotfallCode();
+    const nf = await wrapDek(keys.dek, normNotfall(code), keys.kid, 'nf', keys.iter);
+    nf.erstellt = datum || new Date().toISOString();
+    return { keys: Object.assign({}, keys, { nf: nf }), code: code };
+  }
+  async function setPassword(keys, password) {
+    return Object.assign({}, keys, { pw: await wrapDek(keys.dek, password, keys.kid, 'pw', keys.iter) });
+  }
+  function setMerkhilfe(keys, text) { return Object.assign({}, keys, { merkhilfe: cleanMerkhilfe(text) }); }
+
+  function keyIdOf(env) { return env.enc.v === 2 ? env.enc.kid : 'v1:' + env.enc.salt; }
+  function hasNotfall(env) { return !!(env && env.enc && env.enc.v === 2 && env.enc.nf && env.enc.nf.ct); }
+  function merkhilfeOf(env) { return env && typeof env.merkhilfe === 'string' ? cleanMerkhilfe(env.merkhilfe) : ''; }
+
+  /* Nur Kennung, Klassenname, Daten und die Merkhilfe bleiben lesbar, alles andere (Kinder, Stand) ist verschlüsselt. */
+  async function encryptClass(data, keys) {
+    const iv = root.crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode('kpal:' + data.id) },
+      keys.key, new TextEncoder().encode(JSON.stringify(data))));
+    const enc = { v: 2, kid: keys.kid, iv: b64(iv), ct: b64(ct), pw: keys.pw };
+    if (keys.nf) enc.nf = keys.nf;
+    const env = {
+      format: FORMAT, version: VERSION, id: data.id,
+      klasse: { name: data.klasse.name, schuljahr: data.klasse.schuljahr || '' },
+      created: data.created, updated: data.updated, enc: enc
+    };
+    if (keys.merkhilfe) env.merkhilfe = keys.merkhilfe;
+    return env;
+  }
+
+  /* Version 1, nur noch zum Lesen alter Dateien (und für Tests) */
+  async function encryptClassV1(data, key, salt, iter) {
     return {
       format: FORMAT, version: VERSION, id: data.id,
       klasse: { name: data.klasse.name, schuljahr: data.klasse.schuljahr || '' },
@@ -423,16 +501,47 @@
     };
   }
 
-  async function decryptClass(env, key) {
-    const d = await unseal(env.enc, key, 'kpal:' + env.id);
+  async function decryptClass(env, keys) {
+    let d;
+    if (env.enc.v === 2) {
+      if (!keys || keys.kid !== env.enc.kid) throw new Error('Die Klassendatei hat ein anderes Passwort.');
+      d = await unseal(env.enc, keys.key, 'kpal:' + env.id);
+    } else {
+      const alt = keys && keys.alt;
+      if (!alt || alt.kid !== keyIdOf(env)) throw new Error('Die Klassendatei hat ein anderes Passwort.');
+      d = await unseal(env.enc, alt.key, 'kpal:' + env.id);
+    }
     if (!d || d.id !== env.id) throw new Error('Das Passwort stimmt nicht, oder die Datei ist beschädigt.');
     return validate(d);
   }
 
-  async function unlockClass(env, password) {
-    const salt = saltOf(env);
-    const key = await deriveKey(password, salt, env.enc.iter);
-    return { data: await decryptClass(env, key), key: key, salt: salt, iter: env.enc.iter };
+  function keysFromEnv(env, dek, key) {
+    return { v: 2, kid: env.enc.kid, dek: dek, key: key, iter: env.enc.pw.iter, pw: env.enc.pw, nf: env.enc.nf || null, merkhilfe: merkhilfeOf(env) };
+  }
+
+  /* Mit Passwort öffnen. Alte Dateien (Version 1) bekommen dabei neue Schlüssel: migriert = true. */
+  async function unlockClass(env, password, opts) {
+    if (env.enc.v === 2) {
+      const dek = await unwrapDek(env.enc.pw, password, env.enc.kid, 'pw', 'Das Passwort stimmt nicht, oder die Datei ist beschädigt.');
+      const keys = keysFromEnv(env, dek, await importDek(dek));
+      return { data: await decryptClass(env, keys), keys: keys, migriert: false };
+    }
+    const key = await deriveKey(password, saltOf(env), env.enc.iter);
+    const d = await unseal(env.enc, key, 'kpal:' + env.id);
+    if (!d || d.id !== env.id) throw new Error('Das Passwort stimmt nicht, oder die Datei ist beschädigt.');
+    const keys = await createKeys(password, { iter: opts && opts.iter });
+    keys.alt = { kid: keyIdOf(env), key: key };
+    return { data: validate(d), keys: keys, migriert: true };
+  }
+
+  /* Mit dem Notfallschlüssel öffnen (danach ein neues Passwort setzen) */
+  async function unlockWithNotfall(env, code) {
+    if (!hasNotfall(env)) throw new Error('Für diese Klasse gibt es keinen Notfallschlüssel.');
+    const norm = normNotfall(code);
+    if (!norm) throw new Error('Der Notfallschlüssel hat 24 Zeichen, zum Beispiel ' + 'ABCD-EFGH-JKMN-PQRS-TVWX-YZ12' + '.');
+    const dek = await unwrapDek(env.enc.nf, norm, env.enc.kid, 'nf', 'Dieser Notfallschlüssel passt nicht zu dieser Klasse.');
+    const keys = keysFromEnv(env, dek, await importDek(dek));
+    return { data: await decryptClass(env, keys), keys: keys };
   }
 
   async function encryptKind(e, password, iter) {
@@ -457,11 +566,13 @@
   }
 
   const api = {
-    OFFEN, BEARBEITET, GEFESTIGT, nextStatus, newClass, getStatus, setStatus,
+    NEUTRAL, OFFEN, BEARBEITET, GEFESTIGT, nextStatus, newClass, getStatus, setStatus,
     mergeNewest, mergeHigher, progress, crc32, zipStore, unzip, encodeKpal, decodeKpal, validate,
     activeKinder, addKinder, renameKind, removeKind, getKindStatus, setKindStatus, setKindStatusMany,
     kindSummary, progressKind, namesInText, exportKind, encodeKind, decodeKind, importKind,
-    KDF_ITER, newSalt, deriveKey, encryptClass, decryptClass, unlockClass, encryptKind, decryptKind, isEncrypted, saltOf
+    KDF_ITER, newSalt, deriveKey, encryptClass, decryptClass, unlockClass, encryptKind, decryptKind, isEncrypted, saltOf,
+    createKeys, addNotfall, setPassword, setMerkhilfe, unlockWithNotfall, keyIdOf, hasNotfall, merkhilfeOf, normNotfall, MERKHILFE_MAX,
+    _encryptClassV1: encryptClassV1
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KPAL = api;

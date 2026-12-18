@@ -201,9 +201,9 @@ button { cursor: pointer; }
 .passhead .z { color: var(--ink-2); font-size: 15px; margin: 0 0 4px; }
 .passhead h1 { font-size: 34px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
 .ph-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-.morebtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--sheet); border-radius: 999px; padding: 3px 10px 3px 12px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.morebtn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--line); background: var(--sheet); border-radius: 999px; padding: 0; color: var(--ink-2); }
 .morebtn:hover { border-color: var(--pass); color: var(--pass); }
-.morebtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+.morebtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
 .morebtn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .ph-more { margin-bottom: 6px; }
 .kidnote { background: var(--sheet); border: 1px solid var(--line); border-left: 4px solid var(--pass); border-radius: var(--radius-m); padding: 12px 16px; margin-bottom: 18px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -213,10 +213,11 @@ button { cursor: pointer; }
 .source { font-size: 14px; color: var(--ink-2); margin-top: 10px; }
 
 .overview { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 16px 18px; margin-bottom: 26px; display: grid; gap: 14px; }
-.bigbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--hatch), var(--bar-empty); }
+.bigbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--track); }
 .bigbar i { display: block; height: 100%; }
 .bigbar .g { background: var(--green); }
 .bigbar .y { background: var(--yellow); }
+.bigbar .o { background: var(--hatch), var(--bar-empty); }
 .counts { display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; color: var(--ink-2); }
 .counts span { display: inline-flex; align-items: center; gap: 7px; }
 .counts b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -301,6 +302,10 @@ html[data-contrast="high"] .kr.s0 { border-left-color: var(--red); }
 /* Stempel */
 .stamp { width: 40px; height: 40px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; padding: 0; background: var(--stamp-bg); transition: transform .12s ease; }
 .stamp svg { width: 22px; height: 22px; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* nicht markiert: leerer Kreis */
+.stamp.s-1 { border: 2px dashed var(--ink-3); opacity: .6; }
+.stamp.s-1:hover, .stamp.s-1:focus-visible { opacity: 1; border-color: var(--pass); }
+html[data-contrast="high"] .stamp.s-1 { opacity: 1; border-color: var(--ink-2); }
 .stamp.s0 { border-color: var(--red); background: var(--hatch), var(--stamp-bg); opacity: .8; }
 .stamp.s0 svg { stroke: var(--red); width: 16px; height: 16px; }
 html[data-contrast="high"] .stamp.s0 { opacity: 1; }
@@ -490,6 +495,11 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 .msg.info details.raw { margin-top: 6px; }
 .msg.info details.raw pre { white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; background: var(--pass-wash); padding: 8px; border-radius: 6px; }
 .kistate { margin: 0 0 8px; }
+.nfcode { margin: 12px 0 14px; padding: 16px 18px; border: 2px solid var(--pass); border-radius: var(--radius-m); background: var(--pass-wash); font: 700 24px/1.2 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: .06em; text-align: center; color: var(--ink); user-select: all; word-break: break-all; }
+.merk { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--pass); background: var(--pass-wash); border-radius: var(--radius-s); }
+.encdl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 6px 0 12px; font-size: 15px; }
+.encdl dt { color: var(--ink-2); }
+.encdl dd { margin: 0; }
 .msg.info .tech { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); word-break: break-word; }
 .ki-new { font-size: 13px; white-space: nowrap; }
 .msg.ki details.rech { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
@@ -556,6 +566,7 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 <dialog id="dlg"></dialog>
 <script>/*__CORE__*/</script>
 <script>/*__KI__*/</script>
+<script>/*__PDF__*/</script>
 <script>const KITS = /*__DATA__*/;
 /*__LOGO__*/</script>
 <script>/*__APP__*/</script>

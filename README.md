@@ -9,7 +9,7 @@ Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarte
 ## Daten und Sicherheit
 
 - Alles bleibt im Browser und in der Klassendatei (`.kpal`, zum Beispiel in OneDrive). GitHub liefert nur die leere App aus.
-- Sobald Kinder erfasst sind, ist die Klasse verschlüsselt (Web Crypto: PBKDF2-SHA256 mit 600 000 Durchgängen, AES-GCM 256). Das Passwort lässt sich nicht zurücksetzen.
+- Sobald Kinder erfasst sind, ist die Klasse verschlüsselt (Web Crypto: PBKDF2-SHA256 mit 600 000 Durchgängen, AES-GCM 256). Vergisst man das Passwort, öffnet der Notfallschlüssel die Klasse (24 Zeichen, KPAL erstellt ihn als PDF zum Ausdrucken). Ohne Passwort und ohne Notfallschlüssel lässt sich die Klasse nicht öffnen. Eine freiwillige Merkhilfe zum Passwort steht unverschlüsselt in der Datei.
 - Die Seite hat eine strenge Content-Security-Policy: Sie darf nur mit dem KI-Zugang der Schule (Adresse in `ki.json`) Verbindung aufnehmen.
 - Namen von Kindern gehen nie an eine KI. KPAL prüft jeden Text vor dem Senden, Kopieren oder Speichern als Auftrag.
 - Der **Schulcode** für die KI steht nirgends auf GitHub. Lehrpersonen geben ihn einmal ein; KPAL speichert ihn nur verschlüsselt in der Klassendatei (bei einer Klasse ohne Passwort nur, solange die App offen ist). Heruntergeladene Kopien enthalten ihn nicht.

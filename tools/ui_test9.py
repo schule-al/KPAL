@@ -95,6 +95,7 @@ async def main():
         await pg.fill('#kadd', 'Tamara Creator'); await pg.click('#kaddBtn')
         if await pg.locator('#sp-1').count():
             await pg.fill('#sp-1', 'Sonnenblume-4a-2026'); await pg.fill('#sp-2', 'Sonnenblume-4a-2026'); await pg.check('#sp-ok'); await pg.click('#sp-go')
+            await pg.wait_for_selector('#nf-done', timeout=30000); await pg.check('#nf-ok'); await pg.click('#nf-done')
             await warte(pg, "!document.getElementById('dlg').open")
         await pg.evaluate("location.hash = '#z21'"); await pg.wait_for_timeout(300)
         await pg.click('#fab')

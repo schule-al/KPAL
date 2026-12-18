@@ -10,8 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Kern, KI-Auftrag und Worker
-        run: node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs
+      - name: Kern, KI-Auftrag, Worker und Notfallblatt
+        run: node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs tests/pdf.test.js
       - name: dist/KPAL.html ist aktuell gebaut
         run: |
           python3 tools/build.py

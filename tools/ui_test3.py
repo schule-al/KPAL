@@ -4,9 +4,21 @@ URL = (__import__('pathlib').Path(__file__).resolve().parents[1] / 'dist' / 'KPA
 
 async def set_pw(pg, pw='Klasse-Test-2026'):
     await pg.wait_for_selector('#sp-1')
-    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw); await pg.check('#sp-ok'); await pg.click('#sp-go')
-    for _ in range(100):
-        if await pg.evaluate("!document.querySelector('#dlg #sp-1') || !document.getElementById('dlg').open"): break
+    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw)
+    if await pg.locator('#sp-ok').count(): await pg.check('#sp-ok')
+    await pg.click('#sp-go')
+    await notfall_ok(pg)
+
+async def notfall_ok(pg):
+    """Schliesst das Fenster mit dem Notfallschlüssel (nach einem neuen Passwort)."""
+    for _ in range(150):
+        if await pg.locator('#dlg #nf-done').count():
+            await pg.check('#nf-ok'); await pg.click('#nf-done')
+            for _ in range(50):
+                if await pg.evaluate("!document.getElementById('dlg').open || !document.querySelector('#dlg #nf-done')"): return
+                await pg.wait_for_timeout(100)
+            return
+        if await pg.evaluate("!document.getElementById('dlg').open"): return
         await pg.wait_for_timeout(200)
 
 async def main():

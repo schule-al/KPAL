@@ -19,9 +19,10 @@ async def main():
         await pg.fill('#nk-kids', 'Aylin\nBen\nElena\nJonas\nLio\nMia'); await pg.click('#nk-ok')
         await pg.wait_for_selector('#sp-1')
         await pg.fill('#sp-1', 'Demo-Passwort-4a'); await pg.fill('#sp-2', 'Demo-Passwort-4a'); await pg.check('#sp-ok'); await pg.click('#sp-go')
+        await pg.wait_for_selector('#nf-done', timeout=30000); await pg.check('#nf-ok'); await pg.click('#nf-done')
         await pg.wait_for_selector('.k[data-id="Z2.1-1.1-1"]')
         await pg.wait_for_timeout(500)
-        for cid, n in (('Z2.1-1.1-1', 2), ('Z2.1-1.1-2', 2), ('Z2.1-1.1-3', 1), ('Z2.1-1.1-5', 1)):
+        for cid, n in (('Z2.1-1.1-1', 3), ('Z2.1-1.1-2', 3), ('Z2.1-1.1-3', 2), ('Z2.1-1.1-4', 1), ('Z2.1-1.1-5', 2)):
             for _ in range(n):
                 await pg.click('[data-cycle="%s"]' % cid)
         # alle Kinder bei 1.1.1 gefestigt, damit die Übersicht links Zahlen zeigt

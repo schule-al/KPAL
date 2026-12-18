@@ -16,8 +16,22 @@ async def wait_for(pg, js, ms=20000):
 
 async def set_pw(pg, pw=PW):
     await pg.wait_for_selector('#sp-1')
-    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw); await pg.check('#sp-ok'); await pg.click('#sp-go')
-    await wait_for(pg, "!document.querySelector('#dlg #sp-1') || !document.getElementById('dlg').open")
+    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw)
+    if await pg.locator('#sp-ok').count(): await pg.check('#sp-ok')
+    await pg.click('#sp-go')
+    await notfall_ok(pg)
+
+async def notfall_ok(pg):
+    """Schliesst das Fenster mit dem Notfallschlüssel (nach einem neuen Passwort)."""
+    for _ in range(150):
+        if await pg.locator('#dlg #nf-done').count():
+            await pg.check('#nf-ok'); await pg.click('#nf-done')
+            for _ in range(50):
+                if await pg.evaluate("!document.getElementById('dlg').open || !document.querySelector('#dlg #nf-done')"): return
+                await pg.wait_for_timeout(100)
+            return
+        if await pg.evaluate("!document.getElementById('dlg').open"): return
+        await pg.wait_for_timeout(200)
 
 async def main():
     reqs, errors, csp, fragen = [], [], [], []

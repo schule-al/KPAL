@@ -8,10 +8,12 @@ const T1 = '2026-12-18T10:00:00.000Z';
 const T2 = '2026-12-18T11:00:00.000Z';
 const T3 = '2026-12-18T12:00:00.000Z';
 
-test('Klick schaltet offen -> bearbeitet -> gefestigt -> offen', () => {
+test('Klick schaltet nicht markiert -> Kreuz -> Welle -> Haken -> nicht markiert', () => {
+  assert.equal(K.NEUTRAL, -1);
+  assert.equal(K.nextStatus(K.NEUTRAL), 0);
   assert.equal(K.nextStatus(0), 1);
   assert.equal(K.nextStatus(1), 2);
-  assert.equal(K.nextStatus(2), 0);
+  assert.equal(K.nextStatus(2), K.NEUTRAL);
 });
 
 test('neue Klasse hat Name, Schuljahr, eigene ID und keinen Stand', () => {
@@ -21,13 +23,13 @@ test('neue Klasse hat Name, Schuljahr, eigene ID und keinen Stand', () => {
   assert.equal(a.klasse.name, '3b');
   assert.notEqual(a.id, b.id);
   assert.deepEqual(a.status, {});
-  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), 0);
+  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), K.NEUTRAL);
 });
 
 test('setStatus speichert Stufe und Zeit, ohne das Original zu verändern', () => {
   const a = K.newClass({ name: '3b' }, T1);
   const b = K.setStatus(a, 'Z2.1-1.1-1', 1, T2);
-  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), 0);
+  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), K.NEUTRAL);
   assert.equal(K.getStatus(b, 'Z2.1-1.1-1'), 1);
   assert.equal(b.status['Z2.1-1.1-1'].t, T2);
   assert.equal(b.updated, T2);
@@ -67,12 +69,27 @@ test('Gemeinsame Datei: neueste Änderung gewinnt, auch beim Zurückstellen', ()
   assert.equal(K.getStatus(m, 'k3'), 1);
 });
 
-test('Fortschritt zählt offen, bearbeitet, gefestigt', () => {
+test('Fortschritt zählt nicht markiert, offen, bearbeitet, gefestigt', () => {
   let a = K.newClass({ name: '3b' }, T1);
   a = K.setStatus(a, 'k1', 1, T1);
   a = K.setStatus(a, 'k2', 2, T1);
-  assert.deepEqual(K.progress(['k1', 'k2', 'k3', 'k4'], a),
-    { offen: 2, bearbeitet: 1, gefestigt: 1, total: 4 });
+  a = K.setStatus(a, 'k3', 0, T1);
+  a = K.setStatus(a, 'k5', K.NEUTRAL, T1);
+  assert.deepEqual(K.progress(['k1', 'k2', 'k3', 'k4', 'k5'], a),
+    { neutral: 2, offen: 1, bearbeitet: 1, gefestigt: 1, total: 5 });
+});
+
+test('Zurück auf nicht markiert: gemeinsame Datei übernimmt das Zurückstellen, Zusammenführen nicht', () => {
+  let a = K.newClass({ name: '3b' }, T1);
+  a = K.setStatus(a, 'k1', 2, T1);
+  const b = K.setStatus(a, 'k1', K.NEUTRAL, T2);
+  assert.equal(b.status.k1.s, K.NEUTRAL);
+  assert.equal(K.getStatus(K.mergeNewest(a, b), 'k1'), K.NEUTRAL);
+  assert.equal(K.getStatus(K.mergeNewest(b, a), 'k1'), K.NEUTRAL);
+  assert.equal(K.getStatus(K.mergeHigher(b, a), 'k1'), 2);
+  /* Kreuz gewinnt beim Zusammenführen gegen nicht markiert */
+  const c = K.setStatus(K.newClass({ name: '3b' }, T1), 'k2', 0, T1);
+  assert.equal(K.getStatus(K.mergeHigher(b, c), 'k2'), 0);
 });
 
 test('crc32 stimmt mit bekanntem Wert', () => {
@@ -126,16 +143,16 @@ test('Stand pro Kind ist unabhängig vom Stand der Klasse', () => {
   const [ben, lena] = K.activeKinder(a);
   a = K.setKindStatus(a, lena.id, 'Z2.1-1.1-1', 2, T2);
   assert.equal(K.getKindStatus(a, lena.id, 'Z2.1-1.1-1'), 2);
-  assert.equal(K.getKindStatus(a, ben.id, 'Z2.1-1.1-1'), 0);
-  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), 0);
-  assert.deepEqual(K.kindSummary(a, 'Z2.1-1.1-1'), { offen: 1, bearbeitet: 0, gefestigt: 1, total: 2 });
-  assert.deepEqual(K.progressKind(['Z2.1-1.1-1', 'Z2.1-1.1-2'], a, lena.id), { offen: 1, bearbeitet: 0, gefestigt: 1, total: 2 });
+  assert.equal(K.getKindStatus(a, ben.id, 'Z2.1-1.1-1'), K.NEUTRAL);
+  assert.equal(K.getStatus(a, 'Z2.1-1.1-1'), K.NEUTRAL);
+  assert.deepEqual(K.kindSummary(a, 'Z2.1-1.1-1'), { neutral: 1, offen: 0, bearbeitet: 0, gefestigt: 1, total: 2 });
+  assert.deepEqual(K.progressKind(['Z2.1-1.1-1', 'Z2.1-1.1-2'], a, lena.id), { neutral: 1, offen: 0, bearbeitet: 0, gefestigt: 1, total: 2 });
 });
 
 test('Alle Kinder auf einmal setzen', () => {
   let a = K.addKinder(K.newClass({ name: '3b' }, T1), ['A', 'B', 'C'], T1).data;
   a = K.setKindStatusMany(a, K.activeKinder(a).map(k => k.id), 'k1', 1, T2);
-  assert.deepEqual(K.kindSummary(a, 'k1'), { offen: 0, bearbeitet: 3, gefestigt: 0, total: 3 });
+  assert.deepEqual(K.kindSummary(a, 'k1'), { neutral: 0, offen: 0, bearbeitet: 3, gefestigt: 0, total: 3 });
 });
 
 test('Kind entfernen löscht Name und Stand, Umbenennen ändert nur den Namen', () => {
@@ -267,31 +284,38 @@ test('Liesmich der Klassendatei warnt, wenn Kinder drin sind', async () => {
 
 /* ---------- Verschlüsselung ---------- */
 const FAST = 1000; /* schnelle Ableitung nur für Tests */
-async function geheim(pw = 'Sonnenblume-2026') {
+async function geheim(pw = 'Sonnenblume-2026', opts = {}) {
   const { a, lena } = klasseMitKindern();
-  const salt = K.newSalt();
-  const key = await K.deriveKey(pw, salt, FAST);
-  return { a, lena, salt, key, env: await K.encryptClass(a, key, salt, FAST) };
+  let keys = await K.createKeys(pw, Object.assign({ iter: FAST }, opts));
+  let code = null;
+  if (opts.notfall !== false) { const r = await K.addNotfall(keys); keys = r.keys; code = r.code; }
+  return { a, lena, keys, code, env: await K.encryptClass(a, keys) };
 }
 
-test('Standard: mindestens 600 000 Runden für die Ableitung des Schlüssels', () => {
+test('Standard: mindestens 600 000 Runden für die Ableitung des Schlüssels', async () => {
   assert.ok(K.KDF_ITER >= 600000);
+  const k = await K.createKeys('x'.repeat(8));
+  assert.equal(k.pw.iter, K.KDF_ITER);
 });
 
-test('Verschlüsselte Klasse: keine Namen, kein Stand im Klartext', async () => {
-  const { env } = await geheim();
+test('Verschlüsselte Klasse: keine Namen, kein Stand im Klartext, kein Schlüssel im Klartext', async () => {
+  const { env, keys, code } = await geheim();
   const txt = JSON.stringify(env);
   assert.ok(K.isEncrypted(env));
-  for (const w of ['Lena', 'Muster', 'Ben', 'Z2.1-1.1-1', 'kstatus']) assert.ok(!txt.includes(w), 'Klartext: ' + w);
-  assert.equal(env.id, (await geheim()).env.id === env.id ? env.id : env.id);
+  for (const w of ['Lena', 'Muster', 'Ben', 'Z2.1-1.1-1', 'kstatus', 'Sonnenblume', code, code.replace(/-/g, '')]) assert.ok(!txt.includes(w), 'Klartext: ' + w);
   assert.equal(env.klasse.name, '3b');
+  assert.equal(env.enc.v, 2);
+  assert.equal(env.enc.kid, keys.kid);
+  assert.ok(env.enc.pw.ct && env.enc.nf.ct);
 });
 
-test('Entschlüsseln mit richtigem Passwort ergibt dieselben Daten', async () => {
-  const { a, env } = await geheim();
+test('Entschlüsseln mit richtigem Passwort ergibt dieselben Daten und dieselben Schlüssel', async () => {
+  const { a, env, keys } = await geheim();
   const r = await K.unlockClass(env, 'Sonnenblume-2026');
   assert.deepEqual(r.data, a);
-  assert.deepEqual(await K.decryptClass(env, r.key), a);
+  assert.equal(r.migriert, false);
+  assert.equal(r.keys.kid, keys.kid);
+  assert.deepEqual(await K.decryptClass(env, r.keys), a);
 });
 
 test('Falsches Passwort wird erkannt', async () => {
@@ -300,17 +324,17 @@ test('Falsches Passwort wird erkannt', async () => {
 });
 
 test('Veränderte Datei oder vertauschte Klassen-ID wird erkannt', async () => {
-  const { env, key } = await geheim();
+  const { env, keys } = await geheim();
   const t = JSON.parse(JSON.stringify(env));
   t.enc.ct = t.enc.ct.slice(0, -4) + (t.enc.ct.slice(-4) === 'AAAA' ? 'BBBB' : 'AAAA');
-  await assert.rejects(K.decryptClass(t, key), /Passwort stimmt nicht|beschädigt/);
+  await assert.rejects(K.decryptClass(t, keys), /Passwort stimmt nicht|beschädigt/);
   const u = JSON.parse(JSON.stringify(env)); u.id = 'andere-id';
-  await assert.rejects(K.decryptClass(u, key), /Passwort stimmt nicht|beschädigt/);
+  await assert.rejects(K.decryptClass(u, keys), /Passwort stimmt nicht|beschädigt/);
 });
 
 test('Jedes Speichern nutzt einen neuen Zufallswert (IV)', async () => {
-  const { a, key, salt } = await geheim();
-  const e1 = await K.encryptClass(a, key, salt, FAST), e2 = await K.encryptClass(a, key, salt, FAST);
+  const { a, keys } = await geheim();
+  const e1 = await K.encryptClass(a, keys), e2 = await K.encryptClass(a, keys);
   assert.notEqual(e1.enc.iv, e2.enc.iv);
   assert.notEqual(e1.enc.ct, e2.enc.ct);
 });
@@ -324,6 +348,94 @@ test('Verschlüsselte Klassendatei: ZIP schreiben, lesen, Liesmich ohne Namen', 
   const raw = new TextDecoder().decode(bytes);
   assert.ok(!raw.includes('Lena') && !raw.includes('Ben'));
   assert.match(raw, /verschlüsselt/);
+});
+
+/* ---------- Notfallschlüssel ---------- */
+test('Notfallschlüssel: 24 Zeichen in 6 Vierergruppen, ohne verwechselbare Zeichen, jedes Mal anders', async () => {
+  const { code } = await geheim();
+  assert.match(code, /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/);
+  const { code: c2 } = await geheim();
+  assert.notEqual(code, c2);
+});
+
+test('Mit dem Notfallschlüssel öffnen, auch klein geschrieben, mit Leerzeichen und O statt 0', async () => {
+  const { a, env, code } = await geheim();
+  assert.ok(K.hasNotfall(env));
+  assert.deepEqual((await K.unlockWithNotfall(env, code)).data, a);
+  const locker = ' ' + code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o') + ' ';
+  assert.deepEqual((await K.unlockWithNotfall(env, locker)).data, a);
+  await assert.rejects(K.unlockWithNotfall(env, 'ABCD-EFGH-JKMN-PQRS-TVWX-YZ12'), /passt nicht/);
+  await assert.rejects(K.unlockWithNotfall(env, 'zu-kurz'), /24 Zeichen/);
+});
+
+test('Nach dem Notfallschlüssel ein neues Passwort setzen: altes gilt nicht mehr, Notfallschlüssel weiter', async () => {
+  const { a, env, code } = await geheim();
+  const r = await K.unlockWithNotfall(env, code);
+  const keys = await K.setPassword(r.keys, 'Neues-Passwort-77');
+  const env2 = await K.encryptClass(r.data, keys);
+  assert.deepEqual((await K.unlockClass(env2, 'Neues-Passwort-77')).data, a);
+  await assert.rejects(K.unlockClass(env2, 'Sonnenblume-2026'), /Passwort stimmt nicht/);
+  assert.deepEqual((await K.unlockWithNotfall(env2, code)).data, a);
+  assert.equal(env2.enc.kid, env.enc.kid, 'gleicher Klassenschlüssel, darum passt die gemeinsame Datei weiter');
+});
+
+test('Neuer Notfallschlüssel: der alte gilt nicht mehr', async () => {
+  const { a, env, keys, code } = await geheim();
+  const r = await K.addNotfall(keys);
+  const env2 = await K.encryptClass(a, r.keys);
+  assert.deepEqual((await K.unlockWithNotfall(env2, r.code)).data, a);
+  await assert.rejects(K.unlockWithNotfall(env2, code), /passt nicht/);
+  assert.ok(r.keys.nf.erstellt);
+  void env;
+});
+
+test('Ohne Notfallschlüssel: klare Meldung', async () => {
+  const { env } = await geheim('Sonnenblume-2026', { notfall: false });
+  assert.equal(K.hasNotfall(env), false);
+  await assert.rejects(K.unlockWithNotfall(env, 'ABCD-EFGH-JKMN-PQRS-TVWX-YZ12'), /keinen Notfallschlüssel/);
+});
+
+/* ---------- Merkhilfe ---------- */
+test('Merkhilfe steht lesbar in der Datei, gekürzt, und bleibt beim Passwortwechsel', async () => {
+  const { env, keys, a } = await geheim('Sonnenblume-2026', { merkhilfe: '  Name   meines ersten Velos  ' });
+  assert.equal(env.merkhilfe, 'Name meines ersten Velos');
+  assert.equal(K.merkhilfeOf(env), 'Name meines ersten Velos');
+  const k2 = await K.setPassword(keys, 'Anderes-Passwort-1');
+  assert.equal((await K.encryptClass(a, k2)).merkhilfe, 'Name meines ersten Velos');
+  const k3 = K.setMerkhilfe(k2, 'x'.repeat(200));
+  assert.equal(k3.merkhilfe.length, K.MERKHILFE_MAX);
+  const k4 = K.setMerkhilfe(k2, '');
+  assert.ok(!('merkhilfe' in (await K.encryptClass(a, k4))));
+  assert.equal((await K.unlockClass(env, 'Sonnenblume-2026')).keys.merkhilfe, 'Name meines ersten Velos');
+});
+
+/* ---------- alte Dateien (Version 1) ---------- */
+async function geheimV1(pw = 'Alt-Passwort-1') {
+  const { a } = klasseMitKindern();
+  const salt = K.newSalt();
+  const key = await K.deriveKey(pw, salt, FAST);
+  return { a, env: await K._encryptClassV1(a, key, salt, FAST) };
+}
+
+test('Alte Klassendatei (Version 1) öffnet mit dem Passwort und wird umgestellt', async () => {
+  const { a, env } = await geheimV1();
+  assert.equal(env.enc.v, 1);
+  assert.equal(K.hasNotfall(env), false);
+  const r = await K.unlockClass(env, 'Alt-Passwort-1', { iter: FAST });
+  assert.deepEqual(r.data, a);
+  assert.equal(r.migriert, true);
+  /* die alte Datei lässt sich mit den neuen Schlüsseln noch lesen (gemeinsame Datei im OneDrive) */
+  assert.deepEqual(await K.decryptClass(env, r.keys), a);
+  const env2 = await K.encryptClass(a, r.keys);
+  assert.equal(env2.enc.v, 2);
+  assert.deepEqual((await K.unlockClass(env2, 'Alt-Passwort-1')).data, a);
+  await assert.rejects(K.unlockClass(env, 'falsch-falsch'), /Passwort stimmt nicht/);
+});
+
+test('Andere Klasse oder anderer Schlüssel: decryptClass meldet es', async () => {
+  const x = await geheim(), y = await geheim();
+  await assert.rejects(K.decryptClass(x.env, y.keys), /anderes Passwort/);
+  assert.notEqual(K.keyIdOf(x.env), K.keyIdOf(y.env));
 });
 
 test('Datei eines Kindes mit eigenem Passwort: kein Name im Klartext, falsches Passwort scheitert', async () => {

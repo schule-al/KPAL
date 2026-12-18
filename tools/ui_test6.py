@@ -7,9 +7,21 @@ PW = 'Sonnenblume-3b-2026'
 
 async def set_pw(pg, pw=PW):
     await pg.wait_for_selector('#sp-1')
-    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw); await pg.check('#sp-ok'); await pg.click('#sp-go')
-    for _ in range(100):
-        if await pg.evaluate("!document.querySelector('#dlg #sp-1') || !document.getElementById('dlg').open"): break
+    await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw)
+    if await pg.locator('#sp-ok').count(): await pg.check('#sp-ok')
+    await pg.click('#sp-go')
+    await notfall_ok(pg)
+
+async def notfall_ok(pg):
+    """Schliesst das Fenster mit dem Notfallschlüssel (nach einem neuen Passwort)."""
+    for _ in range(150):
+        if await pg.locator('#dlg #nf-done').count():
+            await pg.check('#nf-ok'); await pg.click('#nf-done')
+            for _ in range(50):
+                if await pg.evaluate("!document.getElementById('dlg').open || !document.querySelector('#dlg #nf-done')"): return
+                await pg.wait_for_timeout(100)
+            return
+        if await pg.evaluate("!document.getElementById('dlg').open"): return
         await pg.wait_for_timeout(200)
 
 async def main():
@@ -26,7 +38,7 @@ async def main():
         await pg.click('.actions [data-act="new"]'); await pg.fill('#nk-name', '3b'); await pg.select_option('#nk-pass', 'z21')
         await pg.fill('#nk-kids', 'Lena Muster\nÖmer Yilmaz'); await pg.click('#nk-ok')
         await pg.wait_for_selector('#sp-1')
-        print('Passwort-Fenster:', await pg.inner_text('.dlg h2'), '| Hinweis kein Zurücksetzen:', 'keine Möglichkeit, das Passwort zurückzusetzen' in await pg.inner_text('.dlg'))
+        print('Passwort-Fenster:', await pg.inner_text('.dlg h2'), '| Hinweis Notfallschlüssel:', 'nur noch mit dem Notfallschlüssel' in await pg.inner_text('.dlg'))
         await pg.screenshot(path='shots/80-passwort.png')
         await pg.fill('#sp-1', 'kurz'); await pg.fill('#sp-2', 'kurz'); await pg.click('#sp-go')
         print('Zu kurz:', await pg.inner_text('#sp-err'))
