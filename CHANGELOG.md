@@ -1,5 +1,10 @@
 # Änderungen
 
+## Alpha 0.4 – 18.12.2026
+**Behoben**
+- Pass ohne Klasse ansehen: Der Text jeder Kompetenz stand in einer Spalte ohne Breite (ein Wort pro Zeile), der Plus-Knopf lag über der Nummer, KI-Vorschläge waren schmal wie ein Strich. Jetzt sind Text und Vorschläge wieder breit und die Knöpfe rechts.
+- Ohne Klasse zeigt der linke Rand der Zeilen keinen roten Strich mehr (es gibt dort keinen Stand).
+
 ## Alpha 0.3 – 18.12.2026
 **Geändert**
 - Das KI-Fenster nutzt die ganze Höhe neben den runden Knöpfen. Die Vorschläge haben doppelt so viel Platz (auf einem Laptop mit 1536 × 864 Punkten vorher rund 200, jetzt rund 400 Pixel). Das Guthaben steht in der Kopfzeile, das Textfeld ist kleiner.
