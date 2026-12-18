@@ -1,5 +1,12 @@
 # Änderungen
 
+## Alpha 0.2 – 18.12.2026
+**Behoben**
+- Die KI-Hilfe ruft jetzt den eingerichteten KI-Zugang der Schule auf (`kpal-ki.chule-al.workers.dev`). Vorher suchte die App ihn unter einer anderen Adresse und meldete «nicht erreichbar».
+
+**Geändert**
+- Antwortet der KI-Zugang nicht, sagt KPAL das so und verweist an die KITS-Verantwortung, statt nur nach der Internetverbindung zu fragen.
+
 ## Alpha 0.1 – 18.12.2026
 Erste Version für die Lehrpersonen des Schulhauses.
 

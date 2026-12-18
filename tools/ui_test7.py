@@ -3,7 +3,7 @@ Der Worker wird im Browser nachgebildet (gleiche Antworten wie worker/kpal-ki.js
 import asyncio, json, re
 from playwright.async_api import async_playwright
 URL = (__import__('pathlib').Path(__file__).resolve().parents[1] / 'dist' / 'KPAL.html').as_uri()
-KI = 'https://kpal-ki.schule-al.workers.dev'
+KI = __import__('json').load(open(__import__('pathlib').Path(__file__).resolve().parents[1] / 'ki.json', encoding='utf-8'))['url'].rstrip('/')
 NAMES = ['Lena', 'Muster', 'Ömer', 'Yilmaz']
 PW = 'Sonnenblume-3b-2026'
 CODE = 'Test-Schulcode-1'

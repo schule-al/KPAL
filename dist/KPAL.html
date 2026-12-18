@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VSCOi6OAQ3iDnbk4sVwWFfdtPu397mezYi+XvtuZRN0=' 'sha256-Di5KOD5hFT0bHRkQoSxPL8D9DjCzqHcyXX09kBmemMM=' 'sha256-Rbkv7lteUNTCKVoKWnBzKqIn8Zor6RB4Olr7bj4mdL0=' 'sha256-m+6kk7u0mcXQIXJA9Ho+gqo+nMoj6QGrLNJaahkLY+c=' 'sha256-b2Rd/Etaj9oFtgsEwOr7fx4CoFUu0JnIdYhU+o4/yJs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://kpal-ki.schule-al.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VSCOi6OAQ3iDnbk4sVwWFfdtPu397mezYi+XvtuZRN0=' 'sha256-Di5KOD5hFT0bHRkQoSxPL8D9DjCzqHcyXX09kBmemMM=' 'sha256-Rbkv7lteUNTCKVoKWnBzKqIn8Zor6RB4Olr7bj4mdL0=' 'sha256-m+6kk7u0mcXQIXJA9Ho+gqo+nMoj6QGrLNJaahkLY+c=' 'sha256-uXwyLQuccxpG8QwwzLLv1tb3it+8MAqjr9iRbgOP0wY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://kpal-ki.chule-al.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPAL – KITS-Pass</title>
 <script>
@@ -1157,7 +1157,7 @@ const SCHULLOGO = "";</script>
   'use strict';
   const K = window.KPAL;
   const KI = window.KPALKI;
-  const KI_URL = "https://kpal-ki.schule-al.workers.dev"; /* Adresse des KI-Zugangs der Schule (Cloudflare Worker), kommt beim Bauen aus ki.json */
+  const KI_URL = "https://kpal-ki.chule-al.workers.dev"; /* Adresse des KI-Zugangs der Schule (Cloudflare Worker), kommt beim Bauen aus ki.json */
   const PASSES = KITS.passes;
   const STAND = KITS.stand;
   const LS = window.localStorage;
@@ -2787,7 +2787,7 @@ const SCHULLOGO = "";</script>
             if (r.status === 401) fail('Dieser Schulcode stimmt nicht.');
             else if (f === 'zu-viele-versuche') fail('Zu viele falsche Versuche. Warte ' + Math.ceil((r.data.warten || 600) / 60) + ' Minuten und versuche es dann nochmals.');
             else if (f === 'einrichtung') fail('Der KI-Zugang der Schule ist noch nicht fertig eingerichtet. Melde das der KITS-Verantwortung.');
-            else fail('Der KI-Zugang der Schule ist gerade nicht erreichbar. Bist du mit dem Internet verbunden?');
+            else fail('Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung.');
           };
         }, 'info');
     });
@@ -2892,7 +2892,7 @@ const SCHULLOGO = "";</script>
     else if (f === 'zu-gross') { kiUnstamp(); msg = 'Der Auftrag ist zu gross. Suche nur im aktuellen Pass (Häkchen bei den anderen Stufenpässen weg).'; }
     else if (f === 'ki-schluessel') msg = 'Die Schule kommt gerade nicht an die KI (Zugang zu 1min.ai ungültig oder kein Guthaben mehr). Melde das der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».';
     else if (f === 'ki-ausgelastet') msg = 'Die KI ist gerade ausgelastet. Versuche es in einer Minute nochmals.';
-    else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Keine Verbindung zum KI-Zugang der Schule. Bist du mit dem Internet verbunden? Sonst nimm «Auftrag als Datei».'; }
+    else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».'; }
     else msg = 'Die KI hat nicht geantwortet. Versuche es später nochmals oder nimm «Auftrag als Datei».';
     S.chat.push({ role: 'info', html: esc(msg) });
     tone('warn');

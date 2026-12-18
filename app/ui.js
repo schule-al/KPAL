@@ -1633,7 +1633,7 @@
             if (r.status === 401) fail('Dieser Schulcode stimmt nicht.');
             else if (f === 'zu-viele-versuche') fail('Zu viele falsche Versuche. Warte ' + Math.ceil((r.data.warten || 600) / 60) + ' Minuten und versuche es dann nochmals.');
             else if (f === 'einrichtung') fail('Der KI-Zugang der Schule ist noch nicht fertig eingerichtet. Melde das der KITS-Verantwortung.');
-            else fail('Der KI-Zugang der Schule ist gerade nicht erreichbar. Bist du mit dem Internet verbunden?');
+            else fail('Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung.');
           };
         }, 'info');
     });
@@ -1738,7 +1738,7 @@
     else if (f === 'zu-gross') { kiUnstamp(); msg = 'Der Auftrag ist zu gross. Suche nur im aktuellen Pass (Häkchen bei den anderen Stufenpässen weg).'; }
     else if (f === 'ki-schluessel') msg = 'Die Schule kommt gerade nicht an die KI (Zugang zu 1min.ai ungültig oder kein Guthaben mehr). Melde das der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».';
     else if (f === 'ki-ausgelastet') msg = 'Die KI ist gerade ausgelastet. Versuche es in einer Minute nochmals.';
-    else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Keine Verbindung zum KI-Zugang der Schule. Bist du mit dem Internet verbunden? Sonst nimm «Auftrag als Datei».'; }
+    else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».'; }
     else msg = 'Die KI hat nicht geantwortet. Versuche es später nochmals oder nimm «Auftrag als Datei».';
     S.chat.push({ role: 'info', html: esc(msg) });
     tone('warn');

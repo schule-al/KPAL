@@ -13,15 +13,14 @@ Die App kennt nur die Adresse (`ki.json` im Hauptordner). Schlüssel und Schulco
 ## Einrichten im Cloudflare-Dashboard (ohne Kommandozeile)
 
 1. Bei https://dash.cloudflare.com ein Konto anlegen (gratis reicht: 100 000 Anfragen pro Tag).
-2. **Workers & Pages** öffnen. Beim ersten Mal fragt Cloudflare nach einer workers.dev-Subdomain: `schule-al` wählen. Ist sie schon vergeben, eine andere wählen und die neue Adresse in `ki.json` eintragen (dann neu bauen).
-   Später ändern: Workers & Pages > rechts «Account details» > Subdomain > Change.
+2. **Workers & Pages** öffnen. Beim ersten Mal fragt Cloudflare nach einer workers.dev-Subdomain. Die Schule hat `chule-al` (so eingerichtet am 18.12.2026). **Die Subdomain nicht ändern:** Die App erreicht nur genau die Adresse in `ki.json` (`https://kpal-ki.chule-al.workers.dev`). Bei einer neuen Adresse muss sie in `ki.json` eingetragen und die App neu gebaut und hochgeladen werden.
 3. **Create** > Worker > «Hello World» > Name `kpal-ki` > Deploy.
 4. **Edit code**: alles löschen, den ganzen Inhalt von `kpal-ki.js` einfügen, **Deploy**.
 5. **Settings > Variables and Secrets > Add**, Typ **Secret**:
    - `ONEMIN_API_KEY` = API-Schlüssel von 1min.ai (bei 1min.ai unter API Keys erstellen)
    - `KPAL_SCHULCODE` = der Schulcode (mindestens 12 Zeichen, zum Beispiel drei Wörter und eine Zahl). Zum Wechseln vorübergehend alt und neu mit Komma: `alter-code, neuer-code`.
    Danach **Deploy**.
-6. Prüfen: `https://kpal-ki.schule-al.workers.dev/` im Browser öffnen. Dort muss stehen: «KPAL-KI läuft», «1min.ai-Schlüssel: gesetzt», «Schulcode: gesetzt». Die Werte selbst zeigt die Seite nie.
+6. Prüfen: `https://kpal-ki.chule-al.workers.dev/` im Browser öffnen. Dort muss stehen: «KPAL-KI läuft», «1min.ai-Schlüssel: gesetzt», «Schulcode: gesetzt». Die Werte selbst zeigt die Seite nie.
 
 Im Dashboard gibt es keine Cloudflare-Ratenbegrenzung für Worker. Der Worker zählt dann selbst im Speicher (Zeile «Begrenzung: einfach»). Das reicht zusammen mit dem Schulcode und der Abklingzeit in der App.
 

@@ -4,7 +4,7 @@ import asyncio, json, re
 from pathlib import Path
 from playwright.async_api import async_playwright
 URL = (Path(__file__).resolve().parents[1] / 'dist' / 'KPAL.html').as_uri()
-KI = 'https://kpal-ki.schule-al.workers.dev'
+KI = __import__('json').load(open(__import__('pathlib').Path(__file__).resolve().parents[1] / 'ki.json', encoding='utf-8'))['url'].rstrip('/')
 
 async def main():
     cors = {'Access-Control-Allow-Origin': 'null', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS'}
