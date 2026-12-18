@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VSCOi6OAQ3iDnbk4sVwWFfdtPu397mezYi+XvtuZRN0=' 'sha256-Di5KOD5hFT0bHRkQoSxPL8D9DjCzqHcyXX09kBmemMM=' 'sha256-Rbkv7lteUNTCKVoKWnBzKqIn8Zor6RB4Olr7bj4mdL0=' 'sha256-m+6kk7u0mcXQIXJA9Ho+gqo+nMoj6QGrLNJaahkLY+c=' 'sha256-uXwyLQuccxpG8QwwzLLv1tb3it+8MAqjr9iRbgOP0wY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://kpal-ki.chule-al.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VSCOi6OAQ3iDnbk4sVwWFfdtPu397mezYi+XvtuZRN0=' 'sha256-Di5KOD5hFT0bHRkQoSxPL8D9DjCzqHcyXX09kBmemMM=' 'sha256-Rbkv7lteUNTCKVoKWnBzKqIn8Zor6RB4Olr7bj4mdL0=' 'sha256-m+6kk7u0mcXQIXJA9Ho+gqo+nMoj6QGrLNJaahkLY+c=' 'sha256-L2kZen3A/EytY/pRr+RqBQ4eAzzcyRifC3iR6ITtHuQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://kpal-ki.chule-al.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPAL – KITS-Pass</title>
 <script>
@@ -431,11 +431,12 @@ svg.wand .star { fill: currentColor; stroke: none; }
 body.help-on, body.help-on * { cursor: help !important; }
 body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px; }
 .fab[aria-expanded="true"] { background: var(--ink); color: var(--sheet); }
-.kipanel { position: fixed; right: 24px; bottom: 148px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 290px); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); z-index: 40; display: flex; flex-direction: column; }
+/* KI-Fenster: volle Höhe unter der Kopfzeile, links neben den runden Knöpfen, damit die Vorschläge Platz haben */
+.kipanel { position: fixed; right: 96px; top: 112px; bottom: 24px; width: min(560px, calc(100vw - 128px)); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); z-index: 40; display: flex; flex-direction: column; }
 .ki-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 18px; border-bottom: 1px solid var(--line); }
 .ki-head h2 { font-size: 18px; margin: 0; flex: 1; }
 .ki-head svg.wand { width: 22px; height: 22px; color: var(--pass); }
-.ki-log { padding: 14px 18px; overflow: auto; flex: 1; min-height: 120px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.ki-log { position: relative; padding: 14px 18px; overflow: auto; flex: 1; min-height: 120px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
 .ki-intro { color: var(--ink-2); margin: 0; }
 .msg { max-width: 92%; padding: 9px 12px; border-radius: 10px; }
 .msg p { margin: 0; }
@@ -460,7 +461,7 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 .ki-paste summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--pass); }
 .ki-paste[open] summary { margin-bottom: 8px; }
 .ki-paste .btn { margin-top: 6px; }
-.ki-credit { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.ki-credit { display: grid; grid-template-columns: auto 64px auto; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .ki-credit .kc-bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .ki-credit .kc-bar i { display: block; height: 100%; background: var(--pass); border-radius: 4px; }
 .ki-credit.low .kc-bar i { background: var(--red); }
@@ -476,6 +477,7 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 .msg.info details.raw { margin-top: 6px; }
 .msg.info details.raw pre { white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; background: var(--pass-wash); padding: 8px; border-radius: 6px; }
 .kistate { margin: 0 0 8px; }
+.msg.info .tech { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); word-break: break-word; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 .printhead { display: none; }
@@ -490,7 +492,7 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
   .passhead h1 { font-size: 28px; }
   .top { position: static; }
   .bar { flex-wrap: wrap; }
-  .kipanel { right: 8px; left: 8px; width: auto; bottom: 136px; max-height: calc(100vh - 150px); }
+  .kipanel { right: 8px; left: 8px; width: auto; top: auto; bottom: 136px; max-height: calc(100vh - 150px); }
   .fab { right: 16px; bottom: 16px; }
   .helpbtn { right: 25px; bottom: 86px; }
   .helpnote { right: 74px; bottom: 92px; }
@@ -1205,7 +1207,7 @@ const SCHULLOGO = "";</script>
     kind: null, grid: new Set(), headOpen: false,
     key: null, salt: null, iter: null, locked: null, lsChain: Promise.resolve(),
     undo: null, saveTimer: null, saving: Promise.resolve(),
-    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null
+    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null
   };
 
   /* ---------- Hilfen ---------- */
@@ -2554,6 +2556,7 @@ const SCHULLOGO = "";</script>
         ? '<fieldset><legend>Schulcode für die KI</legend><p class="kistate" id="kiState">' + kiCodeWhere() + '</p>' +
           '<div class="row" style="justify-content:flex-start;margin-top:4px"><button type="button" class="btn small" id="kcSet">' + (S.kiCode ? 'Anderen Schulcode eingeben' : 'Schulcode eingeben') + '</button>' +
           (S.kiCode ? '<button type="button" class="btn small" id="kcDel">Schulcode entfernen</button>' : '') + '</div></fieldset>' +
+          (lsGet('kpal.kiModell', null) ? '<p class="small">Zuletzt hat das Modell «' + esc(lsGet('kpal.kiModell', '')) + '» geantwortet.</p>' : '') +
           '<p class="small">Die KI-Hilfe läuft über den KI-Zugang der Schule (Cloudflare) bei 1min.ai mit dem Modell Claude Sonnet. Höchstens 2 Fragen pro Minute. ' +
           'Namen von Kindern gehen nie an die KI.</p>'
         : '<p>In dieser Version ist die direkte Verbindung zur KI nicht eingerichtet. Nimm in der KI-Hilfe «Auftrag als Datei» oder «Auftrag kopieren».</p>') +
@@ -2609,12 +2612,11 @@ const SCHULLOGO = "";</script>
   function renderKI() {
     const panel = $('#kipanel');
     panel.innerHTML =
-      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
+      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><div class="ki-credit" id="kiCredit" hidden></div><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
       '<div class="ki-log" id="kiLog" aria-live="polite"></div>' +
       '<div class="ki-foot">' +
-      '<div class="ki-credit" id="kiCredit" hidden></div>' +
       '<label class="sr" for="kiText">Woran habt ihr gearbeitet?</label>' +
-      '<textarea id="kiText" rows="3" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
+      '<textarea id="kiText" rows="2" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
       '<p class="ki-note">Keine Namen von Kindern oder anderen Personen, keine Orte.</p>' +
       '<label class="ki-check"><input type="checkbox" id="kiAll"><span>Auch in den anderen Stufenpässen suchen <small>(andere Zyklen, vom Kindergarten bis zur Sekundarschule)</small></span></label>' +
       '<div class="ki-actions"><button class="btn small primary" id="kiSend">An die KI senden</button>' +
@@ -2668,8 +2670,17 @@ const SCHULLOGO = "";</script>
         h += '</div>';
       }
     });
+    const prevTop = log.scrollTop;
+    const lastMsg = S.chat[S.chat.length - 1] || null;
+    const isNew = S.chat.length !== S.kiShown || lastMsg !== S.kiLast;
+    S.kiShown = S.chat.length; S.kiLast = lastMsg;
     log.innerHTML = h;
-    log.scrollTop = log.scrollHeight;
+    if (!isNew) { log.scrollTop = prevTop; return; } /* nur neu zeichnen, Stelle behalten (zum Beispiel nach «Klasse: bearbeitet») */
+    /* neue Antwort der KI: an ihren Anfang springen, damit die Vorschläge zu sehen sind */
+    const last = S.chat[S.chat.length - 1];
+    const kis = log.querySelectorAll('.msg.ki');
+    if (last && last.role === 'ki' && kis.length) log.scrollTop = Math.max(0, kis[kis.length - 1].offsetTop - 8);
+    else log.scrollTop = log.scrollHeight;
   }
 
   function toggleKI(open) {
@@ -2832,8 +2843,8 @@ const SCHULLOGO = "";</script>
     const pct = Math.round(rest / c.limit * 100);
     el.hidden = false;
     el.className = 'ki-credit' + (pct < 15 ? ' low' : '');
-    el.innerHTML = '<span>Guthaben der Schule bei 1min.ai</span><span class="kc-bar" role="img" aria-label="' + pct + ' Prozent übrig"><i style="width:' + pct + '%"></i></span><span>' + pct + ' %</span>';
-    el.title = 'Noch ' + rest.toLocaleString('de-CH') + ' von ' + c.limit.toLocaleString('de-CH') + ' Credits, Stand ' + fmtDate(c.t) + ' ' + fmtTime(new Date(c.t));
+    el.innerHTML = '<span>Guthaben</span><span class="kc-bar" role="img" aria-label="' + pct + ' Prozent übrig"><i style="width:' + pct + '%"></i></span><span>' + pct + ' %</span>';
+    el.title = 'Guthaben der Schule bei 1min.ai: noch ' + rest.toLocaleString('de-CH') + ' von ' + c.limit.toLocaleString('de-CH') + ' Credits, Stand ' + fmtDate(c.t) + ' ' + fmtTime(new Date(c.t));
   }
 
   function kiSend() {
@@ -2871,6 +2882,7 @@ const SCHULLOGO = "";</script>
     S.chat.splice(S.chat.indexOf(wait), 1);
     if (r.ok && typeof r.data.text === 'string') {
       if (r.data.credits && typeof r.data.credits.limit === 'number') lsSet('kpal.kiGuthaben', { limit: r.data.credits.limit, used: r.data.credits.used, t: nowIso() });
+      if (typeof r.data.modell === 'string') lsSet('kpal.kiModell', r.data.modell.slice(0, 80));
       const ta = $('#kiText'); if (ta && ta.value.trim() === text) ta.value = '';
       showAnswer(r.data.text, 'direkt');
       renderCredit(); kiTick();
@@ -2894,9 +2906,21 @@ const SCHULLOGO = "";</script>
     else if (f === 'ki-ausgelastet') msg = 'Die KI ist gerade ausgelastet. Versuche es in einer Minute nochmals.';
     else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».'; }
     else msg = 'Die KI hat nicht geantwortet. Versuche es später nochmals oder nimm «Auftrag als Datei».';
-    S.chat.push({ role: 'info', html: esc(msg) });
+    S.chat.push({ role: 'info', html: esc(msg) + kiTech(r) });
     tone('warn');
     renderKILog(); kiTick();
+  }
+
+  /* Kurze technische Angabe für die Fehlersuche (keine Inhalte, nur Status und Meldung des Dienstes) */
+  function kiTech(r) {
+    const d = r.data || {};
+    const parts = [];
+    if (r.status) parts.push('HTTP ' + r.status);
+    if (d.fehler) parts.push(String(d.fehler));
+    if (d.kiStatus) parts.push('1min.ai ' + d.kiStatus);
+    if (d.kiMeldung) parts.push(String(d.kiMeldung).slice(0, 300));
+    if (Array.isArray(d.versucht) && d.versucht.length) parts.push('Modelle: ' + d.versucht.slice(0, 5).join(', '));
+    return parts.length ? '<span class="tech">Technische Angabe: ' + esc(parts.join(' · ')) + '</span>' : '';
   }
 
   function kiFile() {

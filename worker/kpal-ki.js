@@ -9,12 +9,14 @@
    Geheimnisse (nur in Cloudflare unter «Variables and Secrets», nie auf GitHub):
    - ONEMIN_API_KEY  der API-Schlüssel von 1min.ai
    - KPAL_SCHULCODE  der Schulcode; mehrere Codes mit Komma trennen (zum Wechseln)
-   Freiwillig: MODELL (Standard claude-sonnet-5-5), ERLAUBTE_URSPRUENGE (mit Komma getrennt).
+   Freiwillig: MODELL (sonst werden die Modelle in MODELLE der Reihe nach probiert), ERLAUBTE_URSPRUENGE (mit Komma getrennt).
 
    Der Worker speichert nichts und schreibt keine Texte ins Protokoll. */
 
 const STANDARD_URSPRUENGE = ['https://schule-al.github.io', 'null'];
-const STANDARD_MODELL = 'claude-sonnet-5-5';
+const CODE_VERSION = '2026-12-18b';
+/* Modellnamen bei 1min.ai: nacheinander probieren, bis einer angenommen wird (ohne MODELL-Einstellung) */
+const MODELLE = ['claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5', 'claude-sonnet-4-6'];
 const API = 'https://api.1min.ai/api/chat-with-ai';
 const MAX_ZEICHEN = 300000;
 const PRO_GERAET = 2;        /* Fragen pro Minute und Gerät */
@@ -110,36 +112,69 @@ function creditsAus(daten) {
   return { limit: limit, used: used };
 }
 
+/* Fehlermeldung von 1min.ai kurz zusammenfassen (Code, Text, Felder), höchstens 300 Zeichen */
+function meldungAus(text) {
+  let m = '';
+  try {
+    const d = JSON.parse(text);
+    const e = (d && (d.error || d)) || {};
+    m = [e.code, e.message].filter(Boolean).join(': ');
+    if (Array.isArray(e.details) && e.details.length) {
+      m += ' (' + e.details.slice(0, 3).map(function (x) { return [x.field, x.message].filter(Boolean).join(': '); }).join('; ') + ')';
+    }
+  } catch (err) { m = ''; }
+  if (!m) m = String(text || '').replace(/\s+/g, ' ').trim();
+  return m.slice(0, 300);
+}
+
+/* Wenn kein Text kommt: Aufbau der Antwort zeigen (nur Feldnamen und Status, keine Inhalte) */
+function aufbauAus(daten) {
+  if (!daten || typeof daten !== 'object') return 'keine JSON-Antwort';
+  const teile = ['Felder: ' + Object.keys(daten).slice(0, 10).join(', ')];
+  const rec = daten.aiRecord;
+  if (rec && typeof rec === 'object') {
+    teile.push('aiRecord: ' + Object.keys(rec).slice(0, 15).join(', '));
+    if (rec.status) teile.push('Status: ' + String(rec.status).slice(0, 40));
+  }
+  return teile.join(' | ').slice(0, 300);
+}
+
+async function frageModell(env, modell, prompt, signal) {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'API-KEY': env.ONEMIN_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'UNIFY_CHAT_WITH_AI', model: modell, promptObject: { prompt: prompt } }),
+    signal: signal
+  });
+  if (!res.ok) return { ok: false, status: res.status, meldung: meldungAus(await res.text()) };
+  let daten = null;
+  try { daten = await res.json(); } catch (e) { daten = null; }
+  return { ok: true, daten: daten };
+}
+
 async function frageKI(env, system, user) {
   const ctrl = new AbortController();
   const timer = setTimeout(function () { ctrl.abort(); }, KI_WARTEZEIT);
+  const modelle = env.MODELL ? [String(env.MODELL).trim()] : MODELLE;
+  const versucht = [];
   try {
-    const res = await fetch(API, {
-      method: 'POST',
-      headers: { 'API-KEY': env.ONEMIN_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'UNIFY_CHAT_WITH_AI',
-        model: env.MODELL || STANDARD_MODELL,
-        promptObject: {
-          prompt: system + '\n\n' + user,
-          settings: {
-            historySettings: { isMixed: false, historyMessageLimit: 0 },
-            webSearchSettings: { webSearch: false }
-          }
-        }
-      }),
-      signal: ctrl.signal
-    });
-    if (!res.ok) {
-      const fehler = res.status === 401 || res.status === 403 ? 'ki-schluessel' : res.status === 429 ? 'ki-ausgelastet' : 'ki';
-      return { status: 502, body: { fehler: fehler, kiStatus: res.status } };
+    let letzter = null;
+    for (const modell of modelle) {
+      versucht.push(modell);
+      const r = await frageModell(env, modell, system + '\n\n' + user, ctrl.signal);
+      if (r.ok) {
+        const text = textAus(r.daten);
+        if (!text) return { status: 502, body: { fehler: 'leer', kiMeldung: aufbauAus(r.daten), modell: modell } };
+        return { status: 200, body: { text: text, credits: creditsAus(r.daten), modell: modell } };
+      }
+      letzter = r;
+      /* nur bei abgelehnter Anfrage (zum Beispiel unbekanntes Modell) das nächste Modell probieren */
+      if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
     }
-    const daten = await res.json();
-    const text = textAus(daten);
-    if (!text) return { status: 502, body: { fehler: 'leer' } };
-    return { status: 200, body: { text: text, credits: creditsAus(daten) } };
+    const fehler = letzter.status === 401 || letzter.status === 403 ? 'ki-schluessel' : letzter.status === 429 ? 'ki-ausgelastet' : 'ki';
+    return { status: 502, body: { fehler: fehler, kiStatus: letzter.status, kiMeldung: letzter.meldung, versucht: versucht } };
   } catch (e) {
-    return { status: 504, body: { fehler: e && e.name === 'AbortError' ? 'zeit' : 'verbindung' } };
+    return { status: 504, body: { fehler: e && e.name === 'AbortError' ? 'zeit' : 'verbindung', versucht: versucht } };
   } finally {
     clearTimeout(timer);
   }
@@ -156,8 +191,9 @@ async function bearbeite(request, env) {
       'KPAL-KI läuft.',
       '1min.ai-Schlüssel: ' + (env.ONEMIN_API_KEY ? 'gesetzt' : 'FEHLT'),
       'Schulcode: ' + (env.KPAL_SCHULCODE ? 'gesetzt' : 'FEHLT'),
-      'Modell: ' + (env.MODELL || STANDARD_MODELL),
-      'Begrenzung: ' + (env.KI_GERAET ? 'Cloudflare' : 'einfach (im Speicher)')
+      'Modell: ' + (env.MODELL || MODELLE.join(', dann ')),
+      'Begrenzung: ' + (env.KI_GERAET ? 'Cloudflare' : 'einfach (im Speicher)'),
+      'Code-Version: ' + CODE_VERSION
     ];
     return new Response(zeilen.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   }

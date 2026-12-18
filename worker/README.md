@@ -5,7 +5,8 @@
 - prüft den **Schulcode** (falscher Code: keine Anfrage an 1min.ai; nach 20 falschen Codes in 10 Minuten wird der Anschluss kurz gesperrt),
 - nimmt nur Anfragen von `https://schule-al.github.io` und von der heruntergeladenen Datei an,
 - erlaubt höchstens **2 Fragen pro Minute und Gerät** und 20 pro Minute und Internet-Anschluss,
-- schickt den Auftrag an 1min.ai (Modell `claude-sonnet-5-5`) und gibt Text und Guthaben zurück,
+- schickt den Auftrag an 1min.ai und gibt Text, Guthaben und das genutzte Modell zurück. Modelle der Reihe nach, bis eines angenommen wird: `claude-sonnet-5-5`, `us.anthropic.claude-sonnet-5-5`, `claude-sonnet-4-6`,
+- gibt bei Fehlern die Meldung von 1min.ai weiter (ohne Inhalte),
 - speichert nichts und schreibt keine Texte ins Protokoll.
 
 Die App kennt nur die Adresse (`ki.json` im Hauptordner). Schlüssel und Schulcode liegen **nur in Cloudflare**.
@@ -20,7 +21,7 @@ Die App kennt nur die Adresse (`ki.json` im Hauptordner). Schlüssel und Schulco
    - `ONEMIN_API_KEY` = API-Schlüssel von 1min.ai (bei 1min.ai unter API Keys erstellen)
    - `KPAL_SCHULCODE` = der Schulcode (mindestens 12 Zeichen, zum Beispiel drei Wörter und eine Zahl). Zum Wechseln vorübergehend alt und neu mit Komma: `alter-code, neuer-code`.
    Danach **Deploy**.
-6. Prüfen: `https://kpal-ki.chule-al.workers.dev/` im Browser öffnen. Dort muss stehen: «KPAL-KI läuft», «1min.ai-Schlüssel: gesetzt», «Schulcode: gesetzt». Die Werte selbst zeigt die Seite nie.
+6. Prüfen: `https://kpal-ki.chule-al.workers.dev/` im Browser öffnen. Dort muss stehen: «KPAL-KI läuft», «1min.ai-Schlüssel: gesetzt», «Schulcode: gesetzt» und die «Code-Version» der Datei `kpal-ki.js`. Die Werte selbst zeigt die Seite nie.
 
 Im Dashboard gibt es keine Cloudflare-Ratenbegrenzung für Worker. Der Worker zählt dann selbst im Speicher (Zeile «Begrenzung: einfach»). Das reicht zusammen mit dem Schulcode und der Abklingzeit in der App.
 
@@ -36,7 +37,7 @@ npx wrangler secret put KPAL_SCHULCODE
 
 ## Freiwillige Einstellungen (Typ «Text»)
 
-- `MODELL`: anderes 1min.ai-Modell, Standard `claude-sonnet-5-5`
+- `MODELL`: genau dieses 1min.ai-Modell nehmen statt der Liste oben
 - `ERLAUBTE_URSPRUENGE`: erlaubte Webseiten, mit Komma getrennt. Standard `https://schule-al.github.io,null` (`null` ist die heruntergeladene Datei).
 
 ## Antworten des Workers
@@ -45,7 +46,7 @@ npx wrangler secret put KPAL_SCHULCODE
 |---|---|
 | `GET /` | Status als Text (ohne Geheimnisse) |
 | `POST /pruefen` `{code}` | 200 `{ok:true}` oder 401 `{fehler:"schulcode"}` |
-| `POST /frage` `{code, geraet, system, user}` | 200 `{text, credits:{limit, used}}` |
-| Fehler | 400 `format`, 403 `herkunft`, 413 `zu-gross`, 429 `limit` / `zu-viele-versuche` (mit `warten` in Sekunden), 502 `ki` / `ki-schluessel` / `ki-ausgelastet` / `leer`, 503 `einrichtung`, 504 `zeit` / `verbindung` |
+| `POST /frage` `{code, geraet, system, user}` | 200 `{text, credits:{limit, used}, modell}` |
+| Fehler (mit `kiStatus`, `kiMeldung`, `versucht`, wo vorhanden) | 400 `format`, 403 `herkunft`, 413 `zu-gross`, 429 `limit` / `zu-viele-versuche` (mit `warten` in Sekunden), 502 `ki` / `ki-schluessel` / `ki-ausgelastet` / `leer`, 503 `einrichtung`, 504 `zeit` / `verbindung` |
 
 Tests: `node --test tests/worker.test.mjs` (im Hauptordner).

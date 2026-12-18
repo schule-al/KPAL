@@ -42,6 +42,7 @@ test('Statusseite verrät keine Geheimnisse', async () => {
   assert.match(t, /Schulcode: gesetzt/);
   assert.match(t, /1min\.ai-Schlüssel: gesetzt/);
   assert.ok(!t.includes('Test-Schulcode-1') && !t.includes('test-schluessel'));
+  assert.match(t, /Code-Version: \d{4}-\d{2}-\d{2}/);
   const leer = await (await worker.fetch(new Request('https://x.workers.dev/'), {})).text();
   assert.match(leer, /Schulcode: FEHLT/);
 });
@@ -114,8 +115,9 @@ test('Frage: geht mit richtigem Code an 1min.ai, Schlüssel nur im Kopf, Antwort
   assert.equal(a.init.headers['API-KEY'], 'test-schluessel');
   assert.equal(a.body.type, 'UNIFY_CHAT_WITH_AI');
   assert.equal(a.body.model, 'claude-sonnet-5-5');
-  assert.equal(a.body.promptObject.prompt, SYSTEM + '\n\n' + USER);
-  assert.equal(a.body.promptObject.settings.webSearchSettings.webSearch, false);
+  /* genau wie das Beispiel in der Doku von 1min.ai: promptObject nur mit prompt */
+  assert.deepEqual(a.body.promptObject, { prompt: SYSTEM + '\n\n' + USER });
+  assert.equal(body.modell, 'claude-sonnet-5-5');
   /* der Schulcode geht nicht an 1min.ai */
   assert.ok(!JSON.stringify(a.body).includes('Test-Schulcode-1'));
 });
@@ -166,16 +168,23 @@ test('Ungültige Anfragen: kein Gerät, falsches Format, leerer Text, zu gross',
 });
 
 test('Fehler von 1min.ai werden verständlich weitergegeben', async () => {
-  kiAttrappe(() => new Response('{"message":"Unauthorized"}', { status: 401 }));
+  let aufrufe = kiAttrappe(() => new Response('{"success":false,"error":{"code":"UNAUTHORIZED","message":"Invalid API key"}}', { status: 401 }));
   let r = await worker.fetch(frage(), ENV);
   assert.equal(r.status, 502);
-  assert.deepEqual(await r.json(), { fehler: 'ki-schluessel', kiStatus: 401 });
-  kiAttrappe(() => new Response('{}', { status: 429 }));
+  let b = await r.json();
+  assert.equal(b.fehler, 'ki-schluessel'); assert.equal(b.kiStatus, 401);
+  assert.match(b.kiMeldung, /UNAUTHORIZED: Invalid API key/);
+  assert.equal(aufrufe.length, 1, 'bei falschem Schlüssel kein weiteres Modell probieren');
+  aufrufe = kiAttrappe(() => new Response('{}', { status: 429 }));
   r = await worker.fetch(frage(), ENV);
   assert.equal((await r.json()).fehler, 'ki-ausgelastet');
-  kiAttrappe(() => new Response(JSON.stringify({ aiRecord: { aiRecordDetail: { resultObject: [] } } }), { status: 200 }));
+  assert.equal(aufrufe.length, 1);
+  kiAttrappe(() => new Response(JSON.stringify({ aiRecord: { status: 'FAILED', aiRecordDetail: { resultObject: [] } } }), { status: 200 }));
   r = await worker.fetch(frage(), ENV);
-  assert.equal((await r.json()).fehler, 'leer');
+  b = await r.json();
+  assert.equal(b.fehler, 'leer');
+  assert.match(b.kiMeldung, /aiRecord/);
+  assert.match(b.kiMeldung, /FAILED/);
   kiAttrappe(() => { throw new TypeError('fetch failed'); });
   r = await worker.fetch(frage(), ENV);
   assert.equal(r.status, 504);
@@ -189,4 +198,37 @@ test('Antwort als Text statt Liste und eigenes Modell', async () => {
   assert.equal(b.text, 'KPAL-ANTWORT\nKEINE\nKPAL-ENDE');
   assert.equal(b.credits, null);
   assert.equal(aufrufe[0].body.model, 'claude-opus-5-5');
+});
+
+test('Unbekanntes Modell: nächstes Modell der Liste probieren und melden, welches geantwortet hat', async () => {
+  const aufrufe = kiAttrappe((url, init) => {
+    const m = JSON.parse(init.body).model;
+    if (m === 'claude-sonnet-5-5') return new Response(JSON.stringify({ success: false, error: { code: 'INVALID_REQUEST', message: 'Model not supported' } }), { status: 400 });
+    return KI_OK();
+  });
+  const r = await worker.fetch(frage(), ENV);
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.equal(b.modell, 'us.anthropic.claude-sonnet-5-5');
+  assert.deepEqual(aufrufe.map(a => a.body.model), ['claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5']);
+});
+
+test('Alle Modelle abgelehnt: Fehlermeldung von 1min.ai mit Feldern zurückgeben', async () => {
+  const aufrufe = kiAttrappe(() => new Response(JSON.stringify({ success: false, error: { code: 'PROMPT_OBJECT_VALIDATION_FAILED', message: 'Invalid prompt object', details: [{ field: 'model', message: 'is not allowed' }] } }), { status: 422 }));
+  const r = await worker.fetch(frage(), ENV);
+  assert.equal(r.status, 502);
+  const b = await r.json();
+  assert.equal(b.fehler, 'ki'); assert.equal(b.kiStatus, 422);
+  assert.match(b.kiMeldung, /PROMPT_OBJECT_VALIDATION_FAILED: Invalid prompt object \(model: is not allowed\)/);
+  assert.deepEqual(b.versucht, ['claude-sonnet-5-5', 'us.anthropic.claude-sonnet-5-5', 'claude-sonnet-4-6']);
+  assert.equal(aufrufe.length, 3);
+  assert.ok(b.kiMeldung.length <= 300);
+});
+
+test('Mit eigenem MODELL nur dieses probieren', async () => {
+  const aufrufe = kiAttrappe(() => new Response('{"error":{"code":"INVALID_REQUEST","message":"bad model"}}', { status: 400 }));
+  const r = await worker.fetch(frage(), Object.assign({}, ENV, { MODELL: 'mein-modell' }));
+  const b = await r.json();
+  assert.deepEqual(b.versucht, ['mein-modell']);
+  assert.equal(aufrufe.length, 1);
 });

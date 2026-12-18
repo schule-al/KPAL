@@ -1,5 +1,16 @@
 # Änderungen
 
+## Alpha 0.3 – 18.12.2026
+**Geändert**
+- Das KI-Fenster nutzt die ganze Höhe neben den runden Knöpfen. Die Vorschläge haben doppelt so viel Platz (auf einem Laptop mit 1536 × 864 Punkten vorher rund 200, jetzt rund 400 Pixel). Das Guthaben steht in der Kopfzeile, das Textfeld ist kleiner.
+- Kommt eine neue Antwort der KI, springt das Fenster an ihren Anfang. Klickt man bei einem Vorschlag auf «Klasse: bearbeitet», bleibt das Fenster an derselben Stelle.
+- Bei einem Fehler der KI zeigt KPAL eine kurze technische Angabe (Status und Meldung von 1min.ai) für die Fehlersuche.
+
+**KI-Zugang (Worker, neu einfügen bei Cloudflare)**
+- Fragt 1min.ai genau im Format der Dokumentation an.
+- Lehnt 1min.ai einen Modellnamen ab, probiert er den nächsten: `claude-sonnet-5-5`, `us.anthropic.claude-sonnet-5-5`, `claude-sonnet-4-6`. Welches Modell geantwortet hat, steht in den App-Einstellungen unter KI.
+- Gibt die Fehlermeldung von 1min.ai weiter. Die Statusseite zeigt die Code-Version.
+
 ## Alpha 0.2 – 18.12.2026
 **Behoben**
 - Die KI-Hilfe ruft jetzt den eingerichteten KI-Zugang der Schule auf (`kpal-ki.chule-al.workers.dev`). Vorher suchte die App ihn unter einer anderen Adresse und meldete «nicht erreichbar».

@@ -51,7 +51,7 @@
     kind: null, grid: new Set(), headOpen: false,
     key: null, salt: null, iter: null, locked: null, lsChain: Promise.resolve(),
     undo: null, saveTimer: null, saving: Promise.resolve(),
-    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null
+    kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null
   };
 
   /* ---------- Hilfen ---------- */
@@ -1400,6 +1400,7 @@
         ? '<fieldset><legend>Schulcode für die KI</legend><p class="kistate" id="kiState">' + kiCodeWhere() + '</p>' +
           '<div class="row" style="justify-content:flex-start;margin-top:4px"><button type="button" class="btn small" id="kcSet">' + (S.kiCode ? 'Anderen Schulcode eingeben' : 'Schulcode eingeben') + '</button>' +
           (S.kiCode ? '<button type="button" class="btn small" id="kcDel">Schulcode entfernen</button>' : '') + '</div></fieldset>' +
+          (lsGet('kpal.kiModell', null) ? '<p class="small">Zuletzt hat das Modell «' + esc(lsGet('kpal.kiModell', '')) + '» geantwortet.</p>' : '') +
           '<p class="small">Die KI-Hilfe läuft über den KI-Zugang der Schule (Cloudflare) bei 1min.ai mit dem Modell Claude Sonnet. Höchstens 2 Fragen pro Minute. ' +
           'Namen von Kindern gehen nie an die KI.</p>'
         : '<p>In dieser Version ist die direkte Verbindung zur KI nicht eingerichtet. Nimm in der KI-Hilfe «Auftrag als Datei» oder «Auftrag kopieren».</p>') +
@@ -1455,12 +1456,11 @@
   function renderKI() {
     const panel = $('#kipanel');
     panel.innerHTML =
-      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
+      '<div class="ki-head">' + WAND + '<h2>KI-Hilfe zum KITS-Pass</h2><div class="ki-credit" id="kiCredit" hidden></div><button class="iconbtn" id="kiClose" aria-label="KI-Hilfe schliessen">' + CLOSE + '</button></div>' +
       '<div class="ki-log" id="kiLog" aria-live="polite"></div>' +
       '<div class="ki-foot">' +
-      '<div class="ki-credit" id="kiCredit" hidden></div>' +
       '<label class="sr" for="kiText">Woran habt ihr gearbeitet?</label>' +
-      '<textarea id="kiText" rows="3" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
+      '<textarea id="kiText" rows="2" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
       '<p class="ki-note">Keine Namen von Kindern oder anderen Personen, keine Orte.</p>' +
       '<label class="ki-check"><input type="checkbox" id="kiAll"><span>Auch in den anderen Stufenpässen suchen <small>(andere Zyklen, vom Kindergarten bis zur Sekundarschule)</small></span></label>' +
       '<div class="ki-actions"><button class="btn small primary" id="kiSend">An die KI senden</button>' +
@@ -1514,8 +1514,17 @@
         h += '</div>';
       }
     });
+    const prevTop = log.scrollTop;
+    const lastMsg = S.chat[S.chat.length - 1] || null;
+    const isNew = S.chat.length !== S.kiShown || lastMsg !== S.kiLast;
+    S.kiShown = S.chat.length; S.kiLast = lastMsg;
     log.innerHTML = h;
-    log.scrollTop = log.scrollHeight;
+    if (!isNew) { log.scrollTop = prevTop; return; } /* nur neu zeichnen, Stelle behalten (zum Beispiel nach «Klasse: bearbeitet») */
+    /* neue Antwort der KI: an ihren Anfang springen, damit die Vorschläge zu sehen sind */
+    const last = S.chat[S.chat.length - 1];
+    const kis = log.querySelectorAll('.msg.ki');
+    if (last && last.role === 'ki' && kis.length) log.scrollTop = Math.max(0, kis[kis.length - 1].offsetTop - 8);
+    else log.scrollTop = log.scrollHeight;
   }
 
   function toggleKI(open) {
@@ -1678,8 +1687,8 @@
     const pct = Math.round(rest / c.limit * 100);
     el.hidden = false;
     el.className = 'ki-credit' + (pct < 15 ? ' low' : '');
-    el.innerHTML = '<span>Guthaben der Schule bei 1min.ai</span><span class="kc-bar" role="img" aria-label="' + pct + ' Prozent übrig"><i style="width:' + pct + '%"></i></span><span>' + pct + ' %</span>';
-    el.title = 'Noch ' + rest.toLocaleString('de-CH') + ' von ' + c.limit.toLocaleString('de-CH') + ' Credits, Stand ' + fmtDate(c.t) + ' ' + fmtTime(new Date(c.t));
+    el.innerHTML = '<span>Guthaben</span><span class="kc-bar" role="img" aria-label="' + pct + ' Prozent übrig"><i style="width:' + pct + '%"></i></span><span>' + pct + ' %</span>';
+    el.title = 'Guthaben der Schule bei 1min.ai: noch ' + rest.toLocaleString('de-CH') + ' von ' + c.limit.toLocaleString('de-CH') + ' Credits, Stand ' + fmtDate(c.t) + ' ' + fmtTime(new Date(c.t));
   }
 
   function kiSend() {
@@ -1717,6 +1726,7 @@
     S.chat.splice(S.chat.indexOf(wait), 1);
     if (r.ok && typeof r.data.text === 'string') {
       if (r.data.credits && typeof r.data.credits.limit === 'number') lsSet('kpal.kiGuthaben', { limit: r.data.credits.limit, used: r.data.credits.used, t: nowIso() });
+      if (typeof r.data.modell === 'string') lsSet('kpal.kiModell', r.data.modell.slice(0, 80));
       const ta = $('#kiText'); if (ta && ta.value.trim() === text) ta.value = '';
       showAnswer(r.data.text, 'direkt');
       renderCredit(); kiTick();
@@ -1740,9 +1750,21 @@
     else if (f === 'ki-ausgelastet') msg = 'Die KI ist gerade ausgelastet. Versuche es in einer Minute nochmals.';
     else if (f === 'netz' || r.status === 0) { kiUnstamp(); msg = 'Der KI-Zugang der Schule antwortet nicht. Prüfe die Internetverbindung. Klappt es weiterhin nicht, melde es der KITS-Verantwortung und nimm vorerst «Auftrag als Datei».'; }
     else msg = 'Die KI hat nicht geantwortet. Versuche es später nochmals oder nimm «Auftrag als Datei».';
-    S.chat.push({ role: 'info', html: esc(msg) });
+    S.chat.push({ role: 'info', html: esc(msg) + kiTech(r) });
     tone('warn');
     renderKILog(); kiTick();
+  }
+
+  /* Kurze technische Angabe für die Fehlersuche (keine Inhalte, nur Status und Meldung des Dienstes) */
+  function kiTech(r) {
+    const d = r.data || {};
+    const parts = [];
+    if (r.status) parts.push('HTTP ' + r.status);
+    if (d.fehler) parts.push(String(d.fehler));
+    if (d.kiStatus) parts.push('1min.ai ' + d.kiStatus);
+    if (d.kiMeldung) parts.push(String(d.kiMeldung).slice(0, 300));
+    if (Array.isArray(d.versucht) && d.versucht.length) parts.push('Modelle: ' + d.versucht.slice(0, 5).join(', '));
+    return parts.length ? '<span class="tech">Technische Angabe: ' + esc(parts.join(' · ')) + '</span>' : '';
   }
 
   function kiFile() {
