@@ -56,7 +56,7 @@ async def main():
         # Kinder: gedrückten Knopf nochmals = nicht markiert
         await pg.click('#klasseBtn'); await pg.fill('#kadd', 'Mia Test'); await pg.click('#kaddBtn')
         await pg.wait_for_selector('#sp-1')
-        await pg.fill('#sp-1', 'Test-Passwort-11'); await pg.fill('#sp-2', 'Test-Passwort-11'); await pg.check('#sp-ok'); await pg.click('#sp-go')
+        await pg.fill('#sp-1', 'Leiter-Moos-Kiesel-11'); await pg.fill('#sp-2', 'Leiter-Moos-Kiesel-11'); await pg.check('#sp-ok'); await pg.click('#sp-go')
         await pg.wait_for_selector('#nf-done', timeout=30000); await pg.check('#nf-ok'); await pg.click('#nf-done')
         await pg.evaluate("location.hash = '#z21'"); await pg.wait_for_timeout(300)
         await pg.click('.person[data-open="Z2.1-1.1-4"]')

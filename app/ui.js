@@ -89,12 +89,16 @@
   }
   function lsSet(k, v) { try { LS.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function classIndex() { return lsGet('kpal.classes', []); }
+  /* Verschlüsselte Klassen: Name und Schuljahr stehen nur verschlüsselt im Browser und in der Datei */
+  function klasseLabel(name, schuljahr) {
+    return name ? '«' + esc(name) + '»' + (schuljahr ? ' (' + esc(schuljahr) + ')' : '') : 'gesperrte Klasse';
+  }
   function saveLocal() {
     const d = S.data;
     if (!d) return;
     const idx = classIndex().filter(function (c) { return c.id !== d.id; });
     const old = classIndex().find(function (c) { return c.id === d.id; }) || {};
-    idx.unshift({ id: d.id, name: d.klasse.name, schuljahr: d.klasse.schuljahr, updated: d.updated,
+    idx.unshift({ id: d.id, name: S.key ? '' : d.klasse.name, schuljahr: S.key ? '' : d.klasse.schuljahr, updated: d.updated,
       fileName: S.fileName || old.fileName || '', lastExport: old.lastExport || null, enc: !!S.key });
     lsSet('kpal.classes', idx);
     lsSet('kpal.current', d.id);
@@ -227,6 +231,42 @@
     'KPAL erstellt ihn gleich als PDF zum Ausdrucken. Ohne Passwort und ohne Notfallschlüssel kann niemand die Daten der Klasse öffnen, auch die Schule nicht. ' +
     'Arbeitet ihr zu zweit an der Klasse, braucht ihr beide dasselbe Passwort.</div>';
 
+  /* Passwortstärke: Anzeige unter dem ersten Passwortfeld */
+  function pwKontext(namen) {
+    const d = S.data || { klasse: {}, kinder: [] };
+    return [d.klasse.name, d.klasse.schuljahr].concat((d.kinder || []).map(function (k) { return k.name; }), namen || []).filter(Boolean);
+  }
+  const PW_TEXT = {
+    leer: 'Mindestens ' + K.PW_MIN + ' Zeichen. Gut sind vier Wörter, die nichts miteinander zu tun haben, mit Zeichen dazwischen.',
+    kontext: 'Zu leicht zu erraten: Es enthält den Klassennamen, das Schuljahr oder einen Namen aus der Klasse.',
+    einfach: 'Zu leicht zu erraten: häufige Wörter, Wiederholungen oder Folgen wie 123 oder abc. Nimm mehr eigene Wörter.'
+  };
+  function pwText(r, laenge) {
+    if (r.grund === 'leer') return PW_TEXT.leer;
+    if (r.grund === 'kurz') return 'Noch zu kurz: mindestens ' + K.PW_MIN + ' Zeichen (jetzt ' + laenge + ').';
+    if (!r.ok) return PW_TEXT[r.grund] || PW_TEXT.einfach;
+    return r.stufe >= 3 ? 'Stark.' : 'Mittel. Noch besser mit einem weiteren Wort.';
+  }
+  function pwMeterHtml() {
+    return '<div class="pwmeter" aria-hidden="true"><i></i><i></i><i></i></div><p class="small pwinfo" aria-live="polite">' + esc(PW_TEXT.leer) + '</p>';
+  }
+  function pwMeterBind(inp, box, namen) {
+    const bar = $('.pwmeter', box), info = $('.pwinfo', box);
+    function upd() {
+      const r = K.passwortStaerke(inp.value, pwKontext(namen));
+      bar.dataset.stufe = inp.value ? String(r.stufe) : '';
+      bar.dataset.ok = r.ok ? '1' : '';
+      info.textContent = pwText(r, Array.from(inp.value).length);
+    }
+    inp.addEventListener('input', upd);
+    upd();
+  }
+  /* Fehlermeldung beim Bestätigen, sonst '' */
+  function pwFehler(pw, namen) {
+    const r = K.passwortStaerke(pw, pwKontext(namen));
+    return r.ok ? '' : pwText(r, Array.from(pw).length);
+  }
+
   /* Die Merkhilfe ist für alle lesbar, die die Datei haben */
   function merkhilfeFehler(mh, pw, namen) {
     if (!mh) return '';
@@ -244,7 +284,8 @@
     return new Promise(function (resolve) {
       let done = false;
       openDlg('<h2 class="warnh">' + esc(o.title) + '</h2>' + (o.intro || '') + (mode === 'neu' ? NO_RESET : '') +
-        '<label for="sp-1">Neues Passwort (mindestens 8 Zeichen)</label><input type="password" id="sp-1" autocomplete="new-password">' +
+        '<label for="sp-1">Neues Passwort (mindestens ' + K.PW_MIN + ' Zeichen)</label><input type="password" id="sp-1" autocomplete="new-password">' +
+        '<div id="sp-meter">' + pwMeterHtml() + '</div>' +
         '<label for="sp-2">Passwort wiederholen</label><input type="password" id="sp-2" autocomplete="new-password">' +
         '<label for="sp-mh">Merkhilfe zum Passwort</label><input type="text" id="sp-mh" maxlength="' + K.MERKHILFE_MAX + '" autocomplete="off" value="' + esc(S.keys ? S.keys.merkhilfe || '' : '') + '">' +
         '<p class="small">' + esc(MERK_HINT) + '</p>' +
@@ -253,6 +294,7 @@
         '<div class="row"><button class="btn" value="cancel">' + esc(o.cancel || 'Abbrechen') + '</button><button class="btn primary" id="sp-go">' + esc(okLabel) + '</button></div>',
         function (d) {
           const p1 = $('#sp-1', d), p2 = $('#sp-2', d), mhIn = $('#sp-mh', d), cb = $('#sp-ok', d), err = $('#sp-err', d), go = $('#sp-go', d);
+          pwMeterBind(p1, $('#sp-meter', d), o.namen);
           p1.focus();
           d.addEventListener('close', function onClose() {
             if (d.open) return;
@@ -263,7 +305,7 @@
             e.preventDefault();
             const mh = mhIn.value.replace(/\s+/g, ' ').trim();
             let msg = '';
-            if (p1.value.length < 8) msg = 'Das Passwort braucht mindestens 8 Zeichen.';
+            if (pwFehler(p1.value, o.namen)) msg = pwFehler(p1.value, o.namen);
             else if (p1.value !== p2.value) msg = 'Die beiden Passwörter sind nicht gleich.';
             else if (merkhilfeFehler(mh, p1.value, o.namen)) msg = merkhilfeFehler(mh, p1.value, o.namen);
             else if (cb && !cb.checked) msg = 'Bitte bestätige den Hinweis zum Passwort und zum Notfallschlüssel.';
@@ -312,13 +354,19 @@
         function (d) {
           let done = false;
           const pdf = notfallPdf(code);
+          /* Esc schliesst nicht, solange das Häkchen fehlt (das Fenster-Element wird für andere Fenster wiederverwendet) */
+          function onCancel(e) {
+            const cb = $('#nf-ok', d);
+            if (cb && !cb.checked) { e.preventDefault(); $('#nf-err', d).textContent = 'Bitte zuerst das Notfallblatt ausdrucken oder speichern und das Häkchen setzen.'; $('#nf-err', d).hidden = false; }
+          }
+          d.addEventListener('cancel', onCancel);
           d.addEventListener('close', function onClose() {
             if (d.open) return;
             d.removeEventListener('close', onClose);
+            d.removeEventListener('cancel', onCancel);
             setTimeout(function () { URL.revokeObjectURL(pdf.url); }, 60000);
             if (!done) { done = true; resolve(); }
           });
-          d.addEventListener('cancel', function (e) { if (!$('#nf-ok', d).checked) { e.preventDefault(); $('#nf-err', d).textContent = 'Bitte zuerst das Notfallblatt ausdrucken oder speichern und das Häkchen setzen.'; $('#nf-err', d).hidden = false; } });
           $('#nf-print', d).onclick = function (e) {
             e.preventDefault();
             const w = window.open(pdf.url, '_blank');
@@ -589,7 +637,7 @@
     }
     return passwordPrompt({
       title: title, ok: 'Entsperren', env: env,
-      text: 'Die Klassendatei «' + esc(env.klasse.name) + '» ist verschlüsselt. Gib das Passwort der Klasse ein.',
+      text: 'Die Klassendatei' + (env.klasse.name ? ' der Klasse ' + klasseLabel(env.klasse.name) : '') + ' ist verschlüsselt. Gib das Passwort der Klasse ein.',
       check: function (pw) { return K.unlockClass(env, pw); }
     });
   }
@@ -663,7 +711,7 @@
     setTimeout(resetPasswordAfterNotfall, 200);
   }
 
-  async function lockNow() {
+  async function lockNow(grund) {
     if (!S.data || !S.key) return;
     clearTimeout(S.saveTimer);
     if (S.handle && S.file === 'connected') await saveToFile();
@@ -676,8 +724,27 @@
     if (S.kiOpen) toggleKI(false);
     const p = $('#kipanel'); if (p) p.innerHTML = '';
     showLocked();
-    toast('Klasse gesperrt. Zum Weiterarbeiten braucht es das Passwort.');
+    toast(grund || 'Klasse gesperrt. Zum Weiterarbeiten braucht es das Passwort.');
   }
+
+  /* Automatisch sperren, wenn eine Weile niemand etwas eingibt (Einstellungen > Sperre) */
+  const AUTOLOCK = [5, 10, 15, 30, 60];
+  function autolockMin() { const m = Number(lsGet('kpal.autolock', 15)); return AUTOLOCK.indexOf(m) >= 0 ? m : 15; }
+  S.lastAct = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function () { S.lastAct = Date.now(); }, { capture: true, passive: true });
+  });
+  function checkAutolock() {
+    if (!S.data || !S.key || S.kiBusy) return;
+    const min = autolockMin();
+    if (Date.now() - S.lastAct < min * 60000) return;
+    /* das Fenster mit dem Notfallschlüssel nie wegklicken: der Schlüssel erscheint nur einmal */
+    if ($('#dlg') && $('#dlg').open && $('#nf-done')) return;
+    if ($('#dlg') && $('#dlg').open) closeDlg();
+    lockNow('Klasse nach ' + min + ' Minuten ohne Eingabe automatisch gesperrt.');
+  }
+  setInterval(checkAutolock, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkAutolock(); });
 
   async function changePassword() {
     const ok = await setPasswordDlg({
@@ -860,7 +927,7 @@
         (S.data.klasse.schuljahr ? ', ' + esc(S.data.klasse.schuljahr) : '') + '</button>';
     }
     if (S.view === 'pass') row2 += passPicker();
-    if (S.locked) row2 += '<span class="chip lockedchip">Klasse ' + esc(S.locked.env.klasse.name) + ', gesperrt</span>';
+    if (S.locked) row2 += '<span class="chip lockedchip">' + (S.locked.env.klasse.name ? 'Klasse ' + esc(S.locked.env.klasse.name) + ', gesperrt' : 'Klasse gesperrt') + '</span>';
     let right = S.locked ? '' : saveState();
     if (S.data && !S.locked) right += '<button class="iconbtn" id="diskBtn" data-act="export" aria-label="Kopie herunterladen" title="Kopie der Klassendatei herunterladen">' + DISK + '</button>';
     if (S.view === 'pass') right += '<button class="iconbtn" id="printBtn" aria-label="Drucken" title="Drucken">' + PRINTER + '</button>';
@@ -874,7 +941,7 @@
         (HAS_FS ? '<button data-act="saveas">Klassendatei speichern unter …</button>' : '') +
         '<button data-act="export">Kopie herunterladen</button>' +
         '<button data-act="merge">Mit anderer Klassendatei zusammenführen</button>' : '') +
-      '<hr><button data-act="settings">App-Einstellungen …<small>Darstellung, Töne, KI</small></button>' +
+      '<hr><button data-act="settings">App-Einstellungen …<small>Darstellung, Töne, Sperre, KI</small></button>' +
       '</div></details>';
     bar.innerHTML = '<div class="hl">' + left + '<div class="hl2">' + row2 + '</div></div><div class="hr">' + right + '</div>';
   }
@@ -1209,7 +1276,9 @@
 
   function renderLocked() {
     const e = S.locked.env;
-    $('#main').innerHTML = '<div class="manage lockpage"><h1>Klasse «' + esc(e.klasse.name) + '» ist gesperrt</h1>' +
+    const ie = indexEntry(S.locked.id);
+    $('#main').innerHTML = '<div class="manage lockpage"><h1>' + (e.klasse.name ? 'Klasse «' + esc(e.klasse.name) + '» ist gesperrt' : 'Die Klasse ist gesperrt') + '</h1>' +
+      (ie.fileName || ie.updated ? '<p class="small">' + (ie.fileName ? 'Klassendatei «' + esc(ie.fileName) + '», ' : '') + (ie.updated ? 'geändert am ' + fmtDate(ie.updated) : '') + '</p>' : '') +
       '<div class="panel lockpanel"><p>Die Daten dieser Klasse sind verschlüsselt. Gib das Passwort der Klasse ein, um weiterzuarbeiten.</p>' +
       (K.merkhilfeOf(e) ? '<p class="merk"><b>Merkhilfe:</b> ' + esc(K.merkhilfeOf(e)) + '</p>' : '') +
       '<label for="unlockPw">Passwort</label><input type="password" id="unlockPw" autocomplete="current-password">' +
@@ -1279,7 +1348,8 @@
     if (!idx.length) return '';
     return '<ul class="classes">' + idx.map(function (c) {
       const cur = S.data && S.data.id === c.id;
-      return '<li class="' + (cur ? 'cur' : '') + '"><div class="grow"><div class="cn">' + esc(c.name) + (c.schuljahr ? ', ' + esc(c.schuljahr) : '') + '</div>' +
+      const name = cur ? S.data.klasse.name : c.name, jahr = cur ? S.data.klasse.schuljahr : c.schuljahr;
+      return '<li class="' + (cur ? 'cur' : '') + '"><div class="grow"><div class="cn">' + (name ? esc(name) + (jahr ? ', ' + esc(jahr) : '') : '<i>Gesperrte Klasse</i>') + '</div>' +
         '<div class="cm">' + (c.enc ? 'verschlüsselt, ' : '') + (c.fileName ? 'Datei «' + esc(c.fileName) + '»' : 'nur im Browser') + ', geändert am ' + fmtDate(c.updated) + '</div></div>' +
         (cur ? '<span class="cm">ausgewählt</span>' : '<button class="btn small" data-load="' + esc(c.id) + '">' + (c.enc ? 'Entsperren' : 'Auswählen') + '</button>') + '</li>';
     }).join('') + '</ul>';
@@ -1354,10 +1424,10 @@
   }
 
   function removeClass(id, name, hasFile) {
-    const d0 = id ? { id: id, klasse: { name: name } } : S.data;
+    const d0 = id ? { id: id, klasse: { name: name || '' } } : S.data;
     const fileName = id ? indexEntry(id).fileName : S.fileName;
     confirmDlg('Klasse aus diesem Browser entfernen?',
-      'Die Klasse «' + esc(d0.klasse.name) + '» verschwindet aus diesem Browser. ' +
+      (d0.klasse.name ? 'Die Klasse «' + esc(d0.klasse.name) + '»' : 'Die gesperrte Klasse') + ' verschwindet aus diesem Browser. ' +
       (fileName ? 'Die Klassendatei «' + esc(fileName) + '» bleibt erhalten.' : 'Es gibt keine Klassendatei. Lade vorher eine Kopie herunter, sonst ist der Stand weg.'),
       'Entfernen', async function () {
         try { LS.removeItem('kpal.class.' + d0.id); } catch (er) { /* */ }
@@ -1403,19 +1473,21 @@
       sensibelHtml('Diese Datei enthält den Namen von «' + esc(k.name) + '» und den Stand im KITS-Pass aus der Klasse «' + esc(S.data.klasse.name) + '».') +
       '<p>Die Datei wird mit einem eigenen Passwort verschlüsselt. Die neue Lehrperson braucht dieses Passwort. Gib es ihr auf einem anderen Weg, nicht zusammen mit der Datei. ' +
       'Für dieses Passwort gibt es keinen Notfallschlüssel: Geht es verloren, lässt sich die Datei nicht mehr öffnen.</p>' +
-      '<label for="kx-1">Passwort für diese Datei (mindestens 8 Zeichen)</label><input type="password" id="kx-1" autocomplete="new-password">' +
+      '<label for="kx-1">Passwort für diese Datei (mindestens ' + K.PW_MIN + ' Zeichen)</label><input type="password" id="kx-1" autocomplete="new-password">' +
+      '<div id="kx-meter">' + pwMeterHtml() + '</div>' +
       '<label for="kx-2">Passwort wiederholen</label><input type="password" id="kx-2" autocomplete="new-password">' +
       '<label class="opt"><input type="checkbox" id="kxOk"><span>Ich habe das gelesen und gebe Datei und Passwort verantwortungsvoll weiter.</span></label>' +
       '<div class="err" id="kx-err" hidden></div>' +
       '<div class="row"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" id="kxGo" disabled>Datei erstellen</button></div>',
       function (d) {
         const cb = $('#kxOk', d), go = $('#kxGo', d), p1 = $('#kx-1', d), p2 = $('#kx-2', d), err = $('#kx-err', d);
+        pwMeterBind(p1, $('#kx-meter', d));
         cb.addEventListener('change', function () { go.disabled = !cb.checked; });
         go.onclick = async function (e) {
           e.preventDefault();
           if (!cb.checked) return;
           let msg = '';
-          if (p1.value.length < 8) msg = 'Das Passwort braucht mindestens 8 Zeichen.';
+          if (pwFehler(p1.value)) msg = pwFehler(p1.value);
           else if (p1.value !== p2.value) msg = 'Die beiden Passwörter sind nicht gleich.';
           if (msg) { err.textContent = msg; err.hidden = false; return; }
           go.disabled = true; go.textContent = 'Verschlüssle …';
@@ -1581,7 +1653,8 @@
     const c = lsGet('kpal.contrast', 'normal');
     const snd = lsGet('kpal.sound', true);
     const vol = lsGet('kpal.volume', 60);
-    const cur = tab === 'toene' || tab === 'ki' ? tab : 'darstellung';
+    const cur = tab === 'toene' || tab === 'ki' || tab === 'sperre' ? tab : 'darstellung';
+    const al = autolockMin();
     function opt(name, value, label, hint, checked, type) {
       return '<label class="opt"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + '>' +
         '<span>' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span></label>';
@@ -1589,8 +1662,8 @@
     function tabBtn(id, label) {
       return '<button type="button" class="tabb" role="tab" id="tab-' + id + '" aria-controls="pan-' + id + '" aria-selected="' + (cur === id) + '"' + (cur === id ? '' : ' tabindex="-1"') + '>' + label + '</button>';
     }
-    openDlg('<h2>App-Einstellungen</h2><p class="small">Darstellung und Töne gelten für diesen Browser.</p>' +
-      '<div class="tabs" role="tablist" aria-label="App-Einstellungen">' + tabBtn('darstellung', 'Darstellung') + tabBtn('toene', 'Töne') + tabBtn('ki', 'KI') + '</div>' +
+    openDlg('<h2>App-Einstellungen</h2><p class="small">Die Einstellungen gelten für diesen Browser.</p>' +
+      '<div class="tabs" role="tablist" aria-label="App-Einstellungen">' + tabBtn('darstellung', 'Darstellung') + tabBtn('toene', 'Töne') + tabBtn('sperre', 'Sperre') + tabBtn('ki', 'KI') + '</div>' +
       '<div class="tabpan" role="tabpanel" id="pan-darstellung" aria-labelledby="tab-darstellung"' + (cur === 'darstellung' ? '' : ' hidden') + '>' +
       '<fieldset><legend>Farben</legend>' +
       opt('theme', 'light', 'Hell', '', t === 'light') +
@@ -1606,11 +1679,15 @@
       '<div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn small" id="tWarn">Warnton anhören</button>' +
       '<button type="button" class="btn small" id="tInfo">Hinweiston anhören</button></div>' +
       '</fieldset></div>' +
+      '<div class="tabpan" role="tabpanel" id="pan-sperre" aria-labelledby="tab-sperre"' + (cur === 'sperre' ? '' : ' hidden') + '>' +
+      '<fieldset><legend>Automatisch sperren</legend><p class="small">Eine verschlüsselte Klasse sperrt sich, wenn so lange niemand klickt, tippt oder scrollt. Zum Weiterarbeiten braucht es dann das Passwort.</p>' +
+      AUTOLOCK.map(function (m) { return opt('autolock', String(m), 'nach ' + m + ' Minuten', m === 15 ? 'Standard' : '', al === m); }).join('') +
+      '</fieldset></div>' +
       '<div class="tabpan" role="tabpanel" id="pan-ki" aria-labelledby="tab-ki"' + (cur === 'ki' ? '' : ' hidden') + '>' +
       (KI_URL
         ? '<fieldset><legend>Schulcode für die KI</legend><p class="kistate" id="kiState">' + kiCodeWhere() + '</p>' +
           '<div class="row" style="justify-content:flex-start;margin-top:4px"><button type="button" class="btn small" id="kcSet">' + (S.kiCode ? 'Anderen Schulcode eingeben' : 'Schulcode eingeben') + '</button>' +
-          (S.kiCode ? '<button type="button" class="btn small" id="kcDel">Schulcode entfernen</button>' : '') + '</div></fieldset>' +
+          (S.kiCode ? '<button type="button" class="btn small" id="kcDel">Schulcode entfernen</button>' : '') + '</div>' + einrichtungHtml() + '</fieldset>' +
           (lsGet('kpal.kiModell', null) ? '<p class="small">Zuletzt hat das Modell «' + esc(lsGet('kpal.kiModell', '')) + '» geantwortet.</p>' : '') +
           '<p class="small">Die KI-Hilfe läuft über den KI-Zugang der Schule (Cloudflare) bei 1min.ai mit dem Modell Claude Sonnet. Höchstens 2 Fragen pro Minute. ' +
           'Namen von Kindern gehen nie an die KI.</p>'
@@ -1623,6 +1700,9 @@
         });
         $('input[name="contrast"]', d).addEventListener('change', function (e) {
           lsSet('kpal.contrast', e.target.checked ? 'high' : 'normal'); applyTheme();
+        });
+        d.querySelectorAll('input[name="autolock"]').forEach(function (r) {
+          r.addEventListener('change', function () { lsSet('kpal.autolock', Number(r.value)); toast('Automatisch sperren nach ' + r.value + ' Minuten.'); });
         });
         $('input[name="sound"]', d).addEventListener('change', function (e) {
           lsSet('kpal.sound', e.target.checked); $('#vol', d).disabled = !e.target.checked;
@@ -1820,7 +1900,9 @@
   }
 
   function auftrag(text) {
-    return KI.buildAuftrag({ passes: scopePasses(), text: text, verlauf: verlauf(), recherche: S.kiRecherche, datum: fmtDate(nowIso()) });
+    const passes = scopePasses(), v = verlauf();
+    return Object.assign(KI.buildAuftrag({ passes: passes, text: text, verlauf: v, recherche: S.kiRecherche, datum: fmtDate(nowIso()) }),
+      { paesse: passes.map(function (p) { return p.id; }), verlauf: v.slice(-12) });
   }
 
   /* ---------- Direkte Verbindung zur KI der Schule ---------- */
@@ -1861,6 +1943,32 @@
     return 'Eingegeben. KPAL merkt ihn, bis du die App schliesst. Dauerhaft merkt es ihn, sobald die Klasse mit einem Passwort geschützt ist.';
   }
 
+  /* Was der KI-Zugang über seine Einrichtung meldet (nur mit Schulcode, ohne Geheimnisse) */
+  function merkeEinrichtung(data) {
+    const e = data && data.einrichtung;
+    if (!e || typeof e !== 'object') { lsSet('kpal.kiEinrichtung', { alt: true, t: nowIso() }); return; }
+    lsSet('kpal.kiEinrichtung', {
+      version: String(e.version || '').slice(0, 20), begrenzung: e.begrenzung === 'cloudflare' ? 'cloudflare' : 'einfach',
+      schulcodeKurz: !!e.schulcodeKurz, recherche: e.recherche === 'aus' ? 'aus' : 'an', t: nowIso()
+    });
+  }
+  function einrichtungHtml() {
+    const e = lsGet('kpal.kiEinrichtung', null);
+    if (!e) return '';
+    if (e.alt) return '<p class="small warnline">Der KI-Zugang der Schule hat noch eine ältere Version. Die KITS-Verantwortung sollte ihn aktualisieren (Anleitung in worker/README.md).</p>';
+    const h = ['<dl class="encdl"><dt>KI-Zugang</dt><dd>Version ' + esc(e.version) + ', geprüft am ' + esc(fmtDate(e.t)) + '</dd>',
+      '<dt>Begrenzung</dt><dd>' + (e.begrenzung === 'cloudflare' ? 'durch Cloudflare' : 'einfach (pro Server von Cloudflare)') + '</dd>',
+      '<dt>Schulcode</dt><dd>' + (e.schulcodeKurz ? '<b>zu kurz</b>' : 'lang genug') + '</dd>',
+      '<dt>Recherche zu Programmen</dt><dd>' + (e.recherche === 'aus' ? 'aus' : 'an') + '</dd></dl>'];
+    if (e.begrenzung !== 'cloudflare' || e.schulcodeKurz) {
+      h.push('<p class="small warnline">Für die KITS-Verantwortung: ' +
+        (e.schulcodeKurz ? 'Einen neuen Schulcode mit mindestens 20 zufälligen Zeichen setzen. ' : '') +
+        (e.begrenzung !== 'cloudflare' ? 'Den KI-Zugang mit GitHub veröffentlichen, damit Cloudflare die Anfragen begrenzt. ' : '') +
+        'Die Anleitung steht in worker/README.md.</p>');
+    }
+    return h.join('');
+  }
+
   /* Fragt nach dem Schulcode und prüft ihn beim KI-Zugang der Schule. */
   function kiCodeDlg() {
     return new Promise(function (resolve) {
@@ -1888,7 +1996,7 @@
             if (!code) { inp.focus(); return; }
             btn.disabled = true; btn.textContent = 'Prüfe …';
             const r = await kiPost('/pruefen', { code: code }, 20000);
-            if (r.ok) { done = true; setKiCode(code); closeDlg(); toast('Schulcode stimmt. Die KI ist bereit.'); resolve(true); return; }
+            if (r.ok) { merkeEinrichtung(r.data); done = true; setKiCode(code); closeDlg(); toast('Schulcode stimmt. Die KI ist bereit.'); resolve(true); return; }
             const f = r.data.fehler;
             if (r.status === 401) fail('Dieser Schulcode stimmt nicht.');
             else if (f === 'zu-viele-versuche') fail('Zu viele falsche Versuche. Warte ' + Math.ceil((r.data.warten || 600) / 60) + ' Minuten und versuche es dann nochmals.');
@@ -1972,7 +2080,13 @@
     S.kiBusy = true; S.kiStart = Date.now();
     kiStamp();
     renderKILog(); kiTick();
-    const r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), system: a.system, user: a.user, nachricht: text, recherche: S.kiRecherche }, 180000);
+    /* Der KI-Zugang baut den Auftrag selbst: nur Pässe, Nachricht und Gespräch schicken */
+    let r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), paesse: a.paesse, nachricht: text, verlauf: a.verlauf, recherche: S.kiRecherche }, 180000);
+    if (r.status === 400 && r.data.fehler === 'format' && !r.data.kpal) {
+      /* älterer KI-Zugang (vor Version 2026-12-19): nimmt nur den ganzen Auftrag */
+      lsSet('kpal.kiEinrichtung', { alt: true, t: nowIso() });
+      r = await kiPost('/frage', { code: S.kiCode, geraet: geraetId(), system: a.system, user: a.user, nachricht: text, recherche: S.kiRecherche }, 180000);
+    }
     S.kiBusy = false; S.kiStart = 0;
     S.chat.splice(S.chat.indexOf(wait), 1);
     if (r.ok && typeof r.data.text === 'string') {
@@ -2141,7 +2255,7 @@
     ['#diskBtn', 'Lädt eine Kopie der Klassendatei herunter, zum Beispiel für das OneDrive oder zur Übergabe. Ist die Klasse verschlüsselt, ist es auch die Kopie.'],
     ['#printBtn', 'Druckt den aktuellen Pass als Übersicht mit Stand und Datum, ohne Tipps. In der Ansicht eines Kindes wird der Pass dieses Kindes gedruckt, zum Beispiel für ein Elterngespräch.'],
     ['#menuBtn', 'Menü: Klasse anlegen, Klassendatei öffnen, Klasse oder Pass wechseln, speichern und weitergeben. Ganz unten die App-Einstellungen mit Darstellung und Tönen.'],
-    ['[data-act="settings"]', 'Darstellung (hell, dunkel, hoher Kontrast) und Töne. Gilt nur für diesen Browser.'],
+    ['[data-act="settings"]', 'Darstellung (hell, dunkel, hoher Kontrast), Töne, automatische Sperre und KI. Gilt nur für diesen Browser.'],
     ['#tocToggle', 'Klappt die Übersicht links ein oder aus. Eingeklappt bleibt mehr Platz für die Kompetenzen.'],
     ['.kv[data-kview=""]', 'Ansicht der ganzen Klasse. Kreuz, Welle und Haken zeigen, wie intensiv ihr eine Kompetenz im Unterricht behandelt habt.'],
     ['.toc-kd .kv', 'Zeigt den ganzen Pass dieses Kindes. Kreuz, Welle und Haken gelten dann nur für dieses Kind. Die Zahl: gefestigte Kompetenzen von allen im Pass.'],
@@ -2421,6 +2535,11 @@
   /* ---------- Start ---------- */
   (async function init() {
     applyTheme();
+    /* ältere Versionen: Namen verschlüsselter Klassen aus der Liste im Browser entfernen */
+    const idx0 = classIndex();
+    if (idx0.some(function (c) { return c.enc && (c.name || c.schuljahr); })) {
+      lsSet('kpal.classes', idx0.map(function (c) { return c.enc ? Object.assign({}, c, { name: '', schuljahr: '' }) : c; }));
+    }
     S.tocClosed = lsGet('kpal.tocClosed', false);
     S.headOpen = lsGet('kpal.headOpen', false);
     const cur = lsGet('kpal.current', null);

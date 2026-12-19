@@ -12,10 +12,10 @@ jobs:
           node-version: 22
       - name: Kern, KI-Auftrag, Worker und Notfallblatt
         run: node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs tests/pdf.test.js
-      - name: dist/KPAL.html ist aktuell gebaut
+      - name: dist/KPAL.html und worker/kpal-ki.js sind aktuell gebaut
         run: |
           python3 tools/build.py
-          git diff --exit-code -- dist/KPAL.html
+          git diff --exit-code -- dist/KPAL.html worker/kpal-ki.js
       - name: Kein Schulcode oder Schlüssel im Repository
         run: |
           ! git grep -nI -E "ONEMIN_API_KEY\s*=\s*['\"][A-Za-z0-9]" -- ':!worker/README.md' ':!README.md'

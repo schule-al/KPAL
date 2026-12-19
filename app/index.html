@@ -500,6 +500,15 @@ body.help-on .help-target { outline: 3px dashed var(--pass); outline-offset: 2px
 .encdl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 6px 0 12px; font-size: 15px; }
 .encdl dt { color: var(--ink-2); }
 .encdl dd { margin: 0; }
+/* Stärke des Passworts */
+.pwmeter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0 2px; }
+.pwmeter i { height: 6px; border-radius: 3px; background: var(--track); }
+.pwmeter[data-stufe="0"] i:nth-child(1), .pwmeter[data-stufe="1"] i:nth-child(1) { background: var(--red); }
+.pwmeter[data-stufe="1"] i:nth-child(2) { background: var(--red); }
+.pwmeter[data-stufe="2"] i:nth-child(-n+2) { background: var(--yellow); }
+.pwmeter[data-stufe="3"] i { background: var(--green); }
+.pwinfo { margin: 0 0 6px; }
+.warnline { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--red); background: var(--bar-empty); border-radius: var(--radius-s); color: var(--ink); }
 .msg.info .tech { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-3); word-break: break-word; }
 .ki-new { font-size: 13px; white-space: nowrap; }
 .msg.ki details.rech { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }

@@ -1,5 +1,23 @@
 # Änderungen
 
+## Alpha 0.8 – 19.12.2026
+Sicherheit, nach der Durchsicht vom 18.12.2026.
+
+**Neu**
+- **Stärkere Passwörter:** mindestens 12 Zeichen. Eine Anzeige zeigt die Stärke. KPAL lehnt Passwörter ab, die den Klassennamen, das Schuljahr, einen Namen aus der Klasse, häufige Wörter oder einfache Folgen wie 123 enthalten. Gilt für neue und geänderte Passwörter der Klasse und für die Datei eines Kindes; bestehende Passwörter funktionieren weiter.
+- **Automatisch sperren:** Eine verschlüsselte Klasse sperrt sich, wenn 15 Minuten lang niemand klickt, tippt oder scrollt. Einstellbar unter Einstellungen > Sperre (5, 10, 15, 30 oder 60 Minuten).
+- **Einstellungen > KI** zeigt nach dem Schulcode, wie der KI-Zugang eingerichtet ist (Version, Begrenzung, ob der Schulcode lang genug ist), mit einem Hinweis für die KITS-Verantwortung.
+- **KI-Zugang mit GitHub veröffentlichen:** Workflow «KI-Zugang veröffentlichen» mit der Begrenzung durch Cloudflare. Kopieren ins Dashboard ist damit nicht mehr nötig.
+
+**Geändert**
+- Klassenname und Schuljahr stehen bei verschlüsselten Klassen nur noch verschlüsselt in der Datei und im Browser. Vor dem Entsperren heisst es «Gesperrte Klasse», mit Dateiname und Datum der letzten Änderung.
+- Der KI-Zugang baut den Auftrag an die KI selbst. Die App schickt nur die Nachricht, das bisherige Gespräch und die Pässe. Einen eigenen Auftrag nimmt der KI-Zugang nicht mehr an; so lässt er sich nicht als allgemeiner Chatbot benutzen. Mit einem noch nicht aktualisierten KI-Zugang funktioniert die App weiter.
+- Der KI-Zugang begrenzt Anfragen pro Anschluss schon vor der Prüfung des Schulcodes.
+- Die öffentliche Statusseite des KI-Zugangs zeigt nur noch, dass er läuft, und die Version.
+
+**Behoben**
+- Nach dem Fenster mit dem Notfallschlüssel löste Esc in späteren Fenstern einen Fehler aus.
+
 ## Alpha 0.7 – 18.12.2026
 **Neu**
 - **Notfallschlüssel:** Beim Setzen des Passworts erstellt KPAL einen Notfallschlüssel (24 Zeichen, zum Beispiel 7F3K-9QX2-M4TD-8WRA-J6PN-Q0Z1) und gibt ihn als PDF zum Ausdrucken aus. Hat man das Passwort vergessen, öffnet der Schlüssel die Klasse im Sperrbildschirm («Passwort vergessen?») oder beim Öffnen einer Klassendatei. Danach setzt man ein neues Passwort. KPAL zeigt den Schlüssel nur einmal und speichert ihn nirgends. Unter «Klasse verwalten» lässt sich ein neuer erstellen; der alte gilt dann nicht mehr.

@@ -303,7 +303,10 @@ test('Verschlüsselte Klasse: keine Namen, kein Stand im Klartext, kein Schlüss
   const txt = JSON.stringify(env);
   assert.ok(K.isEncrypted(env));
   for (const w of ['Lena', 'Muster', 'Ben', 'Z2.1-1.1-1', 'kstatus', 'Sonnenblume', code, code.replace(/-/g, '')]) assert.ok(!txt.includes(w), 'Klartext: ' + w);
-  assert.equal(env.klasse.name, '3b');
+  /* auch Klassenname und Schuljahr nur verschlüsselt */
+  assert.equal(env.klasse.name, '');
+  assert.equal(env.klasse.schuljahr, '');
+  assert.ok(!txt.includes('"3b"'));
   assert.equal(env.enc.v, 2);
   assert.equal(env.enc.kid, keys.kid);
   assert.ok(env.enc.pw.ct && env.enc.nf.ct);
@@ -449,4 +452,21 @@ test('Datei eines Kindes mit eigenem Passwort: kein Name im Klartext, falsches P
   assert.equal(e.kind.name, 'Lena Muster');
   assert.equal(e.kstatus['Z2.1-1.1-1'].s, 2);
   await assert.rejects(K.decryptKind(dec, 'falsch-123'), /Passwort stimmt nicht/);
+});
+
+test('Passwort: mindestens 12 Zeichen, nichts aus der Klasse, keine einfachen Muster', () => {
+  const ctx = ['4a', '2026/27', 'Lena Muster'];
+  assert.equal(K.PW_MIN, 12);
+  assert.equal(K.passwortStaerke('', ctx).grund, 'leer');
+  assert.equal(K.passwortStaerke('Kurz-1!', ctx).grund, 'kurz');
+  assert.equal(K.passwortStaerke('Passwort1234', ctx).ok, false);
+  assert.equal(K.passwortStaerke('aaaaaaaaaaaaaaaa', ctx).ok, false);
+  assert.equal(K.passwortStaerke('123456789012', ctx).ok, false);
+  assert.equal(K.passwortStaerke('qwertz123456', ctx).ok, false);
+  const lena = K.passwortStaerke('LenaMuster2026!', ctx);
+  assert.equal(lena.ok, false); assert.equal(lena.grund, 'kontext');
+  assert.equal(K.passwortStaerke('Klasse4a-2026/27', ctx).ok, false);
+  const gut = K.passwortStaerke('Velo-Rot-Stern-Bach', ctx);
+  assert.equal(gut.ok, true); assert.equal(gut.stufe, 3);
+  assert.equal(K.passwortStaerke('korrekt Pferd Batterie Heftklammer', ctx).ok, true);
 });

@@ -13,6 +13,9 @@ async def warte(pg, js, ms=20000):
         await pg.wait_for_timeout(100)
     raise AssertionError('Zeitüberschreitung: ' + js)
 
+def vt(f):
+    return '\n'.join(m['rolle'] + ': ' + m['text'] for m in f.get('verlauf', []))
+
 async def main():
     fehler, fragen = [], []
     cors = {'Access-Control-Allow-Origin': 'null', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Content-Type': 'application/json'}
@@ -60,7 +63,7 @@ async def main():
 
         f1 = await senden(pg, 'Wir haben mit Book Creator gearbeitet.')
         log = await pg.inner_text('#kiLog')
-        pruefe('1. Frage ohne Verlauf', '## Bisheriger Dialog' not in f1['user'] and f1['recherche'] == [] and f1['nachricht'] == 'Wir haben mit Book Creator gearbeitet.')
+        pruefe('1. Frage ohne Verlauf', f1['verlauf'] == [] and f1['recherche'] == [] and f1['nachricht'] == 'Wir haben mit Book Creator gearbeitet.' and 'system' not in f1)
         pruefe('Rückfrage angezeigt', 'Rückfrage: Was haben die Kinder mit Book Creator genau gemacht?' in log and 'Keine Kompetenz passt' not in log)
         pruefe('Recherche angezeigt', 'Kurz nachgeschlagen: Book Creator' in log)
         pruefe('Feld lädt zur Antwort ein', 'Antwort auf die Rückfrage' in (await pg.get_attribute('#kiText', 'placeholder')))
@@ -68,15 +71,15 @@ async def main():
         await pg.screenshot(path='shots/96-rueckfrage.png')
 
         f2 = await senden(pg, 'Sie haben ein E-Book mit Fotos und eigenem Text gestaltet.')
-        u = f2['user']
-        pruefe('2. Frage mit Verlauf', '## Bisheriger Dialog' in u and u.index('Book Creator gearbeitet') < u.index('Rückfrage: Was haben') < u.index('## Neue Nachricht der Lehrperson') < u.index('E-Book mit Fotos'))
+        u = vt(f2)
+        pruefe('2. Frage mit Verlauf', u.index('Lehrperson: Wir haben mit Book Creator gearbeitet') < u.index('KI: Rückfrage: Was haben') and 'E-Book mit Fotos' in f2['nachricht'] and 'E-Book mit Fotos' not in u)
         pruefe('Recherche wird mitgeschickt', [r['name'] for r in f2['recherche']] == ['Book Creator'])
         pruefe('Vorschläge nach der Antwort', await pg.locator('#kiLog .sugcard').count() == 2)
         await pg.click('#kiLog [data-sug-set="Z2.1-3.1-1"][data-s="1"]')
         await pg.click('#kiLog [data-sug-no="Z2.1-3.2-1"]')
 
         f3 = await senden(pg, 'Was passt noch?')
-        pruefe('Übernommen und verworfen stehen im Verlauf', 'Z2.1-3.1-1 (übernommen)' in f3['user'] and 'Z2.1-3.2-1 (passt nicht)' in f3['user'])
+        pruefe('Übernommen und verworfen stehen im Verlauf', 'Z2.1-3.1-1 (übernommen)' in vt(f3) and 'Z2.1-3.2-1 (passt nicht)' in vt(f3))
         pruefe('Ergänzung angezeigt', await pg.locator('#kiLog .sugcard').count() == 3)
 
         await senden(pg, 'Schreib mir ein Gedicht über den Winter.')
@@ -86,7 +89,7 @@ async def main():
         await pg.click('#kiNew'); await pg.wait_for_timeout(200)
         pruefe('Neues Gespräch leert den Verlauf', await pg.locator('#kiLog .msg').count() == 0 and not await pg.is_visible('#kiNew'))
         f5 = await senden(pg, 'Wir haben Fotos sortiert.')
-        pruefe('Nach Neues Gespräch kein Verlauf, keine Recherche', '## Bisheriger Dialog' not in f5['user'] and f5['recherche'] == [])
+        pruefe('Nach Neues Gespräch kein Verlauf, keine Recherche', f5['verlauf'] == [] and f5['recherche'] == [])
 
         # Name im bisherigen Gespräch: Kind heisst wie ein Wort aus einer früheren Nachricht
         await senden(pg, 'Wir haben mit Book Creator gearbeitet.')

@@ -33,6 +33,11 @@ async def notfall_ok(pg):
         if await pg.evaluate("!document.getElementById('dlg').open"): return
         await pg.wait_for_timeout(200)
 
+def katalog_ids(pid):
+    daten = json.load(open(__import__('pathlib').Path(__file__).resolve().parents[1] / 'data' / 'passes.json', encoding='utf-8'))
+    p = next(x for x in (daten['passes'] if isinstance(daten, dict) else daten) if x['id'] == pid)
+    return [it['id'] for sec in p['sections'] if sec.get('kind') != 'extra' for sub in sec.get('subs', []) for it in sub['items']]
+
 async def main():
     reqs, errors, csp, fragen = [], [], [], []
     state = {'code': CODE, 'mode': 'ok', 'pruefen': 0}
@@ -54,7 +59,7 @@ async def main():
             await out(502, {'fehler': 'ki', 'kiStatus': 500}); return
         if state['mode'] == 'quatsch':
             await out(200, {'text': 'Gerne! Hier ein paar Ideen für deinen Unterricht ...', 'credits': {'limit': 500000, 'used': 130000}}); return
-        ids = re.findall(r'^- (Z2\.1-[\d.]+-\d+):', body.get('system', ''), re.M)
+        ids = katalog_ids(body.get('paesse', ['z21'])[0])
         text = 'KPAL-ANTWORT\n' + ids[2] + ' | Die Kinder haben selbst fotografiert.\n' + ids[5] + ' | Sie haben die Bilder am Gerät angeschaut.\nZ9.9-9.9-9 | erfunden\nHINWEIS: Zwei Kompetenzen passen gut.\nKPAL-ENDE'
         await out(200, {'text': text, 'credits': {'limit': 500000, 'used': 120000}})
 
@@ -91,7 +96,8 @@ async def main():
         print('Guthaben-Balken:', await pg.inner_text('#kiCredit'))
         f = fragen[0]
         print('Anfrage enthält: Code', f.get('code') == CODE, '| Gerät', bool(re.fullmatch(r'[a-f0-9]{24}', f.get('geraet', ''))),
-              '| Namen:', [n for n in NAMES if n in json.dumps(f, ensure_ascii=False)] or 'keine', '| Klassenname «3b» im Text:', '3b' in f['system'] + f['user'])
+              '| Namen:', [n for n in NAMES if n in json.dumps(f, ensure_ascii=False)] or 'keine', '| Klassenname «3b» im Text:', '3b' in f['nachricht'] + json.dumps(f.get('verlauf', [])),
+              '| ohne eigenen Auftrag:', 'system' not in f and 'user' not in f, '| Pässe:', f.get('paesse'))
         await pg.screenshot(path='shots/91-ki-antwort.png')
 
         # 2. Zweite Frage geht, dritte innert einer Minute nicht

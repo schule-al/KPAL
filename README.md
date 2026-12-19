@@ -9,14 +9,16 @@ Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarte
 ## Daten und Sicherheit
 
 - Alles bleibt im Browser und in der Klassendatei (`.kpal`, zum Beispiel in OneDrive). GitHub liefert nur die leere App aus.
-- Sobald Kinder erfasst sind, ist die Klasse verschlüsselt (Web Crypto: PBKDF2-SHA256 mit 600 000 Durchgängen, AES-GCM 256). Vergisst man das Passwort, öffnet der Notfallschlüssel die Klasse (24 Zeichen, KPAL erstellt ihn als PDF zum Ausdrucken). Ohne Passwort und ohne Notfallschlüssel lässt sich die Klasse nicht öffnen. Eine freiwillige Merkhilfe zum Passwort steht unverschlüsselt in der Datei.
+- Sobald Kinder erfasst sind, ist die Klasse verschlüsselt (Web Crypto: PBKDF2-SHA256 mit 600 000 Durchgängen, AES-GCM 256). Vergisst man das Passwort, öffnet der Notfallschlüssel die Klasse (24 Zeichen, KPAL erstellt ihn als PDF zum Ausdrucken). Ohne Passwort und ohne Notfallschlüssel lässt sich die Klasse nicht öffnen. Eine freiwillige Merkhilfe zum Passwort steht unverschlüsselt in der Datei. Klassenname und Schuljahr stehen nur verschlüsselt drin; unverschlüsselt bleiben nur die Kennung der Klasse und die Daten «erstellt» und «geändert» (für den Abgleich).
+- Passwörter brauchen mindestens 12 Zeichen; KPAL zeigt die Stärke an und lehnt Passwörter ab, die den Klassennamen, das Schuljahr, Namen aus der Klasse, häufige Wörter oder einfache Folgen enthalten.
+- Eine offene, verschlüsselte Klasse sperrt sich nach 15 Minuten ohne Eingabe von selbst (einstellbar 5 bis 60 Minuten).
 - Die Seite hat eine strenge Content-Security-Policy: Sie darf nur mit dem KI-Zugang der Schule (Adresse in `ki.json`) Verbindung aufnehmen.
 - Namen von Kindern gehen nie an eine KI. KPAL prüft jeden Text vor dem Senden, Kopieren oder Speichern als Auftrag.
 - Der **Schulcode** für die KI steht nirgends auf GitHub. Lehrpersonen geben ihn einmal ein; KPAL speichert ihn nur verschlüsselt in der Klassendatei (bei einer Klasse ohne Passwort nur, solange die App offen ist). Heruntergeladene Kopien enthalten ihn nicht.
 
 ## KI-Zugang der Schule
 
-`worker/kpal-ki.js` ist ein kleiner Cloudflare Worker zwischen der App und 1min.ai (Modell `claude-sonnet-5-5`). Er prüft den Schulcode, lässt nur die Schul-Webseite (und die heruntergeladene Datei) zu, begrenzt auf 2 Fragen pro Minute und Gerät und speichert nichts. Der 1min.ai-Schlüssel und der Schulcode liegen nur in Cloudflare als Secrets. Einrichtung: [worker/README.md](worker/README.md).
+`worker/kpal-ki.js` ist ein kleiner Cloudflare Worker zwischen der App und 1min.ai (Modell `claude-sonnet-5-5`), gebaut aus `worker/quelle.js` mit denselben Regeln und Kompetenzen wie die App. Er baut den Auftrag an die KI selbst (die App schickt nur Nachricht, Gespräch und Pässe), begrenzt Anfragen schon vor der Prüfung des Schulcodes, lässt nur die Schul-Webseite (und die heruntergeladene Datei) zu, erlaubt 2 Fragen pro Minute und Gerät und speichert nichts. Veröffentlicht wird er am besten mit dem Workflow «KI-Zugang veröffentlichen» (mit der Begrenzung durch Cloudflare). Der 1min.ai-Schlüssel und der Schulcode liegen nur in Cloudflare als Secrets. Einrichtung: [worker/README.md](worker/README.md).
 
 ## Aufbau
 
@@ -42,7 +44,7 @@ Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarte
 python3 tools/extract.py        # nur wenn sich die Seiten in src/ geändert haben
 python3 tools/check_text.py     # jeder Text und jeder Link der Quelle ist drin
 python3 tools/build.py          # baut dist/KPAL.html
-node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs
+node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs tests/pdf.test.js
 python3 tools/ui_test.py        # ... bis ui_test7.py, Browser-Tests (Playwright, Chrome)
 ```
 

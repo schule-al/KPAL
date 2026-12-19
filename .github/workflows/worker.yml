@@ -1,0 +1,35 @@
+# KI-Zugang der Schule (Cloudflare Worker) veröffentlichen, mit der Begrenzung durch Cloudflare.
+# Nur von Hand: GitHub > Actions > «KI-Zugang veröffentlichen» > Run workflow.
+# Braucht zwei Secrets im Repository (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   Token mit der Vorlage «Edit Cloudflare Workers»
+#   CLOUDFLARE_ACCOUNT_ID  Konto-ID aus dem Cloudflare-Dashboard
+# Der 1min.ai-Schlüssel und der Schulcode bleiben in Cloudflare und werden dabei nicht verändert.
+name: KI-Zugang veröffentlichen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker
+  cancel-in-progress: false
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Worker testen
+        run: node --test tests/worker.test.mjs tests/ki.test.js
+      - name: Gebaute Datei ist aktuell
+        run: |
+          node tools/build_worker.mjs
+          git diff --exit-code -- worker/kpal-ki.js
+      - name: Bei Cloudflare veröffentlichen
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

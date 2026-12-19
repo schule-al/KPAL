@@ -116,12 +116,19 @@
     return '## Recherche zu genannten Programmen\n\n' + list.map(function (r) { return '- ' + r.name + ': ' + r.text; }).join('\n');
   }
 
+  /* Systemauftrag und Nachricht: dieselben Bausteine nutzt der KI-Zugang der Schule (worker/quelle.js) */
+  function passName(p) { return p.label + ', ' + p.code; }
+  function systemText(passNames, liste) { return rules(passNames) + '\n\n## Kompetenzen\n\n' + liste; }
+  function userText(text, verlauf) {
+    const dialog = dialogText(verlauf);
+    return (dialog ? dialog + '\n\n' : '') + '## Neue Nachricht der Lehrperson\n\n' + quote(text);
+  }
+
   function buildAuftrag(opts) {
     const passes = opts.passes;
-    const passNames = passes.map(function (p) { return p.label + ', ' + p.code; }).join('; ');
-    const system = rules(passNames) + '\n\n## Kompetenzen\n\n' + competenceList(passes);
-    const dialog = dialogText(opts.verlauf);
-    const user = (dialog ? dialog + '\n\n' : '') + '## Neue Nachricht der Lehrperson\n\n' + quote(opts.text);
+    const passNames = passes.map(passName).join('; ');
+    const system = systemText(passNames, competenceList(passes));
+    const user = userText(opts.text, opts.verlauf);
     const rech = rechercheText(opts.recherche);
     const head = [
       '# KPAL-Auftrag für eine KI',
@@ -177,7 +184,8 @@
     return { items: items, unknown: unknown, hinweis: hinweis, frage: frage, keine: keine && !items.length, format: format };
   }
 
-  const api = { buildAuftrag: buildAuftrag, parseAntwort: parseAntwort, rechercheText: rechercheText, tipText: tipText, OFFTOPIC: OFFTOPIC };
+  const api = { buildAuftrag: buildAuftrag, parseAntwort: parseAntwort, rechercheText: rechercheText, tipText: tipText, OFFTOPIC: OFFTOPIC,
+    competenceList: competenceList, passName: passName, systemText: systemText, userText: userText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KPALKI = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -482,9 +482,10 @@
       keys.key, new TextEncoder().encode(JSON.stringify(data))));
     const enc = { v: 2, kid: keys.kid, iv: b64(iv), ct: b64(ct), pw: keys.pw };
     if (keys.nf) enc.nf = keys.nf;
+    /* Klassenname und Schuljahr stehen nur verschlüsselt drin; die Daten (erstellt, geändert) braucht der Abgleich */
     const env = {
       format: FORMAT, version: VERSION, id: data.id,
-      klasse: { name: data.klasse.name, schuljahr: data.klasse.schuljahr || '' },
+      klasse: { name: '', schuljahr: '' },
       created: data.created, updated: data.updated, enc: enc
     };
     if (keys.merkhilfe) env.merkhilfe = keys.merkhilfe;
@@ -565,7 +566,58 @@
     return validate(j['kpal.json']);
   }
 
+  /* ---------- Stärke eines Passworts (grobe Schätzung, ohne fremde Bibliothek) ----------
+     Mindestens 12 Zeichen. Bekannte Wörter (Klassenname, Schuljahr, Namen, häufige Wörter),
+     Wiederholungen und Folgen (abc, 123, qwertz) zählen fast nichts. */
+  const PW_MIN = 12, PW_BITS_OK = 40, PW_BITS_STARK = 60;
+  const PW_HAEUFIG = ['passwort', 'password', 'kennwort', 'hallo', 'schule', 'schulhaus', 'klasse', 'lehrer', 'lehrerin', 'lehrperson',
+    'kpal', 'kits', 'pass', 'zuerich', 'zurich', 'zürich', 'schweiz', 'altstetten', 'altstetterstrasse', 'sommer', 'winter', 'herbst',
+    'fruehling', 'frühling', 'sonne', 'katze', 'hund', 'fussball', 'admin', 'test', 'geheim', 'qwertz', 'qwerty', 'asdf', 'willkommen',
+    'januar', 'februar', 'maerz', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+  const PW_FOLGEN = ['abcdefghijklmnopqrstuvwxyz', '01234567890', 'qwertzuiopü', 'asdfghjklöä', 'yxcvbnm', 'qwertyuiop', 'zxcvbnm'];
+  function passwortStaerke(pw, kontext) {
+    pw = String(pw || '');
+    const r = { ok: false, stufe: 0, bits: 0, grund: '' };
+    if (!pw) { r.grund = 'leer'; return r; }
+    let rest = pw.toLowerCase(), woerter = 0;
+    const gefunden = [];
+    const liste = (kontext || []).map(function (w) { return String(w || '').toLowerCase().trim(); })
+      .reduce(function (a, w) { return a.concat([w], w.split(/[\s\/,.\-_]+/)); }, [])
+      .filter(function (w) { return w.length >= 2; })
+      .concat(PW_HAEUFIG)
+      .sort(function (a, b) { return b.length - a.length; });
+    liste.forEach(function (w) {
+      if (rest.indexOf(w) < 0) return;
+      rest = rest.split(w).join('\u0001');
+      woerter++;
+      if ((kontext || []).some(function (k) { return String(k || '').toLowerCase().indexOf(w) >= 0; })) gefunden.push(w);
+    });
+    /* Wiederholungen (aaaa, 1212) und Folgen (abcd, 4321, qwertz) */
+    rest = rest.replace(/(.+?)\1+/g, '$1');
+    PW_FOLGEN.forEach(function (f) {
+      const rf = f.split('').reverse().join('');
+      for (let n = f.length; n >= 3; n--) {
+        for (let i = 0; i + n <= f.length; i++) {
+          [f.slice(i, i + n), rf.slice(i, i + n)].forEach(function (t) { if (rest.indexOf(t) >= 0) rest = rest.split(t).join(t[0]); });
+        }
+      }
+    });
+    rest = rest.replace(/\u0001/g, '');
+    let set = 0;
+    if (/[a-z]/.test(pw)) set += 26;
+    if (/[A-Z]/.test(pw)) set += 26;
+    if (/[0-9]/.test(pw)) set += 10;
+    if (/[^A-Za-z0-9]/.test(pw)) set += 33;
+    r.bits = Math.round(Array.from(rest).length * Math.log2(Math.max(set, 10)) + woerter * 5);
+    if (Array.from(pw).length < PW_MIN) { r.grund = 'kurz'; r.stufe = r.bits >= PW_BITS_OK ? 1 : 0; return r; }
+    if (r.bits < PW_BITS_OK) { r.grund = gefunden.length ? 'kontext' : 'einfach'; r.stufe = 1; return r; }
+    r.ok = true;
+    r.stufe = r.bits >= PW_BITS_STARK ? 3 : 2;
+    return r;
+  }
+
   const api = {
+    PW_MIN, passwortStaerke,
     NEUTRAL, OFFEN, BEARBEITET, GEFESTIGT, nextStatus, newClass, getStatus, setStatus,
     mergeNewest, mergeHigher, progress, crc32, zipStore, unzip, encodeKpal, decodeKpal, validate,
     activeKinder, addKinder, renameKind, removeKind, getKindStatus, setKindStatus, setKindStatusMany,

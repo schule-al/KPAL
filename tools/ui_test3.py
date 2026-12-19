@@ -2,7 +2,7 @@ import asyncio, re
 from playwright.async_api import async_playwright
 URL = (__import__('pathlib').Path(__file__).resolve().parents[1] / 'dist' / 'KPAL.html').as_uri()
 
-async def set_pw(pg, pw='Klasse-Test-2026'):
+async def set_pw(pg, pw='Gelbe-Tasse-Ostwind-9'):
     await pg.wait_for_selector('#sp-1')
     await pg.fill('#sp-1', pw); await pg.fill('#sp-2', pw)
     if await pg.locator('#sp-ok').count(): await pg.check('#sp-ok')

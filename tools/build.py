@@ -55,3 +55,7 @@ html = html.replace('<!--__CSP__-->', '<meta http-equiv="Content-Security-Policy
 os.makedirs('dist', exist_ok=True)
 open('dist/KPAL.html', 'w', encoding='utf-8').write(html)
 print('dist/KPAL.html', len(html.encode('utf-8')) // 1024, 'KB', '| KI:', KI_ORIGIN or 'keine')
+
+# Der KI-Zugang (Cloudflare Worker) nutzt dieselben Regeln und Kompetenzen: mitbauen
+import subprocess
+subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_worker.mjs')], check=True)
