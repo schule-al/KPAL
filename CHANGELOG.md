@@ -1,5 +1,27 @@
 # Änderungen
 
+## Alpha 0.9 – 19.12.2026
+Bedienung, nach dem Vorschlag vom 19.12.2026.
+
+**Neu**
+- **Raster der Klasse:** Oben rechts schaltet «Liste | Raster» um. Im Raster stehen die Kinder als Spalten und die Kompetenzen als Zeilen. Ein Klick in ein Feld schaltet den Stand des Kindes weiter, ein Klick auf einen Namen öffnet seinen Pass. Kopfzeile und Kompetenzen bleiben beim Scrollen stehen.
+- **Tastatur:** In der Liste wählen die Pfeiltasten hoch und runter eine Kompetenz, 0 bis 3 setzen den Stand (0 leer, 1 Kreuz, 2 Welle, 3 Haken). Bei den Kindern wechseln die Pfeiltasten links und rechts von Kind zu Kind. Im Raster gehen die Pfeiltasten in alle Richtungen.
+- **Notizen zu jeder Kompetenz:** Mit «Notiz» hält man fest, was die Klasse gemacht hat. Übernimmt man einen Vorschlag der KI, wird die Beschreibung als Notiz gespeichert. Notizen stehen im Ausdruck, sind verschlüsselt wie der Rest der Klasse, werden beim Zusammenführen vereint und gehen nie an die KI. Die Suche findet auch Notizen.
+- **Alle Kinder drucken:** Das Druckersymbol bietet an: diese Ansicht, alle Kinder (eine Übersichtsseite und eine Seite pro Kind) oder das Raster (quer).
+- **Erste Schritte:** Drei kurze Hinweise über einer neuen Klasse. «Verstanden, ausblenden» blendet sie aus, im Menü «Erste Schritte zeigen» wieder ein.
+- **Kind-Ansicht:** Ein Band zeigt, wessen Pass offen ist, mit «Voriges Kind», «Nächstes Kind» und «Zurück zur Klasse».
+- **KI-Beispiele:** Im leeren KI-Fenster stehen vier Beispiele zum Antippen.
+
+**Geändert**
+- Bei den Kindern hat jedes Kind einen einzigen, grösseren Knopf mit seinem Stand. Ein Klick schaltet weiter: leer, Kreuz, Welle, Haken. Danach erscheint unten «Rückgängig», wie schon bei der ganzen Klasse.
+- Übersicht links: kleine Balken statt «0/7». Das Kapitel, in dem man gerade ist, ist hervorgehoben.
+- Fortschritt, Filter und Suche bleiben beim Scrollen oben stehen.
+- Auf breiten Bildschirmen tragen die Knöpfe einer Kompetenz ihre Namen (Kinder, Notiz, Tipps), und das KI-Fenster steht neben dem Pass statt darüber.
+- Ein Klick auf den Speicherstand oben rechts erklärt, wo die Klasse liegt und was zu tun ist.
+- Neue Klasse in Firefox, Safari und anderen Browsern: KPAL erinnert gleich daran, eine erste Kopie herunterzuladen. In Edge und Chrome wählt man die Klassendatei wie bisher beim Anlegen.
+- «Klasse verwalten» aufgeräumt: Kinder zuerst (alphabetisch, Exportieren und Entfernen im Menü beim Kind), Klassenname und Schuljahr speichern sich selbst, Seltenes steht unter «Weitere Möglichkeiten».
+- «Ohne Schulcode: mit einer eigenen KI» ist im KI-Fenster zugeklappt.
+
 ## Alpha 0.8 – 19.12.2026
 Sicherheit, nach der Durchsicht vom 18.12.2026.
 

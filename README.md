@@ -14,6 +14,7 @@ Eine App für Lehrpersonen: Die fünf KITS-Pässe der Stadt Zürich (Kindergarte
 - Eine offene, verschlüsselte Klasse sperrt sich nach 15 Minuten ohne Eingabe von selbst (einstellbar 5 bis 60 Minuten).
 - Die Seite hat eine strenge Content-Security-Policy: Sie darf nur mit dem KI-Zugang der Schule (Adresse in `ki.json`) Verbindung aufnehmen.
 - Namen von Kindern gehen nie an eine KI. KPAL prüft jeden Text vor dem Senden, Kopieren oder Speichern als Auftrag.
+- Notizen zu den Kompetenzen gehören zur Klasse: Sie sind verschlüsselt wie der Stand, gehen nie an die KI und nicht in die Datei eines einzelnen Kindes.
 - Der **Schulcode** für die KI steht nirgends auf GitHub. Lehrpersonen geben ihn einmal ein; KPAL speichert ihn nur verschlüsselt in der Klassendatei (bei einer Klasse ohne Passwort nur, solange die App offen ist). Heruntergeladene Kopien enthalten ihn nicht.
 
 ## KI-Zugang der Schule
@@ -45,7 +46,7 @@ python3 tools/extract.py        # nur wenn sich die Seiten in src/ geändert hab
 python3 tools/check_text.py     # jeder Text und jeder Link der Quelle ist drin
 python3 tools/build.py          # baut dist/KPAL.html
 node --test tests/core.test.js tests/ki.test.js tests/worker.test.mjs tests/pdf.test.js
-python3 tools/ui_test.py        # ... bis ui_test7.py, Browser-Tests (Playwright, Chrome)
+python3 tools/ui_test.py        # ... bis ui_test13.py, Browser-Tests (Playwright, Chrome)
 ```
 
 Neue Version: Eintrag in `CHANGELOG.md`, bauen, alle Tests, dann `dist/KPAL.html` und `CHANGELOG.md` auch in den Ordner `KPAL/` des Repositorys `schule-al/schule-al.github.io` kopieren (dort wird die App ausgeliefert).

@@ -1,4 +1,4 @@
-"""Bildschirmfoto für die Infoseite und die Kachel der Webseite, mit den Bereichen für die sechs Markierungen.
+"""Bildschirmfoto für die Infoseite und die Kachel der Webseite, mit den Bereichen für die Markierungen.
 Demo-Klasse mit erfundenen Vornamen, ein paar Markierungen, ein Tipp offen.
 Ergebnis: shots/info-pass.png (1600 x 900, doppelt aufgelöst) und shots/info-bereiche.json (Bereiche in Prozent)."""
 import asyncio, json
@@ -12,7 +12,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         ctx = await b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2)
-        await ctx.add_init_script("delete window.showSaveFilePicker; delete window.showOpenFilePicker;")
+        await ctx.add_init_script("delete window.showSaveFilePicker; delete window.showOpenFilePicker; localStorage.setItem('kpal.ersteSchritte', JSON.stringify('weg'));")
         pg = await ctx.new_page()
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.click('.actions [data-act="new"]'); await pg.fill('#nk-name', '4a'); await pg.select_option('#nk-pass', 'z21')
@@ -30,6 +30,7 @@ async def main():
         await pg.click('[data-kall="Z2.1-1.1-1"][data-s="2"]')
         await pg.wait_for_timeout(200)
         await pg.click('.person[data-open="Z2.1-1.1-1"]')
+        await pg.click('.notebtn[data-note="Z2.1-1.1-2"]'); await pg.fill('#note-Z2\\.1-1\\.1-2', 'Am Tablet Lautstärke und Helligkeit eingestellt.'); await pg.click('[data-nsave="Z2.1-1.1-2"]')
         await pg.click('.plus[data-tip="Z2.1-1.1-3"]')
         await pg.wait_for_timeout(300)
         # Stand so zeigen, wie er mit verbundener Klassendatei aussieht (gleiches Markup wie die App)
@@ -58,6 +59,8 @@ async def main():
             'pass': await box('#passcur'),
             'stempel': await box('.k[data-id="Z2.1-1.1-1"] .stamp, .k[data-id="Z2.1-1.1-2"] .stamp, .k[data-id="Z2.1-1.1-3"] .stamp'),
             'tipps': await box('.k[data-id="Z2.1-1.1-3"] .plus, .k[data-id="Z2.1-1.1-3"] .tip'),
+            'notiz': await box('.k[data-id="Z2.1-1.1-2"] .notebtn, .k[data-id="Z2.1-1.1-2"] .notes'),
+            'raster': await box('.modesw'),
             'kinder': await box('.toc-kd'),
             'ki': await box('#fab'),
             'speichern': await box('.savebox, #diskBtn, #printBtn'),

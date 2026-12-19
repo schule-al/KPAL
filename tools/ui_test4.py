@@ -37,8 +37,8 @@ async def main():
         # Raster: Alle-Knöpfe in Reihenfolge offen, bearbeitet, gefestigt
         await pg.click('.person[data-open="Z2.1-1.1-1"]')
         print('Alle-Knöpfe:', await pg.locator('#kg-Z2\\.1-1\\.1-1 .kg-all button').all_inner_texts())
-        await pg.click('#kg-Z2\\.1-1\\.1-1 .kr:has-text("Lena") .sg.s2')
-        await pg.click('#kg-Z2\\.1-1\\.1-1 .kr:has-text("Ben") .sg.s1')
+        await pg.focus('#kg-Z2\\.1-1\\.1-1 .kr:has-text("Lena")'); await pg.keyboard.press('3')
+        await pg.focus('#kg-Z2\\.1-1\\.1-1 .kr:has-text("Ben")'); await pg.keyboard.press('2')
         await pg.screenshot(path='shots/40-raster-alle.png', clip={'x': 380, 'y': 360, 'width': 900, 'height': 300})
         # Einstellungen -> Klasse verwalten
         await pg.click('#klasseBtn'); await pg.wait_for_timeout(300)
@@ -50,7 +50,7 @@ async def main():
         print('Kinder:', [await x.input_value() for x in await pg.locator('.kidrows input').all()])
         await pg.screenshot(path='shots/42-klasse-verwalten.png', full_page=True)
         # Kind exportieren mit Warnung
-        await pg.click('.kidrows li:has(input[value="Lena Muster"]) [data-kexp]'); await pg.wait_for_timeout(150)
+        await pg.click('.kidrows li:has(input[value="Lena Muster"]) .kmenu summary'); await pg.click('.kidrows li:has(input[value="Lena Muster"]) [data-kexp]'); await pg.wait_for_timeout(150)
         print('Warnung:', await pg.inner_text('.dlg h2'), '| Knopf gesperrt:', await pg.is_disabled('#kxGo'))
         await pg.screenshot(path='shots/43-warnung-export.png')
         await pg.fill('#kx-1', 'Weitergabe-42'); await pg.fill('#kx-2', 'Weitergabe-42'); await pg.check('#kxOk')
@@ -66,7 +66,7 @@ async def main():
             await pg.click('#ccOk')
         print('Klassenkopie:', (await dl2.value).suggested_filename)
         # Zweite Klasse, Kind übernehmen
-        await pg.click('.manage [data-act="new"]'); await pg.fill('#nk-name', '4a'); await pg.select_option('#nk-pass', 'z22'); await pg.fill('#nk-kids', 'Sara')
+        await pg.click('.manage .more > summary'); await pg.click('.manage [data-act="new"]'); await pg.fill('#nk-name', '4a'); await pg.select_option('#nk-pass', 'z22'); await pg.fill('#nk-kids', 'Sara')
         await pg.click('#nk-ok'); await set_pw(pg); await pg.wait_for_timeout(300)
         print('Nach Anlegen auf Seite:', await pg.inner_text('.manage h1'), await pg.inner_text('#mc-h'))
         async with pg.expect_file_chooser() as fc:
@@ -93,6 +93,7 @@ async def main():
         await (await fc2.value).set_files('/tmp/klasse.kpal'); await pg.wait_for_timeout(300)
         print('Falsche Datei:', await pg.inner_text('#toast'))
         # Entfernen mit zwei Klicks
+        await pg.click('.kidrows li:has(input[value="Sara"]) .kmenu summary')
         btn = pg.locator('.kidrows li:has(input[value="Sara"]) [data-kdel]')
         await btn.click(); print('Erster Klick:', await btn.inner_text()); await btn.click(); await pg.wait_for_timeout(200)
         print('Nach Entfernen:', [await x.input_value() for x in await pg.locator('.kidrows input').all()])

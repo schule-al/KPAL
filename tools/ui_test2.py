@@ -34,12 +34,12 @@ async def main():
         print('Senden fragt nach Schulcode:', await pg.inner_text('.dlg h2'))
         await pg.click('.dlg button[value="cancel"]'); await pg.wait_for_timeout(200)
         async with pg.expect_download() as dl:
-            await pg.click('#kiMd'); await pg.click('#pvOk')
+            await pg.evaluate("document.getElementById('kiOhne').open = true"); await pg.click('#kiMd'); await pg.click('#pvOk')
         d = await dl.value; await d.save_as('/tmp/auftrag.md'); print('MD:', d.suggested_filename)
         md = open('/tmp/auftrag.md', encoding='utf-8').read()
         print('MD enthält Beschreibung:', 'Fotos gemacht' in md, '| Nur 3./4.:', 'Z2.1-1.1-1:' in md and 'Z1.1-1.1-1:' not in md)
         antwort = 'Hier ist meine Antwort:\nKPAL-ANTWORT\nZ2.1-3.2-1 | Die Kinder haben fotografiert.\nZ2.1-1.1-4 | Geräte benutzt.\nZ2.2-3.2-1 | Bildbearbeitung als Ausblick.\nZ2.1-9.9-9 | erfunden\nHINWEIS: Zum Sortieren passt auch Informatik.\nKPAL-ENDE'
-        await pg.fill('#kiAnswer', antwort); await pg.click('#kiParse'); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.getElementById('kiOhne').open = true"); await pg.fill('#kiAnswer', antwort); await pg.click('#kiParse'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/15-vorschlaege.png')
         print('Zeilen mit Vorschlag:', await pg.locator('.k.sug').count())
         await pg.click('.sugcard [data-sug-set="Z2.1-3.2-1"][data-s="1"]'); await pg.wait_for_timeout(200)

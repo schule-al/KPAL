@@ -26,6 +26,10 @@
   const PRINTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.2 11.8h.01"/></svg>';
   const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const DISK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11.3l4.2 4.2V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h8v-5"/><path d="M7 20.5v-6.5h10v6.5"/></svg>';
+  const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  const GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>';
+  const LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>';
+  const CHEV_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const WAND = '<svg class="wand" viewBox="0 0 24 24" aria-hidden="true"><path class="stick" d="M3.8 20.2 13 11"/><path class="star" d="M16.3 3.2l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1z"/><path class="star" d="M20.6 12.4l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/><path class="star" d="M9.4 2.6l.45 1.15 1.15.45-1.15.45-.45 1.15-.45-1.15-1.15-.45 1.15-.45z"/></svg>';
 
   /* Index aller Kompetenzen */
@@ -52,7 +56,7 @@
     handle: null, file: 'none', fileName: '', fileSaved: null, fileMod: 0, fileErr: '',
     filter: 'alle', query: '', open: new Set(), allOpen: false,
     tocClosed: false, sug: new Map(), sugState: {}, chat: [], kiOpen: false,
-    kind: null, grid: new Set(), headOpen: false,
+    kind: null, grid: new Set(), headOpen: false, mode: 'liste', noteEdit: null, printing: false,
     key: null, keys: null, locked: null, lsChain: Promise.resolve(),
     undo: null, saveTimer: null, saving: Promise.resolve(),
     kiCode: null, kiBusy: false, kiStart: 0, kiUntil: 0, kiTimer: null, kiShown: -1, kiLast: null, kiRecherche: []
@@ -862,40 +866,59 @@
   }
 
   /* ---------- Markieren ---------- */
+  /* Zeile neu zeichnen: in der Liste die Zeile, im Raster die Zeile der Tabelle */
+  function refreshItem(id, pressed) {
+    if (S.mode === 'raster' && S.view === 'pass' && !S.kind) updateRasterRow(id);
+    else replaceRow(id, pressed);
+  }
   function cycle(id) {
+    if (!S.data) return;
+    setTo(id, K.nextStatus(statusOf(id)), true);
+  }
+  /* Stand der Klasse (oder des Kindes in der Kind-Ansicht) setzen, mit Rückgängig */
+  function setTo(id, s, pressed) {
     if (!S.data) return;
     const kid = curKid();
     const prev = statusOf(id);
-    const s = K.nextStatus(prev);
+    if (prev === s) return;
     setStatusOf(id, s);
     const undo = { id: id, prev: prev, kind: S.kind };
     persist();
     if (!kid && s > 0 && S.sug.has(id)) { S.sug.delete(id); S.sugState[id] = 'applied'; renderKILog(); }
-    replaceRow(id, true);
+    refreshItem(id, pressed);
     updateProgress();
     const it = ITEMS[id].item;
     toast((kid ? kid.name + ', ' : '') + 'Kompetenz ' + it.nr + ': ' + WORD[s] + '.', 'Rückgängig', function () {
       S.data = undo.kind ? K.setKindStatus(S.data, undo.kind, undo.id, undo.prev, nowIso()) : K.setStatus(S.data, undo.id, undo.prev, nowIso());
-      persist(); replaceRow(undo.id); updateProgress();
+      persist(); refreshItem(undo.id); updateProgress();
       hideToast();
     });
   }
 
+  /* Stand eines Kindes setzen (Liste der Kinder in der Zeile, Raster), mit Rückgängig */
   function setKid(kidId, id, s) {
+    const prev = K.getKindStatus(S.data, kidId, id);
+    if (prev === s) return;
     S.data = K.setKindStatus(S.data, kidId, id, s, nowIso());
-    persist(); replaceRow(id); updateProgress();
+    persist(); refreshItem(id); updateProgress();
+    const k = kids().find(function (x) { return x.id === kidId; });
+    toast((k ? k.name + ', ' : '') + ITEMS[id].item.nr + ': ' + WORD[s] + '.', 'Rückgängig', function () {
+      S.data = K.setKindStatus(S.data, kidId, id, prev, nowIso());
+      persist(); refreshItem(id); updateProgress(); hideToast();
+    });
   }
+  function cycleKid(kidId, id) { setKid(kidId, id, K.nextStatus(K.getKindStatus(S.data, kidId, id))); }
 
   function setAllKids(id, s) {
     const list = kids();
     if (!list.length) return;
     const before = list.map(function (k) { return [k.id, K.getKindStatus(S.data, k.id, id)]; });
     S.data = K.setKindStatusMany(S.data, list.map(function (k) { return k.id; }), id, s, nowIso());
-    persist(); replaceRow(id); updateProgress();
+    persist(); refreshItem(id); updateProgress();
     toast('Alle ' + list.length + ' Kinder bei ' + ITEMS[id].item.nr + ': ' + WORD[s] + '.', 'Rückgängig', function () {
       const now = nowIso();
       before.forEach(function (b) { S.data = K.setKindStatus(S.data, b[0], id, b[1], now); });
-      persist(); replaceRow(id); updateProgress(); hideToast();
+      persist(); refreshItem(id); updateProgress(); hideToast();
     });
   }
 
@@ -941,6 +964,7 @@
         (HAS_FS ? '<button data-act="saveas">Klassendatei speichern unter …</button>' : '') +
         '<button data-act="export">Kopie herunterladen</button>' +
         '<button data-act="merge">Mit anderer Klassendatei zusammenführen</button>' : '') +
+      (S.data ? '<button data-act="erste">Erste Schritte zeigen</button>' : '') +
       '<hr><button data-act="settings">App-Einstellungen …<small>Darstellung, Töne, Sperre, KI</small></button>' +
       '</div></details>';
     bar.innerHTML = '<div class="hl">' + left + '<div class="hl2">' + row2 + '</div></div><div class="hr">' + right + '</div>';
@@ -974,8 +998,8 @@
   /* Stand oben rechts: Punkt, zwei kurze Zeilen; daneben der Disketten-Knopf */
   function saveState() {
     function box(cls, l1, l2, title) {
-      return '<div class="savebox' + (cls ? ' ' + cls : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '><span class="dot"></span>' +
-        '<span class="st"><span class="l1">' + l1 + '</span>' + (l2 ? '<span class="l2">' + l2 + '</span>' : '') + '</span></div>';
+      return '<button type="button" class="savebox' + (cls ? ' ' + cls : '') + '" id="saveInfo" aria-haspopup="dialog"' + (title ? ' title="' + esc(title) + ' Klicken für mehr."' : '') + '><span class="dot"></span>' +
+        '<span class="st"><span class="l1">' + l1 + '</span>' + (l2 ? '<span class="l2">' + l2 + '</span>' : '') + '</span></button>';
     }
     if (!S.data) return box('view', 'Nur ansehen', 'ohne Klasse', 'Ohne Klasse kannst du die Pässe ansehen, aber nichts markieren.');
     const ent = indexEntry(S.data.id);
@@ -984,16 +1008,47 @@
         'Jede Änderung wird automatisch in der Klassendatei «' + S.fileName + '» gespeichert. ' + lastCopyText(ent.lastExport) + '.');
     }
     if (S.file === 'reconnect') {
-      return box('warn', 'Klassendatei nicht verbunden', '<button class="linkbtn" id="reconnect">wieder verbinden</button>',
+      return box('warn', 'Klassendatei nicht verbunden', 'Klicken zum Verbinden',
         'Nach einem Neustart des Browsers braucht KPAL einmal deine Erlaubnis, um in «' + S.fileName + '» zu speichern. Im Browser ist alles gespeichert.');
     }
     if (S.file === 'error') {
-      return box('err', 'Datei nicht gespeichert', HAS_FS ? '<button class="linkbtn" data-act="saveas">neu speichern</button>' : 'im Browser ist alles da',
+      return box('err', 'Datei nicht gespeichert', 'im Browser ist alles da',
         (S.fileErr || '') + ' Im Browser ist alles gespeichert.');
     }
-    return box('warn', 'Nur im Browser gespeichert',
-      esc(lastCopyText(ent.lastExport)) + (HAS_FS ? '. <button class="linkbtn" data-act="saveas">Als Datei speichern</button>' : ''),
+    return box('warn', 'Nur im Browser gespeichert', esc(lastCopyText(ent.lastExport)),
       'Die Daten liegen nur in diesem Browser auf diesem Gerät. Lade mit der Diskette ab und zu eine Kopie herunter' + (HAS_FS ? ' oder speichere die Klasse als Datei, zum Beispiel im OneDrive' : ', zum Beispiel ins OneDrive') + '.');
+  }
+
+  /* Klick auf den Speicherstand: was er bedeutet und was zu tun ist */
+  function saveInfoDlg() {
+    const row = function (btns) { return '<div class="row">' + btns + '<button class="btn" value="cancel">Schliessen</button></div>'; };
+    let h;
+    if (!S.data) {
+      h = '<h2>Nur ansehen</h2><p>Ohne Klasse kannst du die Pässe ansehen, aber nichts markieren. Lege eine Klasse an oder öffne die Klassendatei, die du bekommen hast.</p>' +
+        row('<button class="btn" data-act="open">Klassendatei öffnen</button><button class="btn primary" data-act="new">Neue Klasse anlegen</button>');
+    } else {
+      const ent = indexEntry(S.data.id);
+      const copy = lastCopyText(ent.lastExport) + '.';
+      if (S.file === 'connected') {
+        h = '<h2>Gespeichert in der Klassendatei</h2><p>KPAL speichert jede Änderung automatisch in «' + esc(S.fileName) + '»' + (S.fileSaved ? ', zuletzt um ' + fmtTime(S.fileSaved) : '') + '. ' +
+          'Liegt die Datei im OneDrive, ist sie damit auch gesichert.</p><p class="small">' + esc(copy) + ' Eine Kopie brauchst du für die Übergabe oder als zusätzliche Sicherung.</p>' +
+          row('<button class="btn" data-act="export">Kopie herunterladen</button>' + (HAS_FS ? '<button class="btn" data-act="saveas">Speichern unter …</button>' : ''));
+      } else if (S.file === 'reconnect') {
+        h = '<h2>Klassendatei wieder verbinden</h2><p>Nach einem Neustart des Browsers braucht KPAL einmal deine Erlaubnis, um wieder in «' + esc(S.fileName) + '» zu speichern. Im Browser ist alles gespeichert.</p>' +
+          row('<button class="btn primary" id="reconnect">Wieder verbinden</button>');
+      } else if (S.file === 'error') {
+        h = '<h2>Klassendatei nicht gespeichert</h2><p>' + esc(S.fileErr || 'Die Klassendatei liess sich nicht speichern.') + ' Im Browser ist alles gespeichert.</p>' +
+          row((HAS_FS ? '<button class="btn primary" data-act="saveas">Neu speichern …</button>' : '') + '<button class="btn" data-act="export">Kopie herunterladen</button>');
+      } else {
+        h = '<h2>Nur in diesem Browser gespeichert</h2><p>Der Stand liegt nur in diesem Browser auf diesem Gerät. Löschst du den Browserverlauf oder wechselst du den Computer, ist er weg.</p>' +
+          (HAS_FS ? '<p><b>Am besten:</b> Speichere die Klasse als Klassendatei, zum Beispiel im OneDrive. Danach speichert KPAL jede Änderung automatisch dorthin.</p>'
+            : '<p><b>In diesem Browser</b> kann KPAL nicht direkt in eine Datei speichern. Lade darum ab und zu eine Kopie herunter, zum Beispiel ins OneDrive. In Edge oder Chrome geht das automatisch.</p>') +
+          '<p class="small">' + esc(copy) + '</p>' +
+          row(HAS_FS ? '<button class="btn" data-act="export">Kopie herunterladen</button><button class="btn primary" data-act="saveas">Als Klassendatei speichern …</button>'
+            : '<button class="btn primary" data-act="export">Kopie herunterladen</button>');
+      }
+    }
+    openDlg('<span id="saveInfoMark" hidden></span>' + h, function () {}, 'info');
   }
 
   function renderTabs() { /* Reiterzeile ersetzt durch Pass-Auswahl im Kopf */ }
@@ -1044,12 +1099,12 @@
     return t;
   }
 
-  function kidSegs(kidId, kidName, id) {
-    const s = K.getKindStatus(S.data, kidId, id);
-    return '<span class="seg" role="group" aria-label="' + esc(kidName) + '">' + [0, 1, 2].map(function (v) {
-      return '<button type="button" class="sg s' + v + '" data-ks="' + kidId + '" data-c="' + id + '" data-s="' + v + '" aria-pressed="' + (s === v) +
-        '" title="' + esc(kidName) + ': ' + WORD[v] + (s === v ? '. Nochmals klicken: nicht markiert' : '') + '" aria-label="' + esc(kidName) + ': ' + WORD[v] + '">' + ICON[v] + '</button>';
-    }).join('') + '</span>';
+  /* Ein Kind bei einer Kompetenz: die ganze Zeile ist ein Knopf, der Stempel schaltet weiter wie bei der Klasse */
+  function kidBtn(k, id) {
+    const v = K.getKindStatus(S.data, k.id, id);
+    return '<button type="button" class="kr s' + v + '" data-kcycle="' + k.id + '" data-c="' + id + '" aria-label="' + esc(k.name) + ': ' + WORD[v] + '. Klicken zum Ändern."' +
+      ' title="' + esc(k.name) + ': ' + WORD[v] + '. Klicken schaltet weiter, Tasten 0 bis 3 setzen direkt."><span class="kn">' + esc(k.name) + '</span>' +
+      '<span class="stamp mini-st s' + v + '" aria-hidden="true">' + ICON[v] + '</span></button>';
   }
 
   function gridHtml(it) {
@@ -1064,10 +1119,7 @@
       '<span class="kg-all">Alle Kinder: ' + [0, 1, 2].map(function (v) {
         return '<button type="button" class="btn small sbtn s' + v + '" data-kall="' + it.id + '" data-s="' + v + '">' + ICON[v] + WORD[v] + '</button>';
       }).join('') + '</span></div>' +
-      '<div class="kg-list">' + list.map(function (k) {
-        const v = K.getKindStatus(S.data, k.id, it.id);
-        return '<div class="kr s' + v + '"><span class="kn">' + esc(k.name) + '</span>' + kidSegs(k.id, k.name, it.id) + '</div>';
-      }).join('') + '</div></div>';
+      '<div class="kg-list">' + list.map(function (k) { return kidBtn(k, it.id); }).join('') + '</div></div>';
   }
 
   function rowHtml(it) {
@@ -1088,6 +1140,16 @@
       if (sm.gefestigt || sm.bearbeitet || sm.offen) sum = '<span class="ksum">Kinder: ' + sm.gefestigt + ' gefestigt, ' + sm.bearbeitet + ' bearbeitet, ' + sm.offen + ' offen' + (sm.neutral ? ', ' + sm.neutral + ' nicht markiert' : '') + '</span>';
     }
     const who = curKid();
+    const notes = S.data ? K.notizenOf(S.data, it.id) : [];
+    const noteOpen = S.noteEdit === it.id;
+    const notesHtml = notes.length ? '<ul class="notes" aria-label="Notizen zu ' + it.nr + '">' + notes.map(function (n) {
+      return '<li><span class="nd">' + esc(fmtDate(n.t)) + (n.quelle === 'ki' ? ', aus der Beschreibung für die KI' : '') + ':</span> ' + esc(n.text) +
+        '<button class="ndel" data-ndel="' + it.id + '" data-n="' + esc(n.id) + '" aria-label="Notiz vom ' + esc(fmtDate(n.t)) + ' löschen" title="Notiz löschen">' + CLOSE + '</button></li>';
+    }).join('') + '</ul>' : '';
+    const editor = noteOpen ? '<div class="noteedit"><label class="sr" for="note-' + it.id + '">Notiz zu ' + it.nr + '</label>' +
+      '<textarea id="note-' + it.id + '" rows="2" maxlength="' + K.NOTIZ_MAX + '" placeholder="Was habt ihr gemacht? Zum Beispiel: Mit dem Tablet Fotos gemacht und ein E-Book gestaltet."></textarea>' +
+      '<div class="ne-act"><button class="btn small primary" data-nsave="' + it.id + '">Notiz speichern</button><button class="btn small" data-ncancel="' + it.id + '">Abbrechen</button>' +
+      '<span class="small">Bleibt verschlüsselt in der Klasse und geht nie an die KI.</span></div></div>' : '';
     let textEl;
     if (showKids) {
       textEl = '<button class="ktext" data-open="' + it.id + '" aria-expanded="' + gridOpen + '" aria-controls="kg-' + it.id + '" title="Kinder bei dieser Kompetenz eintragen">' +
@@ -1099,14 +1161,67 @@
     }
     return '<li class="k s' + s + (sug !== undefined ? ' sug' : '') + '" data-id="' + it.id + '">' +
       '<button class="stamp s' + s + '" data-cycle="' + it.id + '" aria-label="' + (who ? esc(who.name) + ', ' : '') + 'Kompetenz ' + it.nr + ': ' + WORD[s] + '. Klicken zum Ändern.">' + ICON[s] + '</button>' +
-      '<div class="kt">' + textEl + '<span class="since">' + esc(sinceText(it.id)) + '</span>' + sum + sugHtml + '</div>' +
+      '<div class="kt">' + textEl + '<span class="since">' + esc(sinceText(it.id)) + '</span>' + sum + notesHtml + editor + sugHtml + '</div>' +
       '<div class="kbtns">' +
-      (showKids ? '<button class="person" data-open="' + it.id + '" aria-expanded="' + gridOpen + '" aria-controls="kg-' + it.id + '" aria-label="Einzelne Kinder bei ' + it.nr + '" title="Einzelne Kinder">' + PERSON + '</button>' : '') +
-      '<button class="plus' + (hasTip ? '' : ' none') + '" data-tip="' + it.id + '" aria-expanded="' + open + '" aria-label="Tipps zu ' + it.nr + (open ? ' zuklappen' : ' aufklappen') + '"' + (hasTip ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + PLUS + '</button>' +
+      (showKids ? '<button class="person" data-open="' + it.id + '" aria-expanded="' + gridOpen + '" aria-controls="kg-' + it.id + '" aria-label="Einzelne Kinder bei ' + it.nr + '" title="Einzelne Kinder">' + PERSON + '<span class="lbl">Kinder</span></button>' : '') +
+      (S.data ? '<button class="notebtn" data-note="' + it.id + '" aria-expanded="' + noteOpen + '" aria-label="Notiz zu ' + it.nr + ' schreiben" title="Notiz schreiben">' + PEN + '<span class="lbl">Notiz</span></button>' : '') +
+      '<button class="plus' + (hasTip ? '' : ' none') + '" data-tip="' + it.id + '" aria-expanded="' + open + '" aria-label="Tipps zu ' + it.nr + (open ? ' zuklappen' : ' aufklappen') + '"' + (hasTip ? '' : ' tabindex="-1" aria-hidden="true"') + '>' + PLUS + '<span class="lbl">Tipps</span></button>' +
       '</div>' +
       (hasTip ? '<div class="tip" id="tip-' + it.id + '"' + (open ? '' : ' hidden') + '>' + blocksHtml(it.tip) + '</div>' : '') +
       (gridOpen ? gridHtml(it) : '') +
       '</li>';
+  }
+
+  /* ---------- Raster: Kinder als Spalten, Kompetenzen als Zeilen ---------- */
+  function rasterCell(kidId, id) {
+    const v = K.getKindStatus(S.data, kidId, id);
+    return '<button type="button" class="cell s' + v + '" data-kcycle="' + kidId + '" data-c="' + id + '" aria-label="' + esc(kidName(kidId)) + ', ' + ITEMS[id].item.nr + ': ' + WORD[v] + '">' + ICON[v] + '</button>';
+  }
+  function kidName(kidId) { const k = kids().find(function (x) { return x.id === kidId; }); return k ? k.name : ''; }
+  function rasterRow(it) {
+    const s = K.getStatus(S.data, it.id);
+    return '<tr data-rid="' + it.id + '"><th scope="row" class="rc-comp"><span class="rt" title="' + esc(it.nr + ' ' + it.text) + '"><span class="nr">' + esc(it.nr) + '</span>' + esc(it.text) + '</span></th>' +
+      '<td class="rc-kl"><button type="button" class="cell kl s' + s + '" data-cycle="' + it.id + '" aria-label="Ganze Klasse, ' + it.nr + ': ' + WORD[s] + '">' + ICON[s] + '</button></td>' +
+      kids().map(function (k) { return '<td>' + rasterCell(k.id, it.id) + '</td>'; }).join('') + '</tr>';
+  }
+  function rasterFoot(p) {
+    const ids = PASS_IDS[p.id];
+    return '<tr><th scope="row" class="rc-comp">Gefestigt</th><td class="rc-kl" data-rsum="">' + K.progress(ids, S.data).gefestigt + '</td>' +
+      kids().map(function (k) { return '<td data-rsum="' + k.id + '">' + K.progressKind(ids, S.data, k.id).gefestigt + '</td>'; }).join('') + '</tr>';
+  }
+  function rasterHtml(p) {
+    const list = kids();
+    let rows = '';
+    p.sections.forEach(function (sec, i) {
+      if (sec.kind === 'extra') return;
+      sec.subs.forEach(function (sub, j) {
+        const items = sub.items.filter(matches);
+        if (!items.length) return;
+        rows += '<tr class="rg"><th colspan="' + (list.length + 2) + '" id="' + subAnchor(p, sub, i, j) + '" data-ids="' + sub.items.map(function (x) { return x.id; }).join(' ') + '">' + esc(sub.title) + '</th></tr>' +
+          items.map(rasterRow).join('');
+      });
+    });
+    if (!rows) return '<div class="empty">Keine Kompetenz passt zu diesem Filter.</div>';
+    return '<div class="raster-wrap" id="raster" tabindex="-1"><table class="raster"><caption class="sr">Raster der Klasse: Kompetenzen und Kinder</caption>' +
+      '<thead><tr><th scope="col" class="rc-comp">Kompetenz</th><th scope="col" class="rc-kl"><span>Klasse</span></th>' +
+      list.map(function (k) { return '<th scope="col" class="rc-kid"><button type="button" class="linkbtn" data-kview="' + k.id + '" title="Pass von ' + esc(k.name) + ' öffnen"><span>' + esc(k.name) + '</span></button></th>'; }).join('') +
+      '</tr></thead><tbody>' + rows + '</tbody><tfoot>' + rasterFoot(p) + '</tfoot></table></div>';
+  }
+  function updateRasterRow(id) {
+    const tr = document.querySelector('tr[data-rid="' + id + '"]');
+    if (!tr) return;
+    const a = document.activeElement;
+    const sel = a && tr.contains(a) ? (a.dataset.kcycle ? '[data-kcycle="' + a.dataset.kcycle + '"]' : '[data-cycle]') : null;
+    const tmp = document.createElement('tbody');
+    tmp.innerHTML = rasterRow(ITEMS[id].item);
+    const neu = tmp.firstChild;
+    tr.replaceWith(neu);
+    if (sel) { const f = neu.querySelector(sel); if (f) f.focus(); }
+    const p = passById(S.passId);
+    document.querySelectorAll('[data-rsum]').forEach(function (td) {
+      const k = td.getAttribute('data-rsum');
+      td.textContent = k ? K.progressKind(PASS_IDS[p.id], S.data, k).gefestigt : K.progress(PASS_IDS[p.id], S.data).gefestigt;
+    });
   }
 
   function matches(it) {
@@ -1117,13 +1232,49 @@
     }
     if (S.query) {
       const q = S.query.toLowerCase();
-      const hay = (it.nr + ' ' + it.text + ' ' + JSON.stringify(it.tip).replace(/<[^>]+>/g, ' ')).toLowerCase();
+      const notizen = S.data ? K.notizenOf(S.data, it.id).map(function (n) { return n.text; }).join(' ') : '';
+      const hay = (it.nr + ' ' + it.text + ' ' + JSON.stringify(it.tip).replace(/<[^>]+>/g, ' ') + ' ' + notizen).toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
   }
 
   function subAnchor(p, sub, i, j) { return 'b' + p.id + '-' + i + '-' + j; }
+
+  /* kleiner Balken in der Übersicht links: grün gefestigt, gelb bearbeitet, rot schraffiert offen */
+  function tbarInner(pr) {
+    const w = function (n) { return pr.total ? (n / pr.total * 100) : 0; };
+    return '<i class="g" style="width:' + w(pr.gefestigt) + '%"></i><i class="y" style="width:' + w(pr.bearbeitet) + '%"></i><i class="o" style="width:' + w(pr.offen) + '%"></i>';
+  }
+  function tbarTitle(pr) { return pr.gefestigt + ' von ' + pr.total + ' gefestigt, ' + pr.bearbeitet + ' bearbeitet, ' + pr.offen + ' offen'; }
+  function tbar(pr, attr) {
+    return '<span class="tbar" ' + attr + ' role="img" aria-label="' + tbarTitle(pr) + '" title="' + tbarTitle(pr) + '">' + tbarInner(pr) + '</span>';
+  }
+  function setTbar(el, pr) { el.innerHTML = tbarInner(pr); el.title = tbarTitle(pr); el.setAttribute('aria-label', tbarTitle(pr)); }
+
+  /* Erste Schritte: einmal pro Browser, lässt sich wegklicken (Menü: «Erste Schritte zeigen») */
+  function ersteSchritteHtml() {
+    if (!S.data || lsGet('kpal.ersteSchritte', '') === 'weg') return '';
+    return '<section class="first" aria-labelledby="fs-h"><div class="fs-head"><h2 id="fs-h">Erste Schritte</h2><button class="btn small" id="fsWeg">Verstanden, ausblenden</button></div><ol>' +
+      '<li><span class="fs-ic"><span class="stamp mini-st s-1"></span><span class="stamp mini-st s0">' + ICON[0] + '</span><span class="stamp mini-st s1">' + ICON[1] + '</span><span class="stamp mini-st s2">' + ICON[2] + '</span></span>' +
+      '<span><b>Klick auf den Kreis</b> setzt den Stand der ganzen Klasse: Kreuz offen, Welle bearbeitet, Haken gefestigt, dann wieder leer. Mit der Tastatur: Pfeiltasten hoch und runter, dazu 0 bis 3.</span></li>' +
+      '<li><span class="fs-ic"><span class="fs-btn">' + PERSON + '</span><span class="fs-btn">' + GRID + '</span></span>' +
+      '<span><b>Einzelne Kinder</b> trägst du beim Personen-Knopf einer Kompetenz ein. Im <b>Raster</b> siehst und setzt du alle Kinder auf einmal.</span></li>' +
+      '<li><span class="fs-ic"><span class="fs-btn wandic">' + WAND + '</span></span>' +
+      '<span><b>Die KI</b> unten rechts schlägt passende Kompetenzen vor, wenn du beschreibst, was ihr gemacht habt. Namen von Kindern schickt KPAL nie.</span></li>' +
+      '<li><span class="fs-ic"><span class="fs-dot"></span></span><span><b>Oben rechts</b> siehst du, wo die Klasse gespeichert ist. Ein Klick darauf erklärt, was zu tun ist.</span></li>' +
+      '</ol></section>';
+  }
+
+  /* Band in der Ansicht eines Kindes: zurück zur Klasse, voriges und nächstes Kind */
+  function kidBandHtml(kid) {
+    const list = kids(), i = list.findIndex(function (k) { return k.id === kid.id; });
+    const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+    return '<div class="kidnote"><span class="kb-who"><span class="kb-l">Ansicht:</span> <b>' + esc(kid.name) + '</b> <span class="small">(' + (i + 1) + ' von ' + list.length + '). Kreuz, Welle und Haken gelten nur für ' + esc(kid.name) + '.</span></span>' +
+      '<span class="kb-act">' + (list.length > 1 ? '<button class="btn small" data-kview="' + prev.id + '" title="Voriges Kind: ' + esc(prev.name) + '">' + CHEV_LEFT + 'Voriges Kind</button>' +
+        '<button class="btn small" data-kview="' + next.id + '" title="Nächstes Kind: ' + esc(next.name) + '">Nächstes Kind' + CHEV_RIGHT + '</button>' : '') +
+      '<button class="btn small primary" data-kview="">Zurück zur Klasse</button></span></div>';
+  }
 
   function renderPass() {
     const p = passById(S.passId);
@@ -1138,7 +1289,7 @@
           '<details class="toc-kd"' + (S.kidsOpen === false ? '' : ' open') + '><summary>Kinder (' + list.length + ')</summary>' +
           list.map(function (k) {
             const pr = K.progressKind(PASS_IDS[p.id], S.data, k.id);
-            return '<button class="kv' + (S.kind === k.id ? ' cur' : '') + '" data-kview="' + k.id + '"' + (S.kind === k.id ? ' aria-current="true"' : '') + '><span>' + esc(k.name) + '</span><span class="n" data-kprog="' + k.id + '">' + pr.gefestigt + '/' + pr.total + '</span></button>';
+            return '<button class="kv' + (S.kind === k.id ? ' cur' : '') + '" data-kview="' + k.id + '"' + (S.kind === k.id ? ' aria-current="true"' : '') + '><span>' + esc(k.name) + '</span>' + tbar(pr, 'data-kprog="' + k.id + '"') + '</button>';
           }).join('') + '</details></div>';
       } else {
         toc += '<div class="toc-kids"><button class="linkbtn" data-act="kinder">Kinder hinzufügen</button></div>';
@@ -1161,8 +1312,8 @@
         visible += items.length;
         const ids = sub.items.map(function (x) { return x.id; });
         const pr = S.data ? progressOf(ids) : null;
-        secToc += '<a class="t3" href="#' + subAnchor(p, sub, i, j) + '"><span>' + esc(sub.title) + '</span>' +
-          (pr ? '<span class="n" data-subprog="' + subAnchor(p, sub, i, j) + '">' + pr.gefestigt + '/' + pr.total + '</span>' : '') + '</a>';
+        secToc += '<a class="t3" href="#' + subAnchor(p, sub, i, j) + '" data-spy="' + subAnchor(p, sub, i, j) + '"><span>' + esc(sub.title) + '</span>' +
+          (pr ? tbar(pr, 'data-subprog="' + subAnchor(p, sub, i, j) + '" data-subids="' + ids.join(' ') + '"') : '') + '</a>';
         secBody += '<div class="sub" id="' + subAnchor(p, sub, i, j) + '" data-ids="' + ids.join(' ') + '"><h3>' + esc(sub.title) + '</h3>' +
           (sub.blocks.length ? '<div class="tip">' + blocksHtml(sub.blocks) + '</div>' : '') +
           '<ol class="komp">' + items.map(rowHtml).join('') + '</ol></div>';
@@ -1183,25 +1334,62 @@
       '<div class="intro">' + blocksHtml(p.intro) + '</div>' +
       '<p class="source">Text, Tipps und Links von der Seite der Stadt Zürich, Stand ' + esc(STAND) + '. ' +
       (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">Originalseite öffnen</a>' : '') + '</p></div></div>';
-    if (kid) {
-      head += '<div class="kidnote"><span><b>Pass von ' + esc(kid.name) + '.</b> Kreuz, Welle und Haken gelten jetzt nur für ' + esc(kid.name) + '.</span>' +
-        '<button class="btn small" data-kview="">Zur ganzen Klasse</button></div>';
-    }
     if (vo) {
       head += '<div class="viewnote"><span>Du siehst den Pass ohne Klasse. Um zu markieren, woran ihr gearbeitet habt, lege eine Klasse an oder öffne eine Klassendatei.</span>' +
         '<span class="actions"><button class="btn primary small" data-act="new">Neue Klasse anlegen</button><button class="btn small" data-act="open">Klassendatei öffnen</button></span></div>';
     }
+    head += ersteSchritteHtml();
+    const raster = S.mode === 'raster' && !!S.data && !kid && kids().length > 0;
+    head += '<div class="stickyhead" id="stickyhead">' + (kid ? kidBandHtml(kid) : '');
     head += '<div class="overview">' + (vo ? '' : '<div class="bigbar" id="bigbar"></div><div class="counts" id="counts"></div>') +
       '<div class="tools">' +
       (vo ? '' : '<div class="filter" role="group" aria-label="Filter">' + ['alle', 'nicht markiert', 'offen', 'bearbeitet', 'gefestigt'].map(function (f) {
         return '<button data-filter="' + f + '" aria-pressed="' + (S.filter === f) + '">' + f.charAt(0).toUpperCase() + f.slice(1) + '</button>';
  }).join('') + (S.sug.size && !kid ? '<button class="kif" data-filter="vorschlag" aria-pressed="' + (S.filter === 'vorschlag') + '">KI-Vorschläge (' + S.sug.size + ')</button>' : '') + '</div>') +
-      '<input class="search" id="search" type="search" placeholder="In Kompetenzen und Tipps suchen" value="' + esc(S.query) + '" aria-label="Suchen">' +
-      '<button class="btn small" id="allTips">' + (S.allOpen ? 'Alle Tipps zuklappen' : 'Alle Tipps aufklappen') + '</button>' +
-      '</div></div>';
+      '<input class="search" id="search" type="search" placeholder="In Kompetenzen, Tipps und Notizen suchen" value="' + esc(S.query) + '" aria-label="Suchen">' +
+      (raster ? '' : '<button class="btn small" id="allTips">' + (S.allOpen ? 'Alle Tipps zuklappen' : 'Alle Tipps aufklappen') + '</button>') +
+      (S.data && !kid ? '<div class="modesw" role="group" aria-label="Darstellung">' +
+        '<button data-mode="liste" aria-pressed="' + !raster + '" title="Kompetenzen als Liste">' + LIST + 'Liste</button>' +
+        '<button data-mode="raster" aria-pressed="' + raster + '" title="Alle Kinder auf einmal: Kinder als Spalten, Kompetenzen als Zeilen"' + (kids().length ? '' : ' disabled') + '>' + GRID + 'Raster</button></div>' : '') +
+      '</div></div></div>';
+    if (raster) body = rasterHtml(p);
 
-    $('#main').innerHTML = '<div class="layout' + (vo ? ' view-only' : '') + (kid ? ' kid-view' : '') + (S.tocClosed ? ' toc-closed' : '') + '">' + toc + '<div>' + head + body + '</div></div>';
+    $('#main').innerHTML = '<div class="layout' + (vo ? ' view-only' : '') + (kid ? ' kid-view' : '') + (raster ? ' raster-mode' : '') + (S.tocClosed ? ' toc-closed' : '') + '">' + toc + '<div class="lcol">' + head + body + '</div></div>';
     updateProgress();
+    measureSticky();
+    spyToc();
+  }
+
+  /* Höhe der Kopfzeile und des klebenden Blocks für die Sprungziele und das Raster */
+  function measureSticky() {
+    const top = document.querySelector('.top'), sh = $('#stickyhead');
+    const r = document.documentElement.style;
+    r.setProperty('--toph', (top ? top.offsetHeight : 70) + 'px');
+    r.setProperty('--shh', (sh ? sh.offsetHeight : 0) + 'px');
+  }
+  window.addEventListener('resize', function () { measureSticky(); });
+
+  /* Übersicht links: das Kapitel hervorheben, das gerade oben steht */
+  let spyObs = null;
+  function spyToc() {
+    if (spyObs) { spyObs.disconnect(); spyObs = null; }
+    if (!('IntersectionObserver' in window)) return;
+    const links = {};
+    document.querySelectorAll('.toc [data-spy]').forEach(function (a) { links[a.getAttribute('data-spy')] = a; });
+    const targets = Object.keys(links).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!targets.length) return;
+    const visible = new Set();
+    const off = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toph'), 10) || 70) + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--shh'), 10) || 0);
+    spyObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id); });
+      const first = targets.find(function (t) { return visible.has(t.id); });
+      Object.keys(links).forEach(function (id) {
+        const on = first && first.id === id;
+        links[id].classList.toggle('cur', !!on);
+        if (on) links[id].setAttribute('aria-current', 'location'); else links[id].removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-' + (off + 10) + 'px 0px -40% 0px' });
+    targets.forEach(function (t) { spyObs.observe(t.closest('.sub') || t.closest('tr') || t); });
   }
 
   function updateRow(id, pressed) { replaceRow(id, pressed); }
@@ -1212,7 +1400,8 @@
     let sel = null;
     const a = document.activeElement;
     if (a && li.contains(a)) {
-      if (a.dataset.ks) sel = '[data-ks="' + a.dataset.ks + '"][data-s="' + a.dataset.s + '"]';
+      if (a.dataset.kcycle) sel = '[data-kcycle="' + a.dataset.kcycle + '"]';
+      else if (a.dataset.ndel) sel = '.notebtn';
       else if (a.dataset.kall) sel = '[data-kall="' + a.dataset.kall + '"][data-s="' + a.dataset.s + '"]';
       else sel = '.' + a.className.split(' ')[0];
     }
@@ -1238,17 +1427,12 @@
           '<span><b>' + pr.neutral + '</b> nicht markiert</span><span>von ' + pr.total + ' Kompetenzen</span>';
       }
       document.querySelectorAll('[data-subprog]').forEach(function (el) {
-        const sub = document.getElementById(el.getAttribute('data-subprog'));
-        if (!sub) return;
-        const ids = sub.getAttribute('data-ids').split(' ');
-        const p2 = progressOf(ids);
-        el.textContent = p2.gefestigt + '/' + p2.total;
+        setTbar(el, progressOf(el.getAttribute('data-subids').split(' ')));
       });
       const t = document.querySelector('#passcur .mini');
       if (t) t.outerHTML = miniBar(S.passId);
       document.querySelectorAll('[data-kprog]').forEach(function (el) {
-        const pk = K.progressKind(PASS_IDS[S.passId], S.data, el.getAttribute('data-kprog'));
-        el.textContent = pk.gefestigt + '/' + pk.total;
+        setTbar(el, K.progressKind(PASS_IDS[S.passId], S.data, el.getAttribute('data-kprog')));
       });
     }
   }
@@ -1370,17 +1554,34 @@
       return '<option value="' + p.id + '"' + (p.id === d.activePass ? ' selected' : '') + '>' + esc(p.label) + ' (' + esc(p.code) + ')</option>';
     }).join('');
     h += '<div class="mgrid">';
-    /* Klasse */
+    /* Kinder: das, was man am häufigsten braucht, zuerst */
+    h += '<section class="panel" aria-labelledby="mc-h"><h2 id="mc-h">Kinder (' + list.length + ')</h2>' +
+      '<p class="small">Die Namen bleiben in der Klassendatei und in diesem Browser. Sie gehen nie an eine KI. Der Stand neben dem Namen zählt alle Pässe zusammen.</p>';
+    if (list.length) {
+      h += '<ul class="kidrows">' + list.map(function (k) {
+        const pr = K.progressKind(ALL_IDS, d, k.id);
+        const stand = pr.gefestigt + ' gefestigt, ' + pr.bearbeitet + ' bearbeitet';
+        return '<li><input value="' + esc(k.name) + '" data-kren="' + k.id + '" aria-label="Name ändern: ' + esc(k.name) + '" maxlength="60">' +
+          '<span class="kstand" title="Stand in allen Pässen zusammen">' + stand + '</span>' +
+          '<details class="kmenu"><summary class="iconbtn small" aria-label="Mehr zu ' + esc(k.name) + '" title="Exportieren oder entfernen"><span aria-hidden="true">…</span></summary>' +
+          '<div class="kmenu-list"><button class="btn small" data-kexp="' + k.id + '" title="Für einen Klassenwechsel oder wenn ein Kind eine Klasse überspringt">Exportieren …</button>' +
+          '<button class="btn small danger" data-kdel="' + k.id + '">Entfernen</button></div></details></li>';
+      }).join('') + '</ul>';
+    } else h += '<p>Noch keine Kinder erfasst.</p>';
+    h += '<label for="kadd">Kinder hinzufügen</label><textarea id="kadd" rows="3" placeholder="Ein Name pro Zeile. Du kannst auch eine ganze Liste einfügen."></textarea>' +
+      '<div class="actions"><button class="btn" id="kaddBtn">Hinzufügen</button></div>' +
+      '<h3>Kind aus einer anderen Klasse</h3><p class="small">Kommt ein Kind aus einer anderen Klasse, übernimmst du seine Datei hier. Der Stand im KITS-Pass kommt mit.</p>' +
+      '<div class="actions"><button class="btn" id="kImport">Kind aus Datei übernehmen …</button></div></section>';
+    /* Klasse: Angaben speichern sich selbst */
     h += '<section class="panel" aria-labelledby="mk-h"><h2 id="mk-h">Klasse</h2>' +
       '<div class="form"><label for="kl-name">Name der Klasse</label><input id="kl-name" maxlength="40" value="' + esc(d.klasse.name) + '">' +
       '<label for="kl-jahr">Schuljahr</label><input id="kl-jahr" maxlength="20" value="' + esc(d.klasse.schuljahr) + '">' +
       '<label for="kl-pass">Mit welchem Pass arbeitet die Klasse?</label><select id="kl-pass">' + opts + '</select>' +
-      '<div class="err" id="kl-err" hidden></div>' +
-      '<div class="actions"><button class="btn primary" id="klSave">Änderungen speichern</button></div></div>' +
+      '<div class="err" id="kl-err" hidden></div><p class="small autosave">Änderungen speichern sich sofort.</p></div>' +
       '<h3>Klassendatei</h3><p class="small">' + (S.file === 'connected' ? 'Jede Änderung wird automatisch in «' + esc(S.fileName) + '» gespeichert.'
         : S.fileName ? 'Verbunden mit «' + esc(S.fileName) + '».' : 'Noch keine Klassendatei, nur in diesem Browser gespeichert.') + '</p>' +
       '<div class="actions">' + (HAS_FS ? '<button class="btn" data-act="saveas">Klassendatei speichern unter …</button>' : '') +
-      '<button class="btn" data-act="export">Kopie herunterladen</button><button class="btn" data-act="merge">Mit anderer Klassendatei zusammenführen</button></div>' +
+      '<button class="btn" data-act="export">Kopie herunterladen</button></div>' +
       '<h3>Verschlüsselung</h3>' + (S.key
         ? '<p class="small encinfo">Die Daten dieser Klasse sind mit einem Passwort verschlüsselt, im Browser und in der Klassendatei.</p>' +
           '<dl class="encdl"><dt>Merkhilfe</dt><dd>' + (S.keys.merkhilfe ? esc(S.keys.merkhilfe) : 'keine') + '</dd>' +
@@ -1390,37 +1591,29 @@
           '<button class="btn' + (S.keys.nf ? '' : ' primary') + '" id="nfNew">' + (S.keys.nf ? 'Neuen Notfallschlüssel erstellen' : 'Notfallschlüssel erstellen') + '</button></div>'
         : '<p class="small encinfo">Noch nicht verschlüsselt. Sobald du das erste Kind erfasst, setzt du ein Passwort, und KPAL verschlüsselt alle Daten der Klasse.</p>' +
           '<div class="actions"><button class="btn" id="encNow">Jetzt verschlüsseln</button></div>') +
+      '<details class="more"><summary>Weitere Möglichkeiten</summary>' +
+      '<h3>Zusammenführen</h3><p class="small">Habt ihr zu zweit an getrennten Dateien gearbeitet, holst du den Stand der anderen Datei hierher. Die höhere Stufe gewinnt.</p>' +
+      '<div class="actions"><button class="btn" data-act="merge">Mit anderer Klassendatei zusammenführen</button></div>' +
       '<h3>Andere Klasse</h3><div class="actions"><button class="btn" data-act="new">Neue Klasse anlegen</button><button class="btn" data-act="open">Klassendatei öffnen</button><button class="btn" data-act="home">Klasse wechseln</button></div>' +
       '<h3>Aus diesem Browser entfernen</h3><p class="small">Die Klasse verschwindet aus diesem Browser. ' +
       (S.fileName ? 'Die Klassendatei bleibt erhalten.' : 'Es gibt keine Klassendatei. Lade vorher eine Kopie herunter, sonst ist der Stand weg.') + '</p>' +
-      '<div class="actions"><button class="btn danger" id="klDel">Klasse entfernen</button></div></section>';
-    /* Kinder */
-    h += '<section class="panel" aria-labelledby="mc-h"><h2 id="mc-h">Kinder (' + list.length + ')</h2>' +
-      '<p class="small">Die Namen bleiben in der Klassendatei und in diesem Browser. Sie gehen nie an eine KI. Der Stand neben dem Namen zählt alle Pässe zusammen.</p>';
-    if (list.length) {
-      h += '<ul class="kidrows">' + list.map(function (k) {
-        const pr = K.progressKind(ALL_IDS, d, k.id);
-        const stand = pr.gefestigt + ' gefestigt, ' + pr.bearbeitet + ' bearbeitet';
-        return '<li><input value="' + esc(k.name) + '" data-kren="' + k.id + '" aria-label="Name ändern: ' + esc(k.name) + '" maxlength="60">' +
-          '<span class="kstand" title="Stand in allen Pässen zusammen">' + stand + '</span>' +
-          '<button class="btn small" data-kexp="' + k.id + '" title="Für einen Klassenwechsel oder wenn ein Kind eine Klasse überspringt">Exportieren</button>' +
-          '<button class="btn small danger" data-kdel="' + k.id + '">Entfernen</button></li>';
-      }).join('') + '</ul>';
-    } else h += '<p>Noch keine Kinder erfasst.</p>';
-    h += '<label for="kadd">Kinder hinzufügen</label><textarea id="kadd" rows="3" placeholder="Ein Name pro Zeile. Du kannst auch eine ganze Liste einfügen."></textarea>' +
-      '<div class="actions"><button class="btn" id="kaddBtn">Hinzufügen</button></div>' +
-      '<h3>Kind aus einer anderen Klasse</h3><p class="small">Kommt ein Kind aus einer anderen Klasse, übernimmst du seine Datei hier. Der Stand im KITS-Pass kommt mit.</p>' +
-      '<div class="actions"><button class="btn" id="kImport">Kind aus Datei übernehmen …</button></div></section>';
+      '<div class="actions"><button class="btn danger" id="klDel">Klasse entfernen</button></div></details></section>';
     h += '</div></div>';
     $('#main').innerHTML = h;
   }
 
+  /* Name, Schuljahr und Pass speichern sich beim Verlassen des Feldes */
   function saveKlasseForm() {
-    const name = $('#kl-name').value.trim();
-    if (!name) { const er = $('#kl-err'); er.textContent = 'Gib der Klasse einen Namen.'; er.hidden = false; return; }
-    S.data = Object.assign({}, S.data, { klasse: { name: name, schuljahr: $('#kl-jahr').value.trim() }, activePass: $('#kl-pass').value, updated: nowIso() });
-    persist(); refreshAll();
-    toast('Klasse gespeichert.');
+    const name = $('#kl-name').value.trim(), er = $('#kl-err');
+    if (!name) { er.textContent = 'Gib der Klasse einen Namen.'; er.hidden = false; return; }
+    er.hidden = true;
+    const jahr = $('#kl-jahr').value.trim(), pass = $('#kl-pass').value;
+    if (name === S.data.klasse.name && jahr === (S.data.klasse.schuljahr || '') && pass === S.data.activePass) return;
+    S.data = Object.assign({}, S.data, { klasse: { name: name, schuljahr: jahr }, activePass: pass, updated: nowIso() });
+    persist(); renderBar();
+    const back = document.querySelector('.manage .back');
+    if (back && passById(pass)) back.innerHTML = '<button class="linkbtn" data-open-pass="' + pass + '">Zurück zum Pass «' + esc(passById(pass).label) + '»</button>';
+    toast('Gespeichert.');
   }
 
   function removeClass(id, name, hasFile) {
@@ -1565,13 +1758,13 @@
   /* ---------- Hinweise und Dialoge ---------- */
   let toastTimer = null;
   function warnToast(msg) { toast(msg); tone('warn'); }
-  function toast(msg, actLabel, act) {
+  function toast(msg, actLabel, act, ms) {
     const t = $('#toast');
     t.innerHTML = '<span>' + esc(msg) + '</span>' + (actLabel ? '<button id="toastAct">' + esc(actLabel) + '</button>' : '');
     t.hidden = false;
     if (act) $('#toastAct').onclick = act;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, actLabel ? 7000 : 4500);
+    toastTimer = setTimeout(hideToast, ms || (actLabel ? 7000 : 4500));
   }
   function hideToast() { $('#toast').hidden = true; }
 
@@ -1625,12 +1818,18 @@
               persist(); refreshAll();
             } else warnToast('Ohne Passwort wurden keine Kinder gespeichert. Du kannst sie später eintragen.');
           }
-          if (HAS_FS) saveFileDlg(); else toast('Klasse angelegt. Lade ab und zu eine Kopie herunter, damit nichts verloren geht.');
+          saveFileDlg();
         };
       });
   }
 
+  /* Gleich nach dem Anlegen: wohin mit der Klasse? */
   function saveFileDlg() {
+    if (!HAS_FS) {
+      /* ohne direktes Speichern: nicht aufhalten, aber gleich die erste Kopie anbieten */
+      toast('Klasse angelegt. Sie liegt erst in diesem Browser. Lade eine erste Kopie herunter, zum Beispiel ins OneDrive.', 'Kopie herunterladen', function () { hideToast(); exportClassCopy(); }, 12000);
+      return;
+    }
     openDlg('<h2>Wo soll die Klassendatei liegen?</h2><p>Speichere sie am besten im OneDrive oder in einem Teams-Ordner. ' +
       'KPAL speichert danach jede Änderung automatisch in diese Datei. Arbeitet ihr zu zweit an der Klasse, legt die Datei in einen gemeinsamen Ordner.</p>' +
       '<div class="row"><button class="btn" value="cancel">Später</button><button class="btn primary" id="sf-ok">Klassendatei speichern …</button></div>',
@@ -1744,6 +1943,13 @@
     return [passById(S.passId)];
   }
 
+  const KI_BEISPIELE = [
+    'Wir haben mit dem Tablet Fotos gemacht und ein E-Book gestaltet.',
+    'Die Kinder haben im Internet Informationen zu einem Tier gesucht.',
+    'Wir haben eine Präsentation erstellt und der Klasse gezeigt.',
+    'Wir haben besprochen, welche Bilder man von anderen teilen darf.'
+  ];
+
   function renderKI() {
     const panel = $('#kipanel');
     panel.innerHTML =
@@ -1754,12 +1960,12 @@
       '<textarea id="kiText" rows="2" placeholder="Woran habt ihr gearbeitet? Zum Beispiel: Wir haben Gegenstände nach Farbe, Form und Grösse sortiert."></textarea>' +
       '<p class="ki-note">Keine Namen von Kindern oder anderen Personen, keine Orte.</p>' +
       '<label class="ki-check"><input type="checkbox" id="kiAll"><span>Auch in den anderen Stufenpässen suchen <small>(andere Zyklen, vom Kindergarten bis zur Sekundarschule)</small></span></label>' +
-      '<div class="ki-actions"><button class="btn small primary" id="kiSend">An die KI senden</button>' +
-      '<button class="btn small" id="kiMd" title="Für eine eigene KI, zum Beispiel wenn kein Guthaben mehr da ist">Auftrag als Datei</button>' +
-      '<button class="btn small" id="kiCopy">Auftrag kopieren</button></div>' +
-      '<details class="ki-paste" id="kiPasteBox"><summary>Antwort einer eigenen KI einfügen</summary>' +
-      '<label class="sr" for="kiAnswer">Antwort der KI</label>' +
-      '<textarea id="kiAnswer" rows="4" placeholder="Die ganze Antwort der KI hier einfügen. Sie beginnt mit KPAL-ANTWORT."></textarea>' +
+      '<div class="ki-actions"><button class="btn small primary" id="kiSend">An die KI senden</button></div>' +
+      '<details class="ki-ohne" id="kiOhne"><summary>Ohne Schulcode: mit einer eigenen KI</summary>' +
+      '<p class="small">Gib den Auftrag einer anderen KI, zum Beispiel wenn kein Guthaben mehr da ist, und füge ihre Antwort hier ein.</p>' +
+      '<div class="ki-actions"><button class="btn small" id="kiMd">Auftrag als Datei</button><button class="btn small" id="kiCopy">Auftrag kopieren</button></div>' +
+      '<label for="kiAnswer" class="small">Antwort der KI einfügen</label>' +
+      '<textarea id="kiAnswer" rows="3" placeholder="Die ganze Antwort der KI hier einfügen. Sie beginnt mit KPAL-ANTWORT."></textarea>' +
       '<button class="btn small" id="kiParse">Vorschläge anzeigen</button></details>' +
       '</div>';
     renderKILog();
@@ -1793,6 +1999,11 @@
     let h = '<p class="ki-intro">Beschreibe, was ihr gemacht habt, oder stelle eine Frage zum KITS-Pass. Die KI sucht passende Kompetenzen in ' + scope +
       '. Nennst du ein Programm, schlägt sie kurz nach, wofür es benutzt wird, und fragt nach, wenn etwas unklar ist. Markieren tust du selbst.' + (S.data ? '' : ' Um zu markieren, lege zuerst eine Klasse an.') +
       (KI_URL && !S.kiCode ? ' Beim ersten Senden fragt KPAL nach dem Schulcode für die KI.' : '') + '</p>';
+    if (!S.chat.length) {
+      h += '<div class="ki-bsp"><p class="small">Zum Beispiel:</p>' + KI_BEISPIELE.map(function (b) {
+        return '<button type="button" class="bsp" data-bsp="' + esc(b) + '">' + esc(b) + '</button>';
+      }).join('') + '</div>';
+    }
     S.chat.forEach(function (m) {
       if (m.role === 'du') h += '<div class="msg du"><span class="who">Du</span>' + esc(m.text) + '</div>';
       else if (m.role === 'info') h += '<div class="msg info">' + m.html + '</div>';
@@ -1829,6 +2040,8 @@
     const panel = $('#kipanel');
     if (S.kiOpen && !panel.innerHTML) renderKI();
     panel.hidden = !S.kiOpen;
+    document.body.classList.toggle('ki-open', S.kiOpen);
+    measureSticky();
     $('#fab').setAttribute('aria-expanded', String(S.kiOpen));
     $('#fab').setAttribute('aria-label', S.kiOpen ? 'KI-Hilfe schliessen' : 'KI-Hilfe zum KITS-Pass öffnen');
     if (S.kiOpen) { renderKILog(); renderCredit(); kiTick(); $('#kiText').focus(); }
@@ -2056,8 +2269,8 @@
       privacyDlg('send', text, function () {
         S.chat.push({ role: 'du', text: text });
         S.chat.push({ role: 'info', html: 'Die direkte Verbindung zur KI ist in dieser Version nicht eingerichtet. Erstelle den Auftrag als Datei oder kopiere ihn, ' +
-          'gib ihn einer KI deiner Wahl und füge ihre Antwort unten unter «Antwort einer eigenen KI einfügen» ein.' });
-        $('#kiPasteBox').open = true;
+          'gib ihn einer KI deiner Wahl und füge ihre Antwort unten unter «Ohne Schulcode: mit einer eigenen KI» ein.' });
+        $('#kiOhne').open = true;
         renderKILog();
       });
       return;
@@ -2152,7 +2365,7 @@
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 2000);
       S.chat.push({ role: 'du', text: text });
       S.chat.push({ role: 'info', html: 'Auftrag als Datei «' + esc(name) + '» erstellt. Lade sie bei einer KI hoch und füge die Antwort unten ein.' });
-      $('#kiPasteBox').open = true;
+      $('#kiOhne').open = true;
       renderKILog();
     });
   }
@@ -2170,7 +2383,7 @@
       if (ok) {
         S.chat.push({ role: 'du', text: text });
         S.chat.push({ role: 'info', html: 'Auftrag kopiert. Füge ihn bei einer KI ein und kopiere ihre ganze Antwort unten hinein.' });
-        $('#kiPasteBox').open = true;
+        $('#kiOhne').open = true;
         renderKILog();
       } else warnToast('Kopieren hat nicht geklappt. Nimm «Auftrag als Datei».');
     });
@@ -2179,7 +2392,7 @@
   function kiParse() {
     const raw = $('#kiAnswer').value;
     if (!raw.trim()) { toast('Füge zuerst die Antwort der KI ein.'); return; }
-    if (showAnswer(raw, 'eingefuegt')) { $('#kiAnswer').value = ''; $('#kiPasteBox').open = false; }
+    if (showAnswer(raw, 'eingefuegt')) { $('#kiAnswer').value = ''; $('#kiOhne').open = false; }
   }
 
   /* Zeigt die Vorschläge einer KI-Antwort. Gibt false zurück, wenn nichts Brauchbares darin steht. */
@@ -2208,10 +2421,14 @@
 
   function sugSet(id, s) {
     if (!S.data) { warnToast('Lege zuerst eine Klasse an, dann kannst du markieren.'); return; }
-    S.data = K.setStatus(S.data, id, s, nowIso());
+    const now = nowIso();
+    S.data = K.setStatus(S.data, id, s, now);
+    /* deine Beschreibung aus dem Gespräch als Notiz (bleibt verschlüsselt in der Klasse) */
+    const beschreibung = S.chat.filter(function (m) { return m.role === 'du'; }).map(function (m) { return m.text; }).join(' / ');
+    if (beschreibung) S.data = K.addNotiz(S.data, id, beschreibung.length > 300 ? beschreibung.slice(0, 297) + ' …' : beschreibung, now, 'ki');
     S.sug.delete(id); S.sugState[id] = 'applied';
     persist();
-    if (S.view === 'pass') { replaceRow(id); updateProgress(); if (S.filter === 'vorschlag' || !S.sug.size) { const y = window.scrollY; renderPass(); window.scrollTo(0, y); } }
+    if (S.view === 'pass') { refreshItem(id); updateProgress(); if (S.filter === 'vorschlag' || !S.sug.size) { const y = window.scrollY; renderPass(); window.scrollTo(0, y); } }
     renderKILog();
     toast('Ganze Klasse, Kompetenz ' + ITEMS[id].item.nr + ': ' + WORD[s] + '. Einzelne Kinder trägst du mit dem Menschen-Knopf ein.');
   }
@@ -2244,6 +2461,134 @@
     li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
   }
 
+
+  /* ---------- Drucken ---------- */
+  function printDlg() {
+    const p = passById(S.passId);
+    if (!S.data || !kids().length) { window.print(); return; }
+    const kid = curKid();
+    openDlg('<h2>Drucken</h2><p>Was möchtest du drucken? Pass: ' + esc(p.label) + ' (' + esc(p.code) + ').</p>' +
+      '<div class="prchoice">' +
+      '<button type="button" class="btn" id="prThis"><b>Diese Ansicht</b><small>' + (kid ? 'Pass von ' + esc(kid.name) : S.mode === 'raster' ? 'Raster der Klasse' : 'Pass der ganzen Klasse') + ', mit Notizen, ohne Tipps</small></button>' +
+      '<button type="button" class="btn" id="prKids"><b>Alle Kinder, je eine Seite</b><small>Zuerst eine Übersicht der Klasse, dann ' + kids().length + ' Seiten, zum Beispiel für Elterngespräche oder die Übergabe</small></button>' +
+      '<button type="button" class="btn" id="prRaster"><b>Raster der Klasse</b><small>Alle Kinder und Kompetenzen auf einer Übersicht, im Querformat</small></button>' +
+      '</div><p class="small">Die Ausdrucke enthalten die Namen der Kinder. Bewahre sie sorgfältig auf.</p>' +
+      '<div class="row"><button class="btn" value="cancel">Abbrechen</button></div>', function () {}, 'info');
+  }
+  /* Seiten nur für den Druck einfügen, danach wieder entfernen */
+  function printPages(html, quer) {
+    const alt = $('#printBatch'); if (alt) alt.remove();
+    const box = document.createElement('div');
+    box.id = 'printBatch'; box.className = 'printbatch'; box.innerHTML = html;
+    document.body.appendChild(box);
+    document.body.classList.add('print-batch');
+    const st = document.createElement('style');
+    st.textContent = '@page { size: A4' + (quer ? ' landscape' : '') + '; margin: 10mm; }';
+    document.head.appendChild(st);
+    const fertig = function () {
+      window.removeEventListener('afterprint', fertig);
+      box.remove(); st.remove(); document.body.classList.remove('print-batch');
+    };
+    window.addEventListener('afterprint', fertig);
+    setTimeout(function () { window.print(); }, 60);
+  }
+  function printKopf(p, titel, sub) {
+    const d = S.data;
+    return '<header class="pp-h"><p class="pp-k">KITS-Pass für die ' + esc(p.label) + ' (' + esc(p.code) + ')</p><h1>' + titel + '</h1>' +
+      '<p>Klasse ' + esc(d.klasse.name) + (d.klasse.schuljahr ? ', Schuljahr ' + esc(d.klasse.schuljahr) : '') + '. Stand vom ' + fmtDate(nowIso()) + '.' + (sub ? ' ' + sub : '') + '</p></header>';
+  }
+  const PRINT_LEGENDE = '<p class="pp-leg"><span class="pst s2">' + ICON[2] + '</span> gefestigt <span class="pst s1">' + ICON[1] + '</span> bearbeitet <span class="pst s0">' + ICON[0] + '</span> offen <span class="pst s-1"></span> nicht markiert</p>';
+  function printKids() {
+    const p = passById(S.passId), ids = PASS_IDS[p.id], list = kids();
+    const pk = K.progress(ids, S.data);
+    let h = '<section class="pp">' + printKopf(p, 'Übersicht der Klasse', '') +
+      '<table class="pp-sum"><thead><tr><th>Kind</th><th>gefestigt</th><th>bearbeitet</th><th>offen</th><th>nicht markiert</th></tr></thead><tbody>' +
+      '<tr class="pp-kl"><th>Ganze Klasse</th><td>' + pk.gefestigt + '</td><td>' + pk.bearbeitet + '</td><td>' + pk.offen + '</td><td>' + pk.neutral + '</td></tr>' +
+      list.map(function (k) {
+        const pr = K.progressKind(ids, S.data, k.id);
+        return '<tr><th>' + esc(k.name) + '</th><td>' + pr.gefestigt + '</td><td>' + pr.bearbeitet + '</td><td>' + pr.offen + '</td><td>' + pr.neutral + '</td></tr>';
+      }).join('') + '</tbody></table><p class="small">Von ' + ids.length + ' Kompetenzen.</p></section>';
+    list.forEach(function (k) {
+      const pr = K.progressKind(ids, S.data, k.id);
+      h += '<section class="pp">' + printKopf(p, esc(k.name), pr.gefestigt + ' gefestigt, ' + pr.bearbeitet + ' bearbeitet, ' + pr.offen + ' offen, von ' + pr.total + ' Kompetenzen.') + PRINT_LEGENDE;
+      p.sections.forEach(function (sec) {
+        if (sec.kind === 'extra') return;
+        h += '<h2>' + esc(sec.title) + '</h2><table class="pp-t"><tbody>';
+        sec.subs.forEach(function (sub) {
+          sub.items.forEach(function (it) {
+            const v = K.getKindStatus(S.data, k.id, it.id);
+            h += '<tr><td class="pp-s"><span class="pst s' + v + '">' + ICON[v] + '</span></td><td class="pp-nr">' + esc(it.nr) + '</td><td>' + esc(it.text) + '</td></tr>';
+          });
+        });
+        h += '</tbody></table>';
+      });
+      h += '</section>';
+    });
+    printPages(h, false);
+  }
+  function printRaster() {
+    const p = passById(S.passId), list = kids();
+    let rows = '';
+    p.sections.forEach(function (sec) {
+      if (sec.kind === 'extra') return;
+      sec.subs.forEach(function (sub) {
+        rows += '<tr class="rg"><th colspan="' + (list.length + 2) + '">' + esc(sub.title) + '</th></tr>';
+        sub.items.forEach(function (it) {
+          const c = K.getStatus(S.data, it.id);
+          rows += '<tr><th class="rc-comp"><span class="nr">' + esc(it.nr) + '</span> ' + esc(it.text) + '</th><td><span class="pst s' + c + '">' + ICON[c] + '</span></td>' +
+            list.map(function (k) { const v = K.getKindStatus(S.data, k.id, it.id); return '<td><span class="pst s' + v + '">' + ICON[v] + '</span></td>'; }).join('') + '</tr>';
+        });
+      });
+    });
+    printPages('<section class="pp quer">' + printKopf(p, 'Raster der Klasse', '') + PRINT_LEGENDE +
+      '<table class="raster pr-raster"><thead><tr><th class="rc-comp">Kompetenz</th><th class="rc-kid"><span>Klasse</span></th>' +
+      list.map(function (k) { return '<th class="rc-kid"><span>' + esc(k.name) + '</span></th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></section>', true);
+  }
+
+  /* ---------- Tastatur: Pfeiltasten und 0 bis 3 ---------- */
+  const TASTE = { '0': K.NEUTRAL, '1': K.OFFEN, '2': K.BEARBEITET, '3': K.GEFESTIGT };
+  function focusEl(el) { if (!el) return; el.focus(); el.scrollIntoView({ block: 'nearest' }); }
+  function moveCell(cell, dr, dc) {
+    const td = cell.closest('td'), tr = td.closest('tr');
+    const col = Array.prototype.indexOf.call(tr.children, td);
+    if (dc) { const n = tr.children[col + dc]; if (n && n.querySelector('.cell')) focusEl(n.querySelector('.cell')); return; }
+    const rows = Array.prototype.slice.call(document.querySelectorAll('.raster tr[data-rid]'));
+    const n = rows[rows.indexOf(tr) + dr];
+    if (n && n.children[col]) focusEl(n.children[col].querySelector('.cell'));
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (!t || !t.closest || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+    if (S.view !== 'pass' || !S.data || $('#dlg').open || helpState.on) return;
+    const num = TASTE[e.key];
+    const cell = t.closest('.raster .cell');
+    if (cell) {
+      if (num !== undefined) { e.preventDefault(); if (cell.dataset.kcycle) setKid(cell.dataset.kcycle, cell.dataset.c, num); else setTo(cell.dataset.cycle, num); return; }
+      const mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      if (mv) { e.preventDefault(); moveCell(cell, mv[0], mv[1]); }
+      return;
+    }
+    const li = t.closest('.k[data-id]');
+    if (!li) return;
+    const kb = t.closest('[data-kcycle]');
+    if (num !== undefined) {
+      e.preventDefault();
+      if (kb) setKid(kb.dataset.kcycle, kb.dataset.c, num); else setTo(li.dataset.id, num, true);
+      return;
+    }
+    if (kb && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      const all = Array.prototype.slice.call(li.querySelectorAll('[data-kcycle]'));
+      focusEl(all[all.indexOf(kb) + (e.key === 'ArrowRight' ? 1 : -1)]);
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const stamps = Array.prototype.slice.call(document.querySelectorAll('.k[data-id] > .stamp[data-cycle]'));
+      focusEl(stamps[stamps.indexOf(li.querySelector('.stamp[data-cycle]')) + (e.key === 'ArrowDown' ? 1 : -1)]);
+    }
+  });
 
   /* ---------- Hilfe-Modus (für Lehrpersonen) ---------- */
   const HELP = [
@@ -2298,7 +2643,16 @@
     ['[data-act="saveas"]', 'Speichert die Klasse in eine Datei, am besten im OneDrive. Danach speichert KPAL jede Änderung automatisch dorthin.'],
     ['[data-act="export"]', 'Lädt eine Kopie der Klassendatei herunter, als Sicherung oder für die Übergabe an die nächste Lehrperson. Mit Kindern ist sie mit dem Passwort der Klasse verschlüsselt.'],
     ['[data-act="merge"]', 'Führt eine zweite Klassendatei mit dieser zusammen, zum Beispiel wenn zwei Lehrpersonen getrennt gearbeitet haben. Pro Kompetenz gilt die höhere Stufe.'],
-    ['#kl-name, #kl-jahr, #kl-pass, #klSave', 'Name, Schuljahr und Pass der Klasse. Übernehmen mit «Änderungen speichern».'],
+    ['#kl-name, #kl-jahr, #kl-pass', 'Name, Schuljahr und Pass der Klasse. Änderungen speichern sich, sobald du das Feld verlässt.'],
+    ['.kmenu summary', 'Weitere Möglichkeiten für dieses Kind: exportieren (zum Beispiel bei einem Klassenwechsel) oder entfernen.'],
+    ['.more > summary', 'Seltener gebraucht: mit einer anderen Klassendatei zusammenführen, eine andere Klasse wählen oder die Klasse aus diesem Browser entfernen.'],
+    ['[data-mode]', 'Liste: die Kompetenzen untereinander, mit Tipps und Notizen. Raster: alle Kinder als Spalten, so siehst und setzt du den Stand der ganzen Klasse auf einen Blick.'],
+    ['.cell', 'Ein Feld im Raster: Stand eines Kindes (oder der ganzen Klasse in der Spalte «Klasse») bei dieser Kompetenz. Klicken schaltet weiter. Mit der Tastatur: Pfeiltasten und 0 bis 3.'],
+    ['.notebtn', 'Eine kurze Notiz zu dieser Kompetenz: was ihr gemacht habt. Das Datum setzt KPAL. Die Notizen bleiben verschlüsselt in der Klasse, erscheinen im Ausdruck und gehen nie an die KI.'],
+    ['.notes', 'Notizen zu dieser Kompetenz, mit Datum. Übernimmst du einen Vorschlag der KI, steht deine Beschreibung schon als Notiz da.'],
+    ['.first', 'Kurze Hinweise für den Anfang. «Verstanden, ausblenden» blendet sie in diesem Browser aus. Im Menü holst du sie mit «Erste Schritte zeigen» zurück.'],
+    ['.kidnote', 'Du siehst den Pass eines einzelnen Kindes. Mit «Voriges Kind» und «Nächstes Kind» gehst du die Klasse durch.'],
+    ['.tbar', 'Stand dieses Kapitels: grün gefestigt, gelb bearbeitet, rot schraffiert offen. Das Kapitel, das gerade oben steht, ist hervorgehoben.'],
     ['#klDel', 'Entfernt die Klasse aus diesem Browser. Eine verbundene Klassendatei bleibt bestehen.'],
     ['.kidrows input', 'Name des Kindes. Zum Ändern überschreiben, gespeichert wird beim Verlassen des Feldes.'],
     ['.kstand', 'Stand des Kindes über alle Pässe zusammen.'],
@@ -2384,6 +2738,7 @@
   /* ---------- Ereignisse ---------- */
   function act(name) {
     const m = $('#menu'); if (m) m.open = false;
+    const dl = $('#dlg'); if (dl && dl.open && dl.querySelector('#saveInfoMark')) closeDlg();
     if (name === 'new') newClassDlg();
     else if (name === 'open') openClassFile();
     else if (name === 'saveas') pickSaveFile();
@@ -2392,6 +2747,7 @@
     else if (name === 'klasse' || name === 'kinder' || name === 'verwalten') { closeDlg(); showKlasse(); }
     else if (name === 'home') showStart();
     else if (name === 'settings') settingsDlg();
+    else if (name === 'erste') { lsSet('kpal.ersteSchritte', ''); if (S.view !== 'pass' && S.data) showPass(S.data.activePass || S.passId || 'z21'); else refreshAll(); window.scrollTo(0, 0); }
   }
 
   document.addEventListener('click', function (e) {
@@ -2426,6 +2782,44 @@
       return;
     }
     if (t.dataset.cycle) { cycle(t.dataset.cycle); return; }
+    if (t.dataset.kcycle) { cycleKid(t.dataset.kcycle, t.dataset.c); return; }
+    if (t.dataset.note) {
+      const id = t.dataset.note;
+      S.noteEdit = S.noteEdit === id ? null : id;
+      refreshItem(id);
+      const ta = document.getElementById('note-' + id); if (ta) ta.focus();
+      return;
+    }
+    if (t.dataset.nsave) {
+      const id = t.dataset.nsave, ta = document.getElementById('note-' + id);
+      const text = ta ? ta.value.trim() : '';
+      if (!text) { if (ta) ta.focus(); return; }
+      S.data = K.addNotiz(S.data, id, text, nowIso());
+      S.noteEdit = null; persist(); refreshItem(id);
+      toast('Notiz zu ' + ITEMS[id].item.nr + ' gespeichert.');
+      const nb = document.querySelector('.k[data-id="' + id + '"] .notebtn'); if (nb) nb.focus();
+      return;
+    }
+    if (t.dataset.ncancel) { const id = t.dataset.ncancel; S.noteEdit = null; refreshItem(id); return; }
+    if (t.dataset.ndel) {
+      const id = t.dataset.ndel, nid = t.dataset.n;
+      const alt = K.notizenOf(S.data, id).find(function (n) { return n.id === nid; });
+      S.data = K.removeNotiz(S.data, id, nid, nowIso()); persist(); refreshItem(id);
+      toast('Notiz gelöscht.', 'Rückgängig', function () { if (alt) { S.data = K.putNotiz(S.data, id, alt, nowIso()); persist(); refreshItem(id); } hideToast(); });
+      return;
+    }
+    if (t.dataset.mode) {
+      S.mode = t.dataset.mode === 'raster' ? 'raster' : 'liste'; lsSet('kpal.mode', S.mode);
+      if (S.mode === 'raster') S.kind = null;
+      renderPass();
+      const r = $('#raster'); if (r) { const c = r.querySelector('.cell'); if (c) c.focus({ preventScroll: true }); }
+      return;
+    }
+    if (t.id === 'fsWeg') { lsSet('kpal.ersteSchritte', 'weg'); const f = document.querySelector('.first'); if (f) f.remove(); measureSticky(); toast('Ausgeblendet. Im Menü holst du die ersten Schritte zurück.'); return; }
+    if (t.dataset.bsp !== undefined) { const ta = $('#kiText'); ta.value = t.dataset.bsp; ta.focus(); return; }
+    if (t.id === 'prThis') { closeDlg(); setTimeout(function () { window.print(); }, 60); return; }
+    if (t.id === 'prKids') { closeDlg(); printKids(); return; }
+    if (t.id === 'prRaster') { closeDlg(); printRaster(); return; }
     if (t.dataset.tip) {
       const id = t.dataset.tip, tip = document.getElementById('tip-' + id);
       if (!tip) return;
@@ -2459,7 +2853,6 @@
     if (t.dataset.filter) { S.filter = t.dataset.filter; renderPass(); return; }
     if (t.id === 'home') { showStart(); return; }
     if (t.id === 'klasseBtn') { showKlasse(); return; }
-    if (t.id === 'klSave') { saveKlasseForm(); return; }
     if (t.id === 'klDel') { removeClass(); return; }
     if (t.id === 'unlockBtn') { tryUnlock(); return; }
     if (t.id === 'nfBtn') { tryNotfall(); return; }
@@ -2477,13 +2870,15 @@
     if (t.id === 'kImport') { importKid(); return; }
     if (t.dataset.kexp) { exportKidDlg(t.dataset.kexp); return; }
     if (t.dataset.kdel && S.view === 'klasse') { removeKid(t); return; }
-    if (t.id === 'reconnect') { reconnect(); return; }
-    if (t.id === 'printBtn') { window.print(); return; }
+    if (t.id === 'reconnect') { closeDlg(); reconnect(); return; }
+    if (t.id === 'saveInfo') { saveInfoDlg(); return; }
+    if (t.id === 'printBtn') { printDlg(); return; }
     if (t.id === 'allTips') { S.allOpen = !S.allOpen; if (!S.allOpen) S.open.clear(); const y = window.scrollY; renderPass(); window.scrollTo(0, y); return; }
     const m = $('#menu'); if (m && m.open && !t.closest('#menu')) m.open = false;
   });
 
   document.addEventListener('change', function (e) {
+    if (S.view === 'klasse' && S.data && (e.target.id === 'kl-name' || e.target.id === 'kl-jahr' || e.target.id === 'kl-pass')) { saveKlasseForm(); return; }
     const id = e.target.dataset && e.target.dataset.kren;
     if (!id || S.view !== 'klasse' || !S.data) return;
     const v = e.target.value.replace(/\s+/g, ' ').trim();
@@ -2542,6 +2937,7 @@
     }
     S.tocClosed = lsGet('kpal.tocClosed', false);
     S.headOpen = lsGet('kpal.headOpen', false);
+    S.mode = lsGet('kpal.mode', 'liste') === 'raster' ? 'raster' : 'liste';
     const cur = lsGet('kpal.current', null);
     const hashPass = location.hash.slice(1);
     if (cur && await loadClass(cur, { keepView: true })) {

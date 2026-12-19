@@ -49,9 +49,9 @@ async def main():
         print('Ton aus gespeichert:', await pg.evaluate("localStorage.getItem('kpal.sound')"))
         await pg.evaluate("localStorage.setItem('kpal.sound','true'); window.__kpalTones=[]")
         # Warnungen haben Warnton
-        await pg.click('#fab'); await pg.fill('#kiText', 'Lena hat fotografiert.'); await pg.click('#kiMd'); await pg.wait_for_timeout(150)
+        await pg.click('#fab'); await pg.fill('#kiText', 'Lena hat fotografiert.'); await pg.evaluate("document.getElementById('kiOhne').open = true"); await pg.click('#kiMd'); await pg.wait_for_timeout(150)
         await pg.click('.dlg .btn.primary')
-        await pg.fill('#kiText', 'Wir haben fotografiert.'); await pg.click('#kiCopy'); await pg.wait_for_timeout(150); await pg.click('.dlg [value="cancel"]')
+        await pg.fill('#kiText', 'Wir haben fotografiert.'); await pg.evaluate("document.getElementById('kiOhne').open = true"); await pg.click('#kiCopy'); await pg.wait_for_timeout(150); await pg.click('.dlg [value="cancel"]')
         print('Töne bei Name und Datenschutz:', await pg.evaluate('window.__kpalTones'))
         await pg.screenshot(path='shots/63-ki-und-knoepfe.png')
         await pg.click('#kiClose')
@@ -73,7 +73,7 @@ async def main():
         # Klasse-Seite: Hilfe-Knopf da, KI-Knopf weg
         await pg.click('#klasseBtn'); await pg.wait_for_timeout(200)
         print('Klasse-Seite Hilfe sichtbar:', await pg.is_visible('#helpBtn'), '| KI sichtbar:', await pg.is_visible('#fab'))
-        await pg.click('#helpBtn'); await pg.hover('[data-kexp]'); await pg.wait_for_timeout(100)
+        await pg.click('#helpBtn'); await pg.hover('.kmenu summary >> nth=0'); await pg.wait_for_timeout(100)
         print('Blase Export:', (await pg.inner_text('#helpBubble'))[:70])
         await pg.click('#helpBtn')
         # Hilfetexte: jeder Selektor ist gültig

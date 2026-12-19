@@ -20,7 +20,7 @@
       format: FORMAT, version: VERSION, id: uuid(),
       klasse: { name: (klasse.name || '').trim(), schuljahr: (klasse.schuljahr || '').trim() },
       created: now, updated: now, activePass: klasse.activePass || null,
-      status: {}, kinder: [], kstatus: {}
+      status: {}, kinder: [], kstatus: {}, notizen: {}
     };
   }
 
@@ -64,7 +64,49 @@
         });
       });
     });
-    return Object.assign({}, a, { status: status, kinder: kinder, kstatus: kstatus, updated: laterTime(a.updated || '', b.updated || '') });
+    /* Notizen: alle aus beiden Dateien; gelöscht bleibt gelöscht */
+    const notizen = {};
+    [a.notizen || {}, b.notizen || {}].forEach(function (src) {
+      Object.keys(src).forEach(function (id) {
+        const list = notizen[id] || (notizen[id] = []);
+        (src[id] || []).forEach(function (n) {
+          const i = list.findIndex(function (x) { return x.id === n.id; });
+          if (i < 0) list.push(n);
+          else if (n.del && !list[i].del) list[i] = n;
+        });
+      });
+    });
+    Object.keys(notizen).forEach(function (id) { notizen[id].sort(function (x, y) { return x.t < y.t ? -1 : x.t > y.t ? 1 : 0; }); });
+    return Object.assign({}, a, { status: status, kinder: kinder, kstatus: kstatus, notizen: notizen, updated: laterTime(a.updated || '', b.updated || '') });
+  }
+
+  /* ---------- Notizen pro Kompetenz (was die Klasse gemacht hat, wann) ---------- */
+  const NOTIZ_MAX = 500;
+  function notizenOf(data, id) {
+    return ((data.notizen || {})[id] || []).filter(function (n) { return !n.del; });
+  }
+  function addNotiz(data, id, text, now, quelle) {
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, NOTIZ_MAX);
+    if (!text) return data;
+    if (notizenOf(data, id).some(function (n) { return n.text === text; })) return data;
+    const n = { id: 'n' + uuid().replace(/-/g, '').slice(0, 12), t: now, text: text };
+    if (quelle) n.quelle = quelle;
+    return putNotiz(data, id, n, now);
+  }
+  /* setzt eine Notiz (neu oder wiederhergestellt) */
+  function putNotiz(data, id, n, now) {
+    const notizen = Object.assign({}, data.notizen);
+    const list = (notizen[id] || []).filter(function (x) { return x.id !== n.id; });
+    list.push(n);
+    list.sort(function (x, y) { return x.t < y.t ? -1 : x.t > y.t ? 1 : 0; });
+    notizen[id] = list;
+    return Object.assign({}, data, { notizen: notizen, updated: now });
+  }
+  /* Löschen: der Text verschwindet, nur die Kennung bleibt (damit das Zusammenführen sie nicht zurückholt) */
+  function removeNotiz(data, id, noteId, now) {
+    const alt = ((data.notizen || {})[id] || []).find(function (x) { return x.id === noteId; });
+    if (!alt) return data;
+    return putNotiz(data, id, { id: noteId, t: alt.t, del: true }, now);
   }
 
   /* Gemeinsame Datei: neueste Änderung gewinnt (so kann man bewusst zurückstellen). */
@@ -364,6 +406,12 @@
     if (d.version > VERSION) throw new Error('Diese Klassendatei stammt aus einer neueren KPAL-Version. Bitte die App aktualisieren.');
     if (!Array.isArray(d.kinder)) d.kinder = [];
     if (!d.kstatus || typeof d.kstatus !== 'object') d.kstatus = {};
+    if (!d.notizen || typeof d.notizen !== 'object' || Array.isArray(d.notizen)) d.notizen = {};
+    Object.keys(d.notizen).forEach(function (id) {
+      const list = Array.isArray(d.notizen[id]) ? d.notizen[id] : [];
+      d.notizen[id] = list.filter(function (n) { return n && typeof n.id === 'string' && typeof n.t === 'string' && (n.del === true || typeof n.text === 'string'); })
+        .map(function (n) { return n.del ? { id: n.id, t: n.t, del: true } : { id: n.id, t: n.t, text: String(n.text).slice(0, NOTIZ_MAX), quelle: n.quelle === 'ki' ? 'ki' : undefined }; });
+    });
     return d;
   }
 
@@ -619,6 +667,7 @@
   const api = {
     PW_MIN, passwortStaerke,
     NEUTRAL, OFFEN, BEARBEITET, GEFESTIGT, nextStatus, newClass, getStatus, setStatus,
+    NOTIZ_MAX, notizenOf, addNotiz, putNotiz, removeNotiz,
     mergeNewest, mergeHigher, progress, crc32, zipStore, unzip, encodeKpal, decodeKpal, validate,
     activeKinder, addKinder, renameKind, removeKind, getKindStatus, setKindStatus, setKindStatusMany,
     kindSummary, progressKind, namesInText, exportKind, encodeKind, decodeKind, importKind,

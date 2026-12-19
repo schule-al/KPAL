@@ -60,12 +60,16 @@ async def main():
         await pg.wait_for_selector('#nf-done', timeout=30000); await pg.check('#nf-ok'); await pg.click('#nf-done')
         await pg.evaluate("location.hash = '#z21'"); await pg.wait_for_timeout(300)
         await pg.click('.person[data-open="Z2.1-1.1-4"]')
-        sg = '#kg-Z2\\.1-1\\.1-4 .sg.s1'
-        await pg.click(sg); await pg.wait_for_timeout(100)
-        ok(await pg.get_attribute(sg, 'aria-pressed') == 'true', 'Kind: Welle gesetzt')
-        await pg.click(sg); await pg.wait_for_timeout(100)
-        pressed = await pg.locator('#kg-Z2\\.1-1\\.1-4 .sg[aria-pressed="true"]').count()
-        ok(pressed == 0, 'Kind: nochmals klicken = nicht markiert')
+        kr = '#kg-Z2\\.1-1\\.1-4 .kr >> nth=0'
+        folge = []
+        for _ in range(4):
+            await pg.click(kr); await pg.wait_for_timeout(80)
+            folge.append((await pg.get_attribute(kr, 'class')).split()[1])
+        ok(folge == ['s0', 's1', 's2', 's-1'], 'Kind: Klicks ' + ' > '.join(folge))
+        await pg.focus(kr); await pg.keyboard.press('2'); await pg.wait_for_timeout(80)
+        ok('s1' in await pg.get_attribute(kr, 'class'), 'Kind: Taste 2 setzt Welle')
+        await pg.keyboard.press('0'); await pg.wait_for_timeout(80)
+        ok('s-1' in await pg.get_attribute(kr, 'class'), 'Kind: Taste 0 setzt nicht markiert')
         ok('nicht markiert' in await pg.inner_text('#kg-Z2\\.1-1\\.1-4 .kg-sum'), 'Kinder-Zusammenfassung nennt nicht markiert')
         ok(not fehler, 'keine Seitenfehler ' + str(fehler))
         await b.close()

@@ -6,6 +6,7 @@
 - **Inhalte 1:1:** Texte, Tipps und Links der fünf KITS-Pässe stehen wörtlich in `data/passes.json` (aus `src/` mit `tools/extract.py`). `tools/check_text.py` muss «fehlend: 0» melden. Nummern (`Z2.1-1.1-3`) nie ändern: Sie stecken in den Klassendateien.
 - **Datenschutz, nicht verhandelbar:**
   - Namen von Kindern gehen nie an eine KI, auch nicht in einen Auftrag als Datei oder zum Kopieren (`K.namesInText`).
+  - Notizen (`data.notizen`) gehen nie an eine KI und nicht in `exportKind`.
   - Sobald Kinder erfasst sind, ist die Klasse verschlüsselt. Ein Zufallsschlüssel verschlüsselt die Daten; er ist mit dem Passwort und mit dem Notfallschlüssel eingepackt (`createKeys`, `addNotfall`). Kein anderer Weg zurück (keine Mail, kein Generalschlüssel der Schule). Den Notfallschlüssel nie speichern, nur einmal anzeigen und als PDF ausgeben.
   - Die Merkhilfe ist ohne Passwort lesbar: nie das Passwort, nie Namen von Kindern.
   - Kind exportieren nur mit deutlichem Warnhinweis zu sensiblen Daten.

@@ -44,7 +44,7 @@ async def main():
         print('Zu kurz:', await pg.inner_text('#sp-err'))
         await set_pw(pg)
         await pg.click('[data-cycle="Z2.1-1.1-1"]'); await pg.click('[data-cycle="Z2.1-1.1-1"]')
-        await pg.click('.person[data-open="Z2.1-1.1-2"]'); await pg.click('#kg-Z2\\.1-1\\.1-2 .kr:has-text("Lena") .sg.s2')
+        await pg.click('.person[data-open="Z2.1-1.1-2"]'); await pg.focus('#kg-Z2\\.1-1\\.1-2 .kr:has-text("Lena")'); await pg.keyboard.press('3')
         await pg.wait_for_timeout(500)
         # Speicher im Browser
         store = await pg.evaluate("JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k, localStorage.getItem(k)])))")
@@ -52,7 +52,7 @@ async def main():
         # KI-Auftrag, Kopie, Export
         await pg.click('#fab'); await pg.fill('#kiText', 'Wir haben mit der Kamera fotografiert.')
         async with pg.expect_download() as d1:
-            await pg.click('#kiMd'); await pg.click('#pvOk')
+            await pg.evaluate("document.getElementById('kiOhne').open = true"); await pg.click('#kiMd'); await pg.click('#pvOk')
         md = open(await (await d1.value).path(), encoding='utf-8').read()
         print('Namen im KI-Auftrag:', [n for n in NAMES if n in md] or 'keine')
         await pg.click('#kiClose')

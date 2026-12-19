@@ -470,3 +470,29 @@ test('Passwort: mindestens 12 Zeichen, nichts aus der Klasse, keine einfachen Mu
   assert.equal(gut.ok, true); assert.equal(gut.stufe, 3);
   assert.equal(K.passwortStaerke('korrekt Pferd Batterie Heftklammer', ctx).ok, true);
 });
+
+test('Notizen: hinzufügen, keine doppelten, löschen, zusammenführen', () => {
+  let a = K.newClass({ name: '3b' }, T1);
+  a = K.addNotiz(a, 'Z2.1-3.1-1', '  Mit Book Creator   ein E-Book gestaltet. ', T1, 'ki');
+  assert.equal(K.notizenOf(a, 'Z2.1-3.1-1').length, 1);
+  assert.equal(K.notizenOf(a, 'Z2.1-3.1-1')[0].text, 'Mit Book Creator ein E-Book gestaltet.');
+  assert.equal(K.notizenOf(a, 'Z2.1-3.1-1')[0].quelle, 'ki');
+  assert.equal(K.addNotiz(a, 'Z2.1-3.1-1', 'Mit Book Creator ein E-Book gestaltet.', T2), a, 'gleiche Notiz nicht doppelt');
+  assert.equal(K.addNotiz(a, 'Z2.1-3.1-1', '   ', T2), a);
+  assert.equal(K.addNotiz(a, 'x', 'y'.repeat(900), T2).notizen.x[0].text.length, K.NOTIZ_MAX);
+  const b = K.addNotiz(a, 'Z2.1-3.1-1', 'Fotos bearbeitet.', T2);
+  const n1 = K.notizenOf(b, 'Z2.1-3.1-1')[0];
+  const c = K.removeNotiz(b, 'Z2.1-3.1-1', n1.id, T2);
+  assert.deepEqual(K.notizenOf(c, 'Z2.1-3.1-1').map(n => n.text), ['Fotos bearbeitet.']);
+  assert.ok(!JSON.stringify(c).includes('Book Creator'), 'gelöschter Text bleibt nicht in der Datei');
+  /* Zusammenführen: beide Notizen; gelöscht bleibt gelöscht, in beide Richtungen */
+  const andere = K.addNotiz(a, 'Z2.1-3.1-1', 'Präsentation gehalten.', T2);
+  for (const m of [K.mergeNewest(c, andere), K.mergeNewest(andere, c), K.mergeHigher(c, andere)]) {
+    assert.deepEqual(K.notizenOf(m, 'Z2.1-3.1-1').map(n => n.text).sort(), ['Fotos bearbeitet.', 'Präsentation gehalten.']);
+  }
+  /* wiederherstellen (Rückgängig) */
+  assert.equal(K.notizenOf(K.putNotiz(c, 'Z2.1-3.1-1', n1, T2), 'Z2.1-3.1-1').length, 2);
+  /* alte Dateien ohne Notizen und kaputte Einträge */
+  const v = K.validate(Object.assign({}, a, { notizen: { x: [{ id: 'n1', t: T1, text: 'ok' }, { kaputt: 1 }, 'x'] } }));
+  assert.deepEqual(v.notizen.x.map(n => n.text), ['ok']);
+});
